@@ -11,6 +11,12 @@ type Props = {
 
 const SHORT = 10
 
+const FIELDS = 'input:not([type=checkbox], [type=radio]), select, textarea, [contenteditable]'
+
+/** A number typed into a field, or pressed with a modifier, is not an answer. */
+const isAnswerKey = ({ target, ctrlKey, metaKey, altKey }: KeyboardEvent) =>
+  !ctrlKey && !metaKey && !altKey && !(target instanceof Element && target.closest(FIELDS))
+
 function stateOf(option: string, { result, busy }: Pick<Props, 'result' | 'busy'>): AnswerState {
   if (!result) return busy ? 'faded' : 'open'
   if (option === result.answer) return 'correct'
@@ -25,7 +31,7 @@ export function AnswerList({ options, result, busy, onPick }: Props) {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
       const option = options[Number(event.key) - 1]
-      if (option) onPick(option)
+      if (option && isAnswerKey(event)) onPick(option)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

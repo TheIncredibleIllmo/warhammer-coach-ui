@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { usePreferences } from '@/app/preferences'
 import type { components } from './schema'
 
 type Schemas = components['schemas']
@@ -24,6 +25,12 @@ export type StratagemAdvice = Schemas['StratagemAdvice']
 export type Attack = Partial<Omit<Choice, 'melee'>>
 
 const http = axios.create({ baseURL: '/api', timeout: 10_000 })
+
+// The API answers in the language of the app, not in that of the browser.
+http.interceptors.request.use((config) => {
+  config.headers.set('Accept-Language', usePreferences.getState().language)
+  return config
+})
 
 export const api = {
   formats: async () => (await http.get<GameFormat[]>('/formats')).data,

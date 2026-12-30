@@ -25,6 +25,6 @@ Die.test('can be picked', async ({ canvas, userEvent, args }) => {
   await expect(args.onPick).toHaveBeenCalledOnce()
 })
 
-Missed.test('says the result in words, not only in colour', async ({ canvas }) => {
+Missed.test('says the result in words, not only in color', async ({ canvas }) => {
   await expect(canvas.getByRole('button', { name: '4+, Your pick' })).toBeDisabled()
 })

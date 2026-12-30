@@ -1,25 +1,25 @@
 import { motion } from 'motion/react'
 import type { DiceRoll } from '@/api/client'
 import { DieFace } from '@/components/DieFace'
+import { useTexts } from '@/i18n'
 
 /** Dice on the table. Each one says with a mark and a line style whether it reaches the number. */
 export function DiceTray({ roll }: { roll: DiceRoll }) {
   const { dice, target, together, again = [], result } = roll
+  const { dice: texts } = useTexts()
   const total = dice.reduce((sum, value) => sum + value, 0)
 
   return (
     <div role="status" className="flex flex-col gap-3 rounded-lg bg-panel p-4">
       <Dice dice={dice} target={together ? undefined : target} />
       {together ? (
-        <p className="text-soft">
-          {dice.join(' + ')} = {total}, and you need {target} or more
-        </p>
+        <p className="text-soft">{texts.sum(`${dice.join(' + ')} = ${total}`, target)}</p>
       ) : (
-        <p className="text-soft">✓ shows {target} or more</p>
+        <p className="text-soft">{texts.legend(target)}</p>
       )}
       {again.length > 0 ? (
         <>
-          <p className="text-soft">Rolled again</p>
+          <p className="text-soft">{texts.rolledAgain}</p>
           <Dice dice={again} target={target} />
         </>
       ) : null}
@@ -29,6 +29,7 @@ export function DiceTray({ roll }: { roll: DiceRoll }) {
 }
 
 function Dice({ dice, target }: { dice: number[]; target?: number }) {
+  const { dice: texts } = useTexts()
   const rolled = dice.map((value, index) => ({ id: `${index}-${value}`, value, delay: index * 0.02 }))
 
   return (
@@ -41,7 +42,9 @@ function Dice({ dice, target }: { dice: number[]; target?: number }) {
             initial={{ rotate: -120, y: -14 }}
             animate={{ rotate: 0, y: 0 }}
             transition={{ duration: 0.35, delay }}
-            aria-label={target === undefined ? `${value}` : `${value}, ${reached ? 'reached' : 'too low'}`}
+            aria-label={
+              target === undefined ? `${value}` : reached ? texts.reached(value) : texts.tooLow(value)
+            }
             className="flex flex-col items-center"
           >
             <span

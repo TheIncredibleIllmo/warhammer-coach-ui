@@ -140,7 +140,12 @@ export const shootLesson: Lesson = {
         answer: '3+',
         why: 'The Ballistic Skill (BS) is 3+, so 3 or more hits.',
       },
-      roll: { who: 'You', dice: [3, 5, 1, 2, 6], target: 3, result: '3 hits. The dice that missed are out.' },
+      roll: {
+        yours: true,
+        dice: [3, 5, 1, 2, 6],
+        target: 3,
+        result: '3 hits. The dice that missed are out.',
+      },
     },
     {
       title: 'Take off the damage',
@@ -148,7 +153,7 @@ export const shootLesson: Lesson = {
       rule: '05.04',
       look: [
         { of: 'This attack', label: 'Got through', value: '4', means: 'wounds that were not saved' },
-        { of: 'Line Squad', label: 'Wounds (W)', value: '2', means: 'what one model can take' },
+        { of: 'Line Squad', label: 'Wounds (W)', value: '2', means: 'what one model can take', enemy: true },
       ],
       ask: {
         text: 'How many of the 5 models fall?',
@@ -170,6 +175,7 @@ export const stratagems: StratagemAdvice[] = [
       cost: 1,
       turn: 'Either turn',
       phase: 'Any',
+      when: 'Either turn, any phase',
       level: 1,
       rule: '15.02',
       does: 'Roll one die again. For a charge, both dice.',
@@ -186,6 +192,7 @@ export const stratagems: StratagemAdvice[] = [
       cost: 1,
       turn: "Opponent's turn",
       phase: 'Shooting',
+      when: "Opponent's turn, Shooting phase",
       level: 2,
       rule: '15.10',
       does: 'A unit with smoke is harder to hit for the whole phase.',
@@ -202,6 +209,7 @@ export const stratagems: StratagemAdvice[] = [
       cost: 1,
       turn: 'Your turn',
       phase: 'Charge',
+      when: 'Your turn, Charge phase',
       level: 1,
       rule: 'Practice detachment',
       does: 'An invented trick for tests.',

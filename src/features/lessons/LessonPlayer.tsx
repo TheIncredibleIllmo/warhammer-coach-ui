@@ -2,19 +2,21 @@ import { useState } from 'react'
 import type { Actor, Lesson, Step } from '@/api/client'
 import { Button } from '@/components/Button'
 import { ProgressBar } from '@/components/ProgressBar'
+import { useTexts } from '@/i18n'
 import { LessonStep } from './LessonStep'
 import { UnitCard } from './UnitCard'
 
 type Props = { lesson: Lesson; saving?: boolean; onFinish: () => void }
 
 /** Which numbers on a unit card this step talks about. */
-function litOn(unit: Actor, { look = [] }: Step) {
+function litOn(unit: { of: string; enemy: boolean; stats: Actor['stats'] }, { look = [] }: Step) {
   return unit.stats
     .map((stat) => stat.label)
     .filter((label) =>
       look.some(
         (item) =>
-          [unit.name, `Enemy ${unit.name}`].includes(item.of) &&
+          item.of === unit.of &&
+          (item.enemy ?? false) === unit.enemy &&
           (item.label === label || item.label.includes(`(${label})`)),
       ),
     )
@@ -26,6 +28,7 @@ export function LessonPlayer({ lesson, saving, onFinish }: Props) {
   const [picks, setPicks] = useState<Record<number, string>>({})
   const [rolls, setRolls] = useState<Record<number, true>>({})
 
+  const { lesson: texts } = useTexts()
   const { steps, cast } = lesson
   const step = steps[index]
   if (!step) return null
@@ -40,11 +43,9 @@ export function LessonPlayer({ lesson, saving, onFinish }: Props) {
       <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-4 text-soft">
           <h1>{lesson.title}</h1>
-          <p>
-            Step {index + 1} of {steps.length}
-          </p>
+          <p>{texts.step(index + 1, steps.length)}</p>
         </div>
-        <ProgressBar value={index + 1} goal={steps.length} label="Steps" />
+        <ProgressBar value={index + 1} goal={steps.length} label={texts.steps} />
       </div>
 
       {cast.length > 0 ? (
@@ -55,7 +56,7 @@ export function LessonPlayer({ lesson, saving, onFinish }: Props) {
               unit={unit}
               enemy={side > 0}
               fallen={side === cast.length - 1 ? fallen : 0}
-              lit={litOn(unit, step)}
+              lit={litOn({ of: unit.name, enemy: side > 0, stats: unit.stats }, step)}
             />
           ))}
         </div>
@@ -73,7 +74,7 @@ export function LessonPlayer({ lesson, saving, onFinish }: Props) {
       <div className="flex gap-3">
         {index > 0 ? (
           <Button look="quiet" onClick={() => setIndex(index - 1)}>
-            Back
+            {texts.back}
           </Button>
         ) : null}
         {settled(index) ? (
@@ -83,7 +84,7 @@ export function LessonPlayer({ lesson, saving, onFinish }: Props) {
             disabled={saving}
             onClick={() => (last ? onFinish() : setIndex(index + 1))}
           >
-            {last ? 'Finish lesson' : 'Next step'}
+            {last ? texts.finish : texts.nextStep}
           </Button>
         ) : null}
       </div>

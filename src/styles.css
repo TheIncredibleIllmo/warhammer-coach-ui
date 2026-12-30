@@ -4,7 +4,7 @@
 @import "@fontsource/barlow-condensed/500.css";
 @import "@fontsource/barlow-condensed/700.css";
 
-/* Dark and calm: neutral greys, one muted accent, and colour only where it means something. */
+/* Dark and calm: neutral grays, one muted accent, and color only where it means something. */
 @theme {
   --color-*: initial;
   --color-page: #131518;
@@ -15,7 +15,7 @@
   --color-soft: #a4a9b3;
   --color-accent: #c8ab72;
   --color-on-accent: #1b1710;
-  /* Blue and orange stay apart for colour-blind players. Never use red against green. */
+  /* Blue and orange stay apart for color-blind players. Never use red against green. */
   --color-hit: #8db7da;
   --color-miss: #dba077;
 

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { Texts } from '@/i18n/en'
 
 export const factions = [
   { id: 'space-marines', name: 'Space Marines' },
@@ -7,12 +8,9 @@ export const factions = [
 ]
 
 /** The same limits as SavePlayer.Validator in the API. */
-export const playerSchema = z.object({
-  callsign: z.string().trim().min(1, 'Enter a callsign.').max(30, 'Use 30 characters or fewer.'),
-  faction: z.string().refine((id) => factions.some((f) => f.id === id), 'Choose a faction.'),
-  cardsPerSession: z
-    .number('Enter a number from 5 to 30.')
-    .int()
-    .min(5, 'Train at least 5 cards.')
-    .max(30, 'Train 30 cards or fewer.'),
-})
+export const playerSchema = (texts: Texts['settings']) =>
+  z.object({
+    callsign: z.string().trim().min(1, texts.callsignMissing).max(30, texts.callsignLong),
+    faction: z.string().refine((id) => factions.some((f) => f.id === id), texts.factionMissing),
+    cardsPerSession: z.number(texts.cardsNumber).int().min(5, texts.cardsFew).max(30, texts.cardsMany),
+  })

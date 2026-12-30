@@ -2,15 +2,18 @@ import { useForm } from '@tanstack/react-form'
 import type { Player } from '@/api/client'
 import { Button } from '@/components/Button'
 import { Field, inputClass } from '@/components/Field'
+import { useTexts } from '@/i18n'
 import { factions, playerSchema } from './playerSchema'
 
 type Props = { player: Player; onSave: (player: Player) => Promise<unknown> }
 
 export function PlayerForm({ player, onSave }: Props) {
+  const { settings } = useTexts()
+  const schema = playerSchema(settings)
   const form = useForm({
     defaultValues: player,
-    validators: { onSubmit: playerSchema },
-    onSubmit: ({ value }) => onSave(playerSchema.parse(value)),
+    validators: { onSubmit: schema },
+    onSubmit: ({ value }) => onSave(schema.parse(value)),
   })
 
   return (
@@ -24,7 +27,7 @@ export function PlayerForm({ player, onSave }: Props) {
     >
       <form.Field name="callsign">
         {({ state, handleChange }) => (
-          <Field id="callsign" label="Callsign" error={state.meta.errors[0]?.message}>
+          <Field id="callsign" label={settings.callsign} error={state.meta.errors[0]?.message}>
             <input
               id="callsign"
               className={inputClass}
@@ -39,7 +42,7 @@ export function PlayerForm({ player, onSave }: Props) {
 
       <form.Field name="faction">
         {({ state, handleChange }) => (
-          <Field id="faction" label="Faction" error={state.meta.errors[0]?.message}>
+          <Field id="faction" label={settings.faction} error={state.meta.errors[0]?.message}>
             <select
               id="faction"
               className={inputClass}
@@ -59,7 +62,7 @@ export function PlayerForm({ player, onSave }: Props) {
 
       <form.Field name="cardsPerSession">
         {({ state, handleChange }) => (
-          <Field id="cards" label="Cards per drill" error={state.meta.errors[0]?.message}>
+          <Field id="cards" label={settings.cards} error={state.meta.errors[0]?.message}>
             <input
               id="cards"
               type="number"
@@ -77,7 +80,7 @@ export function PlayerForm({ player, onSave }: Props) {
       <form.Subscribe selector={(state) => state.isSubmitting}>
         {(saving) => (
           <Button type="submit" disabled={saving} className="self-start">
-            Save settings
+            {settings.save}
           </Button>
         )}
       </form.Subscribe>

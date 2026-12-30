@@ -4,6 +4,7 @@ import { AnswerList } from '@/components/AnswerList'
 import { Button } from '@/components/Button'
 import { CoachTip } from '@/components/CoachTip'
 import { RuleRef } from '@/components/RuleRef'
+import { useTexts } from '@/i18n'
 import { DiceTray } from './DiceTray'
 
 type Props = {
@@ -16,6 +17,7 @@ type Props = {
 
 /** Always the same order: read, look at the numbers, decide, roll, see what it means. */
 export function LessonStep({ step, pick, rolled, onPick, onRoll }: Props) {
+  const { lesson: texts } = useTexts()
   const { title, text, rule, look = [], table = [], ask, roll, tip } = step
   const heading = useRef<HTMLHeadingElement>(null)
   const answered = !ask || pick !== undefined
@@ -51,7 +53,7 @@ export function LessonStep({ step, pick, rolled, onPick, onRoll }: Props) {
             {pick === undefined ? null : (
               <p className="text-lg">
                 <strong className={right ? 'text-hit' : 'text-miss'}>
-                  {right ? 'Right.' : 'Not quite.'}
+                  {right ? texts.right : texts.wrong}
                 </strong>{' '}
                 {ask.why}
               </p>
@@ -62,8 +64,7 @@ export function LessonStep({ step, pick, rolled, onPick, onRoll }: Props) {
 
       {roll && answered && !rolled ? (
         <Button autoFocus={Boolean(ask)} onClick={onRoll} className="self-start">
-          {roll.who === 'You' ? 'Roll' : 'Roll for your opponent:'} {roll.dice.length}{' '}
-          {roll.dice.length === 1 ? 'die' : 'dice'}
+          {roll.yours ? texts.roll(roll.dice.length) : texts.rollForOpponent(roll.dice.length)}
         </Button>
       ) : null}
       {roll && rolled ? <DiceTray roll={roll} /> : null}
@@ -75,15 +76,17 @@ export function LessonStep({ step, pick, rolled, onPick, onRoll }: Props) {
 }
 
 function LookList({ look }: { look: Look[] }) {
+  const { unit } = useTexts()
+
   return (
     <dl className="grid gap-2 sm:grid-cols-2">
-      {look.map(({ of, label, value, means }) => (
+      {look.map(({ of, label, value, means, enemy }) => (
         <div
-          key={of + label}
+          key={`${enemy ? 'enemy' : 'own'}-${of}-${label}`}
           className="grid grid-cols-[4rem_1fr] content-center items-center gap-x-3 rounded-lg bg-panel p-3"
         >
           <dt className="col-start-2">
-            {label} <span className="text-soft">· {of}</span>
+            {label} <span className="text-soft">· {enemy ? unit.theirs(of) : of}</span>
           </dt>
           <dd className="col-start-1 row-span-2 row-start-1 text-center font-gauge text-3xl font-bold">
             {value}
@@ -97,6 +100,8 @@ function LookList({ look }: { look: Look[] }) {
 
 /** The line that counts is marked only after the answer, or it would give the answer away. */
 function RowTable({ rows, marked }: { rows: Row[]; marked: boolean }) {
+  const { lesson: texts } = useTexts()
+
   return (
     <table className="w-full max-w-2xl text-left">
       <tbody>
@@ -110,7 +115,7 @@ function RowTable({ rows, marked }: { rows: Row[]; marked: boolean }) {
               </th>
               <td className="px-2 py-2">
                 {result}
-                {mark ? <span className="text-sm text-accent"> · this one</span> : null}
+                {mark ? <span className="text-sm text-accent"> · {texts.thisOne}</span> : null}
               </td>
             </tr>
           )

@@ -4,6 +4,7 @@ import { createRouter, type RouterHistory, RouterProvider } from '@tanstack/reac
 import { MotionConfig } from 'motion/react'
 import { Provider, useDispatch, useSelector } from 'react-redux'
 import { drillReducer } from '@/features/training/drillSlice'
+import { LanguageSync } from '@/i18n/LanguageSync'
 import { routeTree } from '@/routeTree.gen'
 
 const createStore = () => configureStore({ reducer: { drill: drillReducer } })
@@ -29,6 +30,7 @@ export function createApp(history?: RouterHistory) {
   return (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
+        <LanguageSync />
         <MotionConfig reducedMotion="user">
           <RouterProvider router={router} />
         </MotionConfig>
