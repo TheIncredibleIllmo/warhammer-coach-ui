@@ -41,9 +41,16 @@ jobs:
       - name: Wait for Copilot's review of the newest commit
         run: |
           for _ in $(seq 1 80); do
-            found=$(gh api --paginate "repos/$GH_REPO/pulls/$NUMBER/reviews" \
-              --jq ".[] | select(.user.login == \"copilot-pull-request-reviewer[bot]\" and .commit_id == \"$HEAD\") | .html_url")
+            # Without quota Copilot still posts a "review" that only says it was unable to. That is not one.
+            answers=$(gh api --paginate "repos/$GH_REPO/pulls/$NUMBER/reviews" \
+              --jq ".[] | select(.user.login == \"copilot-pull-request-reviewer[bot]\" and .commit_id == \"$HEAD\")
+                | if (.body // \"\" | test(\"unable to review\"; \"i\")) then \"refused\" else .html_url end")
+            found=$(echo "$answers" | grep -v '^refused$' | head -n 1 || true)
             if [ -n "$found" ]; then echo "Reviewed: $found"; exit 0; fi
+            if [ -n "$answers" ]; then
+              echo "::error::Copilot could not review $HEAD, most likely its quota is used up. Request its review again later, then run this job again."
+              exit 1
+            fi
             sleep 20
           done
           echo "::error::Copilot has not reviewed $HEAD. Request its review, then run this job again."
