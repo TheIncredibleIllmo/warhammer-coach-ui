@@ -414,7 +414,7 @@ export interface components {
             enemy?: boolean;
         };
         /** @enum {unknown} */
-        Picture: "Deployment" | "Coherency" | "Engagement" | "Objective" | "Cover" | "Charge" | null;
+        Picture: "Deployment" | "Coherency" | "Engagement" | "Objective" | "Cover" | "Charge" | "Threat" | "Arrival" | "PileIn" | null;
         Place: {
             /** Format: int32 */
             seed: number;
