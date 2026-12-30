@@ -110,7 +110,7 @@ export const savedPlan: Plan = {
   isYours: true,
   jobs: [
     {
-      id: 'iron-walker',
+      id: 'vanguard-walker',
       name: 'Vanguard Walker',
       role: 'Hunt',
       do: 'Focus fire on the enemy center piece early.',
