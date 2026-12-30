@@ -154,6 +154,27 @@ it('offers to start over as soon as the player has answered', async () => {
   expect(await screen.findByRole('button', { name: '3+' })).toBeEnabled()
 })
 
+it('takes no answers while the lesson is being reset', async () => {
+  const user = userEvent.setup()
+  let release = () => {}
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  server.use(
+    http.delete('/api/lessons/:id/place', async () => {
+      await held
+    }),
+  )
+  open('/lesson/shoot')
+  await user.click(await screen.findByRole('button', { name: '3+' }))
+  await user.click(await screen.findByRole('button', { name: 'Start this lesson over' }))
+
+  const dice = screen.getByText('Roll 5 dice')
+  await waitFor(() => expect(dice.closest('[inert]')).not.toBeNull())
+  release()
+  await waitFor(() => expect(document.querySelector('[inert]')).toBeNull())
+})
+
 it('keeps the lesson step when starting over fails and resets it on retry', async () => {
   const user = userEvent.setup()
   const first = open('/lesson/shoot')
