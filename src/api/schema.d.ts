@@ -276,6 +276,8 @@ export interface components {
             errors?: {
                 [key: string]: string[];
             };
+            /** @description Names the problem, the same in every language. */
+            code?: string;
         };
         LessonSummary: {
             id: string;
@@ -298,6 +300,8 @@ export interface components {
             status?: null | number;
             detail?: null | string;
             instance?: null | string;
+            /** @description Names the problem, the same in every language. */
+            code?: string;
         };
         Question: {
             key: string;
@@ -360,8 +364,8 @@ export interface components {
             /** Format: int32 */
             level: number;
             rule: string;
-            turnName?: null | string;
-            when?: null | string;
+            turnName: string;
+            when: string;
             does: string;
             moment: string;
             tip: string;
