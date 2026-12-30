@@ -1,0 +1,74 @@
+# Lint, types, unit, flow and story tests for every pull request and for main. On main it also publishes the built app.
+# Registered in Azure DevOps as warhammer-coach-ui-cd, and required by the ruleset of main. It runs code from pull requests,
+# so no secrets or deployment steps belong in this file. Builds of forks are switched off.
+trigger:
+  batch: true
+  branches:
+    include: [main]
+
+pr:
+  autoCancel: true
+  branches:
+    include: [main]
+
+pool:
+  name: Default # the owner's own build agent
+
+variables:
+  npm_config_cache: $(Pipeline.Workspace)/.npm
+
+jobs:
+  - job: Verify
+    timeoutInMinutes: 40
+    steps:
+      # The repo is public: game text and photos must never get in.
+      - script: |
+          if git ls-files | grep -iE '\.(txt|pdf|png|jpe?g|heic)$|army-notes|(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+            echo "These files must not be in a public repo." >&2
+            exit 1
+          fi
+        displayName: No private files
+
+      - task: UseNode@1
+        displayName: Install Node.js
+        inputs:
+          version: 24.x
+
+      - task: Cache@2
+        displayName: Cache npm downloads
+        inputs:
+          key: 'npm | "$(Agent.OS)" | package-lock.json'
+          path: $(npm_config_cache)
+
+      - script: npm ci
+        displayName: Install packages
+
+      - script: npm run check
+        displayName: Lint and types
+
+      - script: npm run test:unit -- --reporter=default --reporter=junit --outputFile.junit="$(Agent.TempDirectory)/junit/unit.xml"
+        displayName: Unit and integration tests
+        timeoutInMinutes: 5
+
+      - script: npx playwright install --with-deps chromium
+        displayName: Install Chromium
+
+      - script: npm run test:stories -- --reporter=default --reporter=junit --outputFile.junit="$(Agent.TempDirectory)/junit/stories.xml"
+        displayName: Story tests (real browser, accessibility)
+        timeoutInMinutes: 15
+
+      - task: PublishTestResults@2
+        displayName: Publish test results
+        condition: succeededOrFailed()
+        inputs:
+          testResultsFormat: JUnit
+          testResultsFiles: '$(Agent.TempDirectory)/junit/*.xml'
+          failTaskOnMissingResultsFile: true
+
+      - script: npm run build
+        displayName: Production build
+
+      - publish: dist
+        artifact: ui
+        displayName: Publish the built app
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))

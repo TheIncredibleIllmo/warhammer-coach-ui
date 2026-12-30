@@ -15,5 +15,5 @@
     "types": ["vite/client", "node", "msw-storybook-addon/types"],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", ".storybook", "e2e", "*.ts"]
+  "include": ["src", ".storybook", "*.ts"]
 }
