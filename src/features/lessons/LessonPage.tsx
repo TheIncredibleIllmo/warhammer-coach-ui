@@ -83,8 +83,8 @@ export function LessonPage({ id, attack }: { id: string; attack: Attack }) {
   return (
     <div className="flex flex-col gap-5">
       {/* A fast answer can skip the loading text, so every load gets a new player. */}
-      {/* While the lesson is being reset, a new answer would save the old place again. */}
-      <div inert={startOver.isPending}>
+      {/* While the lesson is being reset or finished, any click would save the old place again. */}
+      <div inert={startOver.isPending || finish.isPending}>
         <LessonPlayer
           key={lesson.dataUpdatedAt}
           lesson={lesson.data}

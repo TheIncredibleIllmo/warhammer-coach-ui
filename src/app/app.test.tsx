@@ -175,6 +175,32 @@ it('takes no answers while the lesson is being reset', async () => {
   await waitFor(() => expect(document.querySelector('[inert]')).toBeNull())
 })
 
+it('takes no clicks while the lesson is being finished', async () => {
+  const user = userEvent.setup()
+  let release = () => {}
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  server.use(
+    http.post('/api/lessons/:id/finish', async () => {
+      await held
+      return new HttpResponse(null, { status: 500 })
+    }),
+  )
+  open('/lesson/shoot')
+  await user.click(await screen.findByRole('button', { name: '3+' }))
+  await user.click(screen.getByRole('button', { name: 'Roll 5 dice' }))
+  await user.click(screen.getByRole('button', { name: 'Next step' }))
+  await user.click(screen.getByRole('button', { name: '1' }))
+  await user.click(screen.getByRole('button', { name: 'Finish lesson' }))
+
+  const back = screen.getByText('Back')
+  await waitFor(() => expect(back.closest('[inert]')).not.toBeNull())
+  release()
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  expect(document.querySelector('[inert]')).toBeNull() // the player can try again
+})
+
 it('keeps the lesson step when starting over fails and resets it on retry', async () => {
   const user = userEvent.setup()
   const first = open('/lesson/shoot')
