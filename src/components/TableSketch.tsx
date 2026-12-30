@@ -5,6 +5,7 @@ type Props = { picture: Picture }
 
 export function TableSketch({ picture }: Props) {
   const texts = useTexts().picture
+  if (!Object.hasOwn(texts, picture)) return null
 
   return (
     <svg viewBox="0 0 320 180" role="img" aria-label={texts[picture].label} className="w-full max-w-md">

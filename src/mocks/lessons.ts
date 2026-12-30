@@ -66,7 +66,7 @@ export const army: Army = {
         {
           name: 'Heat Beam',
           melee: false,
-          later: 'Its damage is rolled, which has no lesson yet.',
+          later: 'It uses [MELTA 2], which has no lesson yet.',
         },
       ],
     },
