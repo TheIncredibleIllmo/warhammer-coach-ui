@@ -53,7 +53,10 @@ export function LessonPage({ id, attack }: { id: string; attack: Attack }) {
   if (lesson.isFetching) return <p role="status">{texts.loading}</p>
   if (!lesson.data) return <Notice message={texts.failed} onRetry={() => lesson.refetch()} />
 
-  const { choice, place } = lesson.data
+  const { choice } = lesson.data
+  // The player moves on by itself, so the last place it reported counts, unless a newer lesson came in.
+  const moved = savePlace.submittedAt >= lesson.dataUpdatedAt ? savePlace.variables : undefined
+  const place = moved ?? lesson.data.place
   const hasStarted = place.step > 0 || place.picks.some((pick) => pick >= 0) || place.rolled.length > 0
   const picker = choice ? (
     <AttackPicker
@@ -80,13 +83,16 @@ export function LessonPage({ id, attack }: { id: string; attack: Attack }) {
   return (
     <div className="flex flex-col gap-5">
       {/* A fast answer can skip the loading text, so every load gets a new player. */}
-      <LessonPlayer
-        key={lesson.dataUpdatedAt}
-        lesson={lesson.data}
-        saving={finish.isPending}
-        onMove={savePlace.mutate}
-        onFinish={finish.mutate}
-      />
+      {/* While the lesson is being reset or finished, any click would save the old place again. */}
+      <div inert={startOver.isPending || finish.isPending}>
+        <LessonPlayer
+          key={lesson.dataUpdatedAt}
+          lesson={lesson.data}
+          saving={finish.isPending}
+          onMove={savePlace.mutate}
+          onFinish={finish.mutate}
+        />
+      </div>
       {placeLost ? <Notice message={texts.placeNotSaved} /> : null}
       {finish.isError ? <Notice message={texts.notSaved} /> : null}
       {resetFailed ? <Notice message={texts.resetFailed} /> : null}
