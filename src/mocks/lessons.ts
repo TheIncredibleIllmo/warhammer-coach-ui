@@ -62,10 +62,11 @@ export const army: Army = {
       ...walker,
       weapons: [
         { name: 'Twin Cannon', melee: false, later: null },
+        { name: 'Fire Spout', melee: false, later: null },
         {
-          name: 'Fire Spout',
+          name: 'Heat Beam',
           melee: false,
-          later: 'Its number of attacks is rolled, which has no lesson yet.',
+          later: 'Its damage is rolled, which has no lesson yet.',
         },
       ],
     },

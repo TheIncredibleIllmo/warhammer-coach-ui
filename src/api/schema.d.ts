@@ -304,7 +304,7 @@ export interface components {
             yours: boolean;
             dice: number[];
             /** Format: int32 */
-            target: number;
+            target: null | number;
             result: string;
             together?: boolean;
             again?: number[];

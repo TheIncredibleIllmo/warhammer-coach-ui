@@ -268,7 +268,7 @@ it('starts the lesson again with other units', async () => {
   expect(await screen.findByRole('button', { name: 'Start with these' })).toBeDisabled()
   await user.selectOptions(screen.getByLabelText('Your unit'), 'Iron Walker')
   expect(screen.getByLabelText('Weapon')).toHaveValue('Twin Cannon')
-  expect(screen.getByText(/Fire Spout: not yet/)).toBeInTheDocument()
+  expect(screen.getByText(/Heat Beam: not yet/)).toBeInTheDocument()
   await user.selectOptions(screen.getByLabelText('Enemy'), 'Iron Walker')
   await user.click(screen.getByRole('button', { name: 'Start with these' }))
 

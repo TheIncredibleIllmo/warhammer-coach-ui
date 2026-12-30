@@ -1,24 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import { HttpResponse, http } from 'msw'
 import { type ReactNode, useState } from 'react'
 import { expect, fn } from 'storybook/test'
 import { usePreferences } from '@/app/preferences'
 import { lessons, shootLesson } from '@/mocks/lessons'
 import preview from '../../../.storybook/preview'
+import { WithRouter } from '../../../.storybook/WithRouter'
 import { LessonDone } from './LessonDone'
 
 function WithProviders({ children }: { children: ReactNode }) {
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }))
-  const [router] = useState(() =>
-    createRouter({
-      routeTree: createRootRoute({ component: () => <>{children}</> }),
-      history: createMemoryHistory(),
-    }),
-  )
   return (
     <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
+      <WithRouter>{children}</WithRouter>
     </QueryClientProvider>
   )
 }

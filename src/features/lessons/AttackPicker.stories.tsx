@@ -49,6 +49,6 @@ export const Open = meta.story({
     await expect(canvas.getByRole('combobox', { name: 'Arma' })).toBeVisible()
     await expect(canvas.getByRole('combobox', { name: 'Enemigo' })).toBeVisible()
     await expect(canvas.getByRole('button', { name: 'Empezar con estas' })).toBeDisabled()
-    await expect(canvas.getByText(/Fire Spout: todavía no\./)).toBeVisible()
+    await expect(canvas.getByText(/Heat Beam: todavía no\./)).toBeVisible()
   },
 })

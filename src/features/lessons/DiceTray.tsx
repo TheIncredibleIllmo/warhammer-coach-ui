@@ -7,20 +7,23 @@ import { useTexts } from '@/i18n'
 export function DiceTray({ roll }: { roll: DiceRoll }) {
   const { dice, target, together, again = [], result } = roll
   const { dice: texts } = useTexts()
+  const needed = target ?? undefined
   const total = dice.reduce((sum, value) => sum + value, 0)
+  const equation = `${dice.join(' + ')} = ${total}`
+
+  function summary() {
+    if (needed === undefined) return together && dice.length > 1 ? equation : null
+    return together ? texts.sum(equation, needed) : texts.legend(needed)
+  }
 
   return (
     <div role="status" className="flex flex-col gap-3 rounded-lg bg-panel p-4">
-      <Dice dice={dice} target={together ? undefined : target} />
-      {together ? (
-        <p className="text-soft">{texts.sum(`${dice.join(' + ')} = ${total}`, target)}</p>
-      ) : (
-        <p className="text-soft">{texts.legend(target)}</p>
-      )}
+      <Dice dice={dice} target={together ? undefined : needed} />
+      <p className="text-soft empty:hidden">{summary()}</p>
       {again.length > 0 ? (
         <>
           <p className="text-soft">{texts.rolledAgain}</p>
-          <Dice dice={again} target={target} />
+          <Dice dice={again} target={needed} />
         </>
       ) : null}
       <p className="text-lg font-semibold">{result}</p>

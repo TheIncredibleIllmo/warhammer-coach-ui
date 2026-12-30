@@ -1,25 +1,14 @@
-import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
-import { type ReactNode, useState } from 'react'
 import { expect } from 'storybook/test'
 import type { LessonSummary } from '@/api/client'
 import { usePreferences } from '@/app/preferences'
 import { lessons } from '@/mocks/lessons'
 import preview from '../../../.storybook/preview'
+import { WithRouter } from '../../../.storybook/WithRouter'
 import { LessonRow } from './LessonRow'
 
 const first = lessons[0] as LessonSummary
 const second = lessons[1] as LessonSummary
 const third = lessons[2] as LessonSummary
-
-function WithRouter({ children }: { children: ReactNode }) {
-  const [router] = useState(() =>
-    createRouter({
-      routeTree: createRootRoute({ component: () => <>{children}</> }),
-      history: createMemoryHistory(),
-    }),
-  )
-  return <RouterProvider router={router} />
-}
 
 const meta = preview.meta({
   component: LessonRow,

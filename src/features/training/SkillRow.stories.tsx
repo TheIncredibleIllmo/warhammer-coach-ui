@@ -1,26 +1,15 @@
-import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
-import { type ReactNode, useState } from 'react'
 import { expect } from 'storybook/test'
 import type { SkillProgress } from '@/api/client'
 import { usePreferences } from '@/app/preferences'
 import { progress } from '@/mocks/data'
 import preview from '../../../.storybook/preview'
+import { WithRouter } from '../../../.storybook/WithRouter'
 import { SkillRow } from './SkillRow'
 
 const hit = progress.skills[1] as SkillProgress
 const wound = progress.skills[2] as SkillProgress
 const save = progress.skills[3] as SkillProgress
 const control = progress.skills[4] as SkillProgress
-
-function WithRouter({ children }: { children: ReactNode }) {
-  const [router] = useState(() =>
-    createRouter({
-      routeTree: createRootRoute({ component: () => <>{children}</> }),
-      history: createMemoryHistory(),
-    }),
-  )
-  return <RouterProvider router={router} />
-}
 
 const meta = preview.meta({
   component: SkillRow,

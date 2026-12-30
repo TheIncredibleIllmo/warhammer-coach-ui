@@ -1,10 +1,9 @@
-import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
-import { type ReactNode, useState } from 'react'
 import { expect, fn } from 'storybook/test'
 import type { AnswerResult, Question } from '@/api/client'
 import { usePreferences } from '@/app/preferences'
 import { answers, questions } from '@/mocks/data'
 import preview from '../../../.storybook/preview'
+import { WithRouter } from '../../../.storybook/WithRouter'
 import { Debrief } from './Debrief'
 import type { DrillState } from './drillSlice'
 
@@ -49,16 +48,6 @@ const noneMissedSpanish: DrillState['outcomes'] = [
     reveal: { ...woundEasyAnswer, choice: '2+', correct: true, streak: 2, xpEarned: 12 },
   },
 ]
-
-function WithRouter({ children }: { children: ReactNode }) {
-  const [router] = useState(() =>
-    createRouter({
-      routeTree: createRootRoute({ component: () => <>{children}</> }),
-      history: createMemoryHistory(),
-    }),
-  )
-  return <RouterProvider router={router} />
-}
 
 const meta = preview.meta({
   component: Debrief,
