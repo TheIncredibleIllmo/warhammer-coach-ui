@@ -54,6 +54,7 @@ export function handlers() {
       if (!target || !lesson.choice || !lesson.cast[0]) return HttpResponse.json({ ...lesson, place })
       return HttpResponse.json({
         ...lesson,
+        place,
         cast: [lesson.cast[0], target],
         choice: { ...lesson.choice, target: target.id },
       })

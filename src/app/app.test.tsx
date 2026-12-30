@@ -140,6 +140,20 @@ it('saves the place for the units on stage, and says when it could not', async (
   await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
 })
 
+it('offers to start over as soon as the player has answered', async () => {
+  const user = userEvent.setup()
+  open('/lesson/shoot')
+  const answer = await screen.findByRole('button', { name: '3+' })
+  expect(screen.queryByRole('button', { name: 'Start this lesson over' })).not.toBeInTheDocument()
+
+  await user.click(answer)
+  await user.click(await screen.findByRole('button', { name: 'Start this lesson over' }))
+  await waitFor(() =>
+    expect(screen.queryByRole('button', { name: 'Start this lesson over' })).not.toBeInTheDocument(),
+  )
+  expect(await screen.findByRole('button', { name: '3+' })).toBeEnabled()
+})
+
 it('keeps the lesson step when starting over fails and resets it on retry', async () => {
   const user = userEvent.setup()
   const first = open('/lesson/shoot')
@@ -211,6 +225,7 @@ it('starts the lesson again with other units', async () => {
   await user.click(screen.getByRole('button', { name: 'Start with these' }))
 
   expect(await screen.findByRole('region', { name: 'Enemy Iron Walker' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '3+' })).toBeEnabled()
 })
 
 it('explains a card on request and links its lesson', async () => {
