@@ -17,9 +17,20 @@ export function UnitsPage() {
       <section className="flex flex-col gap-3">
         <h1 className="text-3xl font-semibold leading-tight">{app.units}</h1>
         <p className="max-w-prose text-lg">{texts.intro}</p>
-        <Link to="/list" className="self-start text-accent underline underline-offset-4 hover:text-bright">
-          {texts.changeList}
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link
+            to="/plan"
+            className="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 py-2 font-semibold text-page hover:opacity-90"
+          >
+            {texts.howToPlay}
+          </Link>
+          <Link
+            to="/list"
+            className="inline-flex min-h-11 items-center text-accent underline underline-offset-4 hover:text-bright"
+          >
+            {texts.changeList}
+          </Link>
+        </div>
         {!army.data.isYours ? <p className="max-w-prose text-soft">{texts.practice}</p> : null}
       </section>
       <ul className="flex flex-col gap-2">

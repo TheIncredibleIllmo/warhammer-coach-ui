@@ -196,6 +196,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/army/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rules/{section}": {
         parameters: {
             query?: never;
@@ -272,6 +288,12 @@ export interface components {
             why: string;
             help?: null | string;
         };
+        Check: {
+            question: string;
+            covered: boolean;
+            answer: string;
+            units: string[];
+        };
         Choice: {
             melee: boolean;
             unit: string;
@@ -335,6 +357,12 @@ export interface components {
             choice?: null | components["schemas"]["Choice"];
             place: components["schemas"]["Place"];
         };
+        GetPlanResponse: {
+            name: string;
+            isYours: boolean;
+            jobs: components["schemas"]["Job"][];
+            checks: components["schemas"]["Check"][];
+        };
         GetPlayerResponse: {
             callsign: string;
             faction: string;
@@ -384,6 +412,13 @@ export interface components {
             };
             /** @description Names the problem, the same in every language. */
             code?: string;
+        };
+        Job: {
+            id: string;
+            name: string;
+            role: components["schemas"]["Role"];
+            why: string;
+            do: string;
         };
         Keyword: {
             name: string;
@@ -453,6 +488,8 @@ export interface components {
             help: string;
             lesson: string;
         };
+        /** @enum {unknown} */
+        Role: "Lead" | "Carry" | "Hunt" | "Hold" | "Fight" | "Shoot";
         Row: {
             when: string;
             result: string;
@@ -1026,6 +1063,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetPlanResponse"];
+                };
             };
         };
     };

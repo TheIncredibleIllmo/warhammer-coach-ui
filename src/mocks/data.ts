@@ -1,4 +1,4 @@
-import type { AnswerResult, ArmyList, GameFormat, Player, Progress, Question } from '@/api/client'
+import type { AnswerResult, ArmyList, GameFormat, Plan, Player, Progress, Question } from '@/api/client'
 
 export const player: Player = { callsign: 'Recruit', faction: 'custodes', cardsPerSession: 10 }
 
@@ -27,6 +27,110 @@ export const savedArmyList: ArmyList = {
     { name: 'Iron Walker', points: 240, id: 'iron-walker' },
     { name: 'Line Squad', points: 180, id: 'line-squad' },
     { name: 'Ridge Riders', points: 150, id: null },
+  ],
+}
+
+export const practicePlan: Plan = {
+  name: 'Practice army',
+  isYours: false,
+  jobs: [
+    {
+      id: 'captain-hale',
+      name: 'Captain Hale',
+      role: 'Lead',
+      do: 'Keep this model with your main squad to boost its rolls.',
+      why: 'It gives the attached unit a steadier hit and charge.',
+    },
+    {
+      id: 'ridge-carrier',
+      name: 'Ridge Carrier',
+      role: 'Carry',
+      do: 'Move a fragile squad behind cover toward the middle objective.',
+      why: 'Fast movement and a tough hull protect its passengers.',
+    },
+    {
+      id: 'iron-walker',
+      name: 'Iron Walker',
+      role: 'Hunt',
+      do: 'Line up a clear shot at the toughest enemy vehicle first.',
+      why: 'High Strength and damage make it your best anti-tank piece.',
+    },
+    {
+      id: 'line-squad',
+      name: 'Line Squad',
+      role: 'Hold',
+      do: 'Stand on your home or middle objective and stay in cover.',
+      why: 'Its combined Objective Control is the highest in your list.',
+    },
+    {
+      id: 'blade-pack',
+      name: 'Blade Pack',
+      role: 'Fight',
+      do: 'Stage behind a ruin and charge once the enemy moves close.',
+      why: 'It deals most of its damage in the Fight phase.',
+    },
+    {
+      id: 'sky-scouts',
+      name: 'Sky Scouts',
+      role: 'Shoot',
+      do: 'Use long range to clear light enemy squads from objectives.',
+      why: 'Its shooting output beats its close combat profile.',
+    },
+  ],
+  checks: [
+    {
+      question: 'Can you deal with heavy vehicles?',
+      covered: true,
+      answer: 'Your best shot averages 6 damage into a tough hull each turn.',
+      units: ['Iron Walker'],
+    },
+    {
+      question: 'Can you hold objectives?',
+      covered: true,
+      answer: 'You have 20 total Objective Control across your line units.',
+      units: ['Line Squad', 'Ridge Carrier'],
+    },
+    {
+      question: 'Can you stop fast flankers?',
+      covered: false,
+      answer: 'Only one melee unit can screen your backfield. Keep it ready.',
+      units: ['Blade Pack'],
+    },
+    {
+      question: 'Do you have enough long-range shots?',
+      covered: false,
+      answer: 'Most weapons reach 24 inches or less. Use ruins to close safely.',
+      units: ['Sky Scouts', 'Iron Walker'],
+    },
+  ],
+}
+
+export const savedPlan: Plan = {
+  name: 'Iron Vanguard',
+  isYours: true,
+  jobs: [
+    {
+      id: 'iron-walker',
+      name: 'Vanguard Walker',
+      role: 'Hunt',
+      do: 'Focus fire on the enemy center piece early.',
+      why: 'Its twin cannon carries the list against tough targets.',
+    },
+    {
+      id: 'line-squad',
+      name: 'Line Squad',
+      role: 'Hold',
+      do: 'Anchor the nearest objective and force the opponent forward.',
+      why: 'High Objective Control scores points every turn.',
+    },
+  ],
+  checks: [
+    {
+      question: 'Can you deal with heavy vehicles?',
+      covered: true,
+      answer: 'Your twin cannon averages 7 damage into heavy armor.',
+      units: ['Vanguard Walker'],
+    },
   ],
 }
 

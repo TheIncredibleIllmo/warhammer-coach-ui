@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import axios from 'axios'
 import { useState } from 'react'
 import { api } from '@/api/client'
-import { armyListQuery, armyQuery, lessonsQuery, stratagemsQuery } from '@/api/queries'
+import { armyListQuery, armyQuery, lessonsQuery, planQuery, stratagemsQuery } from '@/api/queries'
 import { Button } from '@/components/Button'
 import { Notice } from '@/components/Notice'
 import { useTexts } from '@/i18n'
@@ -28,6 +28,7 @@ export function ListPage() {
       queryClient.invalidateQueries(armyQuery),
       queryClient.invalidateQueries({ queryKey: ['unit'] }),
       queryClient.invalidateQueries(lessonsQuery),
+      queryClient.invalidateQueries(planQuery),
       queryClient.invalidateQueries(stratagemsQuery),
     ])
 

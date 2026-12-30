@@ -427,3 +427,56 @@ it('refreshes the units page after saving a new list', async () => {
   expect(await screen.findByRole('link', { name: /Vanguard Walker/ })).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: /Line Squad/ })).not.toBeInTheDocument()
 })
+
+it('goes from the units page to the plan and on to a unit', async () => {
+  const user = userEvent.setup()
+  open('/units')
+
+  await user.click(await screen.findByRole('link', { name: 'How to play this list' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'How to play your list' })).toBeInTheDocument()
+  expect(screen.getByText('This is the practice army.')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Use your own list' })).toHaveAttribute('href', '/list')
+  expect(screen.getByRole('heading', { level: 2, name: 'What each unit is for' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'Is your list ready?' })).toBeInTheDocument()
+  expect(screen.getAllByText('Ready')).toHaveLength(2)
+  expect(screen.getAllByText('Watch out')).toHaveLength(2)
+
+  await user.click(screen.getByRole('link', { name: 'Iron Walker' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Iron Walker' })).toBeInTheDocument()
+})
+
+it('explains a failed plan load and shows the page on retry', async () => {
+  const user = userEvent.setup()
+  server.use(failing('/api/army/plan'))
+  open('/plan')
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Your plan did not load. Check that the API is running.',
+  )
+  const retry = screen.getByRole('button', { name: 'Try again' })
+
+  server.resetHandlers(...handlers())
+  await user.click(retry)
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'How to play your list' })).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+it('brings a new plan after saving a new list', async () => {
+  const user = userEvent.setup()
+  open('/plan')
+
+  expect(await screen.findByText('Practice army')).toBeInTheDocument()
+  await user.click(screen.getByRole('link', { name: 'Use your own list' }))
+
+  await user.type(await screen.findByLabelText('Army list text'), 'Iron Vanguard (990 Points)')
+  await user.click(screen.getByRole('button', { name: 'Use this list' }))
+  expect(await screen.findByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
+
+  await user.click(screen.getByRole('link', { name: 'Units' }))
+  await user.click(await screen.findByRole('link', { name: 'How to play this list' }))
+
+  expect(await screen.findByText('Iron Vanguard')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Vanguard Walker' })).toBeInTheDocument()
+  expect(screen.queryByText('This is the practice army.')).not.toBeInTheDocument()
+})
