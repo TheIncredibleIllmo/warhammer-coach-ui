@@ -22,6 +22,10 @@ export const HomeOffline = meta.story({
 })
 export const Drill = meta.story({ args: { path: '/train' } })
 export const Duel = meta.story({ args: { path: '/duel' } })
+export const DuelOffline = meta.story({
+  args: { path: '/duel' },
+  beforeEach: ({ msw }) => msw.use(failing('/api/training/duel')),
+})
 export const Settings = meta.story({ args: { path: '/player' } })
 
 Home.test('shows the army and every drill', async ({ canvas }) => {
@@ -51,4 +55,10 @@ Duel.test('guesses and rolls the dice', async ({ canvas, userEvent }) => {
   await expect(await canvas.findByText('3 got through. The average is 1.7.')).toBeVisible()
   await expect(canvas.getByText('Close call! 15 XP')).toBeVisible()
   await expect(canvas.getByRole('button', { name: 'Next duel' })).toBeVisible()
+})
+
+DuelOffline.test('explains the failure', async ({ canvas }) => {
+  await expect(await canvas.findByRole('alert')).toHaveTextContent(
+    'The duel did not load. Check that the API is running.',
+  )
 })

@@ -2,7 +2,7 @@ import { createMemoryHistory } from '@tanstack/react-router'
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
-import { failing } from '@/mocks/handlers'
+import { failing, handlers } from '@/mocks/handlers'
 import { server } from '@/mocks/setupTests'
 import { createApp } from './createApp'
 
@@ -65,4 +65,39 @@ it('plays a dice duel and moves to the next duel', async () => {
   expect(await screen.findByText('5+')).toBeInTheDocument()
   expect(screen.queryByText('No save possible')).not.toBeInTheDocument()
   expect(screen.getByRole('slider', { name: 'Your guess' })).toHaveValue('0')
+})
+
+it('lets the player retry when the duel does not load', async () => {
+  const user = userEvent.setup()
+  server.use(failing('/api/training/duel'))
+  open('/duel')
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'The duel did not load. Check that the API is running.',
+  )
+
+  server.resetHandlers(...handlers())
+  await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'How many wounds get through?' }),
+  ).toBeInTheDocument()
+})
+
+it('keeps the guess and lets the player retry when the roll fails', async () => {
+  const user = userEvent.setup()
+  open('/duel')
+
+  await screen.findByRole('heading', { level: 1, name: 'How many wounds get through?' })
+  fireEvent.change(screen.getByRole('slider', { name: 'Your guess' }), { target: { value: '2' } })
+  server.use(failing('/api/training/duel/rolls'))
+  await user.click(screen.getByRole('button', { name: 'Roll the dice' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('The dice did not roll. Try again.')
+  expect(screen.getByRole('slider', { name: 'Your guess' })).toHaveValue('2')
+
+  server.resetHandlers(...handlers())
+  await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+  expect(await screen.findByText('3 got through. The average is 1.7.')).toBeInTheDocument()
 })
