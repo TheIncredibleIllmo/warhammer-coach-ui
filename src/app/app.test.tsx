@@ -143,4 +143,7 @@ it('changes the language at once, asks the API for it, and keeps what the player
   await user.clear(await screen.findByLabelText('Apodo'))
   await user.click(screen.getByRole('button', { name: 'Guardar ajustes' }))
   expect(await screen.findByText('Escribe un apodo.')).toBeInTheDocument()
+
+  await user.click(screen.getByLabelText('English (USA)'))
+  expect(screen.getByText('Enter a callsign.')).toBeInTheDocument()
 })

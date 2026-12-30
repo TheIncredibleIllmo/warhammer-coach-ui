@@ -3,17 +3,16 @@ import type { Player } from '@/api/client'
 import { Button } from '@/components/Button'
 import { Field, inputClass } from '@/components/Field'
 import { useTexts } from '@/i18n'
-import { factions, playerSchema } from './playerSchema'
+import { errorText, factions, playerSchema } from './playerSchema'
 
 type Props = { player: Player; onSave: (player: Player) => Promise<unknown> }
 
 export function PlayerForm({ player, onSave }: Props) {
   const { settings } = useTexts()
-  const schema = playerSchema(settings)
   const form = useForm({
     defaultValues: player,
-    validators: { onSubmit: schema },
-    onSubmit: ({ value }) => onSave(schema.parse(value)),
+    validators: { onSubmit: playerSchema },
+    onSubmit: ({ value }) => onSave(playerSchema.parse(value)),
   })
 
   return (
@@ -27,7 +26,7 @@ export function PlayerForm({ player, onSave }: Props) {
     >
       <form.Field name="callsign">
         {({ state, handleChange }) => (
-          <Field id="callsign" label={settings.callsign} error={state.meta.errors[0]?.message}>
+          <Field id="callsign" label={settings.callsign} error={errorText(state.meta.errors, settings)}>
             <input
               id="callsign"
               className={inputClass}
@@ -42,7 +41,7 @@ export function PlayerForm({ player, onSave }: Props) {
 
       <form.Field name="faction">
         {({ state, handleChange }) => (
-          <Field id="faction" label={settings.faction} error={state.meta.errors[0]?.message}>
+          <Field id="faction" label={settings.faction} error={errorText(state.meta.errors, settings)}>
             <select
               id="faction"
               className={inputClass}
@@ -62,7 +61,7 @@ export function PlayerForm({ player, onSave }: Props) {
 
       <form.Field name="cardsPerSession">
         {({ state, handleChange }) => (
-          <Field id="cards" label={settings.cards} error={state.meta.errors[0]?.message}>
+          <Field id="cards" label={settings.cards} error={errorText(state.meta.errors, settings)}>
             <input
               id="cards"
               type="number"

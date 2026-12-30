@@ -7,10 +7,22 @@ export const factions = [
   { id: 'imperial-knights', name: 'Imperial Knights' },
 ]
 
+/** Names a message in the texts, so an error on screen follows the language. */
+const message = (key: keyof Texts['settings']) => key
+
 /** The same limits as SavePlayer.Validator in the API. */
-export const playerSchema = (texts: Texts['settings']) =>
-  z.object({
-    callsign: z.string().trim().min(1, texts.callsignMissing).max(30, texts.callsignLong),
-    faction: z.string().refine((id) => factions.some((f) => f.id === id), texts.factionMissing),
-    cardsPerSession: z.number(texts.cardsNumber).int().min(5, texts.cardsFew).max(30, texts.cardsMany),
-  })
+export const playerSchema = z.object({
+  callsign: z.string().trim().min(1, message('callsignMissing')).max(30, message('callsignLong')),
+  faction: z.string().refine((id) => factions.some((f) => f.id === id), message('factionMissing')),
+  cardsPerSession: z
+    .number(message('cardsNumber'))
+    .int(message('cardsNumber'))
+    .min(5, message('cardsFew'))
+    .max(30, message('cardsMany')),
+})
+
+/** The text for the first error of a field. */
+export function errorText(errors: ({ message: string } | undefined)[], texts: Texts['settings']) {
+  const text = texts[errors[0]?.message as keyof Texts['settings']]
+  return typeof text === 'string' ? text : undefined
+}

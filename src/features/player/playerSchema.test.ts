@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { en } from '@/i18n/en'
-import { playerSchema } from './playerSchema'
+import { errorText, playerSchema } from './playerSchema'
 
-const schema = playerSchema(en.settings)
 const valid = { callsign: 'Ana', faction: 'custodes', cardsPerSession: 10 }
 
 describe('playerSchema', () => {
   it('accepts a valid player', () => {
-    expect(schema.safeParse(valid).success).toBe(true)
+    expect(playerSchema.safeParse(valid).success).toBe(true)
   })
 
   it.each([
@@ -16,7 +15,10 @@ describe('playerSchema', () => {
     { faction: 'unknown' },
     { cardsPerSession: 4 },
     { cardsPerSession: 31 },
-  ])('rejects %o', (change) => {
-    expect(schema.safeParse({ ...valid, ...change }).success).toBe(false)
+    { cardsPerSession: 7.5 },
+    { cardsPerSession: Number.NaN },
+  ])('rejects %o with a text of ours', (change) => {
+    const { error } = playerSchema.safeParse({ ...valid, ...change })
+    expect(errorText(error?.issues ?? [], en.settings)).toBeTruthy()
   })
 })
