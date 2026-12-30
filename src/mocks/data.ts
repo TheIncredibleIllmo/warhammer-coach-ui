@@ -72,7 +72,7 @@ export const progress: Progress = {
     {
       id: 'save',
       name: 'Save rolls',
-      pitch: 'Armour, AP and the save that ignores it.',
+      pitch: 'Armor, AP and the save that ignores it.',
       cards: 18,
       seen: 2,
       due: 0,

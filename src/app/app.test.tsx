@@ -1,6 +1,7 @@
 import { createMemoryHistory } from '@tanstack/react-router'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http } from 'msw'
 import { expect, it } from 'vitest'
 import { failing, handlers } from '@/mocks/handlers'
 import { server } from '@/mocks/setupTests'
@@ -80,7 +81,7 @@ it('plays a lesson from the home page, saves it and offers the next one', async 
   await user.click(screen.getByRole('button', { name: 'Finish lesson' }))
   expect(await screen.findByText('50 XP earned.')).toBeInTheDocument()
   expect(await screen.findByRole('link', { name: 'Next: Your first stratagems' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Practise this with cards' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Practice this with cards' })).toHaveAttribute(
     'href',
     '/train?skill=wound',
   )
@@ -112,4 +113,37 @@ it('explains a card on request and links its lesson', async () => {
 
   expect(screen.getByText('Compare S with T. Equal is 4+.')).toBeVisible()
   expect(screen.getByRole('link', { name: 'Open the lesson' })).toHaveAttribute('href', '/lesson/shoot')
+})
+
+it('changes the language at once, asks the API for it, and keeps what the player typed', async () => {
+  const user = userEvent.setup()
+  const asked: string[] = []
+  server.use(
+    http.get('/api/*', ({ request }) => {
+      asked.push(`${new URL(request.url).pathname} ${request.headers.get('Accept-Language')}`)
+    }),
+  )
+  open('/player')
+  await user.type(await screen.findByLabelText('Callsign'), ' Ana')
+  expect(document.documentElement.lang).toBe('en-US')
+
+  await user.click(screen.getByLabelText('Español (Latinoamérica)'))
+
+  expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Ajustes')
+  expect(screen.getByLabelText('Apodo')).toHaveValue('Recruit Ana')
+  expect(document.documentElement.lang).toBe('es-419')
+  expect(document.title).toBe('Camino a 1000')
+  await waitFor(() => expect(asked).toContain('/api/formats es-419'))
+
+  await user.click(screen.getByRole('link', { name: 'Aprender' }))
+  expect(await screen.findByRole('link', { name: 'Empezar lección' })).toBeInTheDocument()
+  expect(asked).toContain('/api/lessons es-419')
+
+  await user.click(screen.getByRole('link', { name: 'Ajustes' }))
+  await user.clear(await screen.findByLabelText('Apodo'))
+  await user.click(screen.getByRole('button', { name: 'Guardar ajustes' }))
+  expect(await screen.findByText('Escribe un apodo.')).toBeInTheDocument()
+
+  await user.click(screen.getByLabelText('English (USA)'))
+  expect(screen.getByText('Enter a callsign.')).toBeInTheDocument()
 })

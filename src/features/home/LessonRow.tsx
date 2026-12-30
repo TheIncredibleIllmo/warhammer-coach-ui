@@ -1,9 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import type { LessonSummary } from '@/api/client'
+import { useTexts } from '@/i18n'
 
 type Props = { lesson: LessonSummary; number: number; next: boolean }
 
 export function LessonRow({ lesson, number, next }: Props) {
+  const { home } = useTexts()
+
   return (
     <li className="border-b border-line">
       <Link
@@ -18,7 +21,7 @@ export function LessonRow({ lesson, number, next }: Props) {
           {lesson.done ? '✓' : number}
         </span>
         <span className="text-lg font-semibold leading-tight">{lesson.title}</span>
-        <span className="text-sm text-soft">{lesson.done ? 'Done' : next ? 'Next' : ''}</span>
+        <span className="text-sm text-soft">{lesson.done ? home.rowDone : next ? home.rowNext : ''}</span>
         <span className="col-span-2 text-soft">{lesson.pitch}</span>
       </Link>
     </li>

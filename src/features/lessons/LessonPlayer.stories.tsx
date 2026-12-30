@@ -1,4 +1,4 @@
-import { expect, fn } from 'storybook/test'
+import { expect, fn, within } from 'storybook/test'
 import { shootLesson, turnLesson } from '@/mocks/lessons'
 import preview from '../../../.storybook/preview'
 import { LessonPlayer } from './LessonPlayer'
@@ -32,4 +32,13 @@ WithUnits.test('keeps the answer when the player goes back', async ({ canvas, us
   await userEvent.click(canvas.getByRole('button', { name: 'Next step' }))
   await userEvent.click(canvas.getByRole('button', { name: 'Back' }))
   await expect(canvas.getByRole('button', { name: '3+, Right' })).toBeVisible()
+})
+
+WithUnits.test('lights a number only on the side it belongs to', async ({ canvas, userEvent }) => {
+  await userEvent.keyboard('2')
+  await userEvent.click(canvas.getByRole('button', { name: 'Roll 5 dice' }))
+  await userEvent.click(canvas.getByRole('button', { name: 'Next step' }))
+  const wounds = (name: string) => within(canvas.getByRole('region', { name })).getByText('W').closest('div')
+  await expect(wounds('Enemy Line Squad')).toHaveClass('border-accent')
+  await expect(wounds('Your Line Squad')).not.toHaveClass('border-accent')
 })

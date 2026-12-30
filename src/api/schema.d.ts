@@ -203,7 +203,7 @@ export interface components {
             target: string;
         };
         DiceRoll: {
-            who: string;
+            yours: boolean;
             dice: number[];
             /** Format: int32 */
             target: number;
@@ -276,6 +276,8 @@ export interface components {
             errors?: {
                 [key: string]: string[];
             };
+            /** @description Names the problem, the same in every language. */
+            code?: string;
         };
         LessonSummary: {
             id: string;
@@ -289,6 +291,17 @@ export interface components {
             label: string;
             value: string;
             means: string;
+            enemy?: boolean;
+        };
+        ProblemDetails: {
+            type?: null | string;
+            title?: null | string;
+            /** Format: int32 */
+            status?: null | number;
+            detail?: null | string;
+            instance?: null | string;
+            /** @description Names the problem, the same in every language. */
+            code?: string;
         };
         Question: {
             key: string;
@@ -351,6 +364,8 @@ export interface components {
             /** Format: int32 */
             level: number;
             rule: string;
+            turnName: string;
+            when: string;
             does: string;
             moment: string;
             tip: string;
@@ -422,6 +437,15 @@ export interface operations {
                     "application/json": components["schemas"]["GetPlayerResponse"];
                 };
             };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     savePlayer: {
@@ -451,6 +475,15 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -523,7 +556,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };
@@ -545,6 +580,15 @@ export interface operations {
                     "application/json": components["schemas"]["GetProgressResponse"];
                 };
             };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     listLessons: {
@@ -563,6 +607,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LessonSummary"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -596,7 +649,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };
@@ -625,7 +680,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };

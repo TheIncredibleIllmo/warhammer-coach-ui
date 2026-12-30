@@ -1,21 +1,23 @@
 import { Link } from '@tanstack/react-router'
 import { Button, buttonClass } from '@/components/Button'
+import { useTexts } from '@/i18n'
 import type { DrillState } from './drillSlice'
 
 type Props = { outcomes: DrillState['outcomes']; onRestart: () => void }
 
 export function Debrief({ outcomes, onRestart }: Props) {
+  const { drill } = useTexts()
   const missed = outcomes.filter((o) => !o.reveal.correct)
   const xp = outcomes.reduce((sum, o) => sum + o.reveal.xpEarned, 0)
 
   return (
     <section className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">
-        {outcomes.length - missed.length} of {outcomes.length} right, {xp} XP earned
+        {drill.score(outcomes.length - missed.length, outcomes.length, xp)}
       </h1>
       {missed.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">These come back first next time</h2>
+          <h2 className="text-lg font-semibold">{drill.missed}</h2>
           <ul className="flex flex-col gap-2">
             {missed.map(({ question, reveal }) => (
               <li key={question.key} className="rounded-lg border border-line bg-panel p-4">
@@ -26,12 +28,12 @@ export function Debrief({ outcomes, onRestart }: Props) {
           </ul>
         </div>
       ) : (
-        <p className="text-lg">A clean sweep. The cards will wait longer before they return.</p>
+        <p className="text-lg">{drill.clean}</p>
       )}
       <div className="flex flex-wrap gap-3">
-        <Button onClick={onRestart}>Train again</Button>
+        <Button onClick={onRestart}>{drill.again}</Button>
         <Link to="/practice" className={buttonClass('quiet')}>
-          All subjects
+          {drill.subjects}
         </Link>
       </div>
     </section>

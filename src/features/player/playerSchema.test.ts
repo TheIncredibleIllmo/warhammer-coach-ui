@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { playerSchema } from './playerSchema'
+import { en } from '@/i18n/en'
+import { errorText, playerSchema } from './playerSchema'
 
 const valid = { callsign: 'Ana', faction: 'custodes', cardsPerSession: 10 }
 
@@ -14,7 +15,10 @@ describe('playerSchema', () => {
     { faction: 'unknown' },
     { cardsPerSession: 4 },
     { cardsPerSession: 31 },
-  ])('rejects %o', (change) => {
-    expect(playerSchema.safeParse({ ...valid, ...change }).success).toBe(false)
+    { cardsPerSession: 7.5 },
+    { cardsPerSession: Number.NaN },
+  ])('rejects %o with a text of ours', (change) => {
+    const { error } = playerSchema.safeParse({ ...valid, ...change })
+    expect(errorText(error?.issues ?? [], en.settings)).toBeTruthy()
   })
 })

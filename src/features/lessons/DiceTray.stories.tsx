@@ -5,13 +5,13 @@ import { DiceTray } from './DiceTray'
 const meta = preview.meta({ component: DiceTray })
 
 export const EachDie = meta.story({
-  args: { roll: { who: 'You', dice: [3, 3, 1, 2, 6], target: 3, result: '3 hits.' } },
+  args: { roll: { yours: true, dice: [3, 3, 1, 2, 6], target: 3, result: '3 hits.' } },
 })
 export const RolledAgain = meta.story({
-  args: { roll: { who: 'You', dice: [1, 5, 2], again: [6, 3], target: 4, result: '2 wounds.' } },
+  args: { roll: { yours: true, dice: [1, 5, 2], again: [6, 3], target: 4, result: '2 wounds.' } },
 })
 export const AddedUp = meta.story({
-  args: { roll: { who: 'You', dice: [5, 1], target: 7, together: true, result: '6. Too short.' } },
+  args: { roll: { yours: true, dice: [5, 1], target: 7, together: true, result: '6. Too short.' } },
 })
 
 EachDie.test('says what each die did', async ({ canvas }) => {

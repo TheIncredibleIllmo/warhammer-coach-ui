@@ -2,11 +2,13 @@ import { useForm } from '@tanstack/react-form'
 import type { Player } from '@/api/client'
 import { Button } from '@/components/Button'
 import { Field, inputClass } from '@/components/Field'
-import { factions, playerSchema } from './playerSchema'
+import { useTexts } from '@/i18n'
+import { errorText, factions, playerSchema } from './playerSchema'
 
 type Props = { player: Player; onSave: (player: Player) => Promise<unknown> }
 
 export function PlayerForm({ player, onSave }: Props) {
+  const { settings } = useTexts()
   const form = useForm({
     defaultValues: player,
     validators: { onSubmit: playerSchema },
@@ -24,7 +26,7 @@ export function PlayerForm({ player, onSave }: Props) {
     >
       <form.Field name="callsign">
         {({ state, handleChange }) => (
-          <Field id="callsign" label="Callsign" error={state.meta.errors[0]?.message}>
+          <Field id="callsign" label={settings.callsign} error={errorText(state.meta.errors, settings)}>
             <input
               id="callsign"
               className={inputClass}
@@ -39,7 +41,7 @@ export function PlayerForm({ player, onSave }: Props) {
 
       <form.Field name="faction">
         {({ state, handleChange }) => (
-          <Field id="faction" label="Faction" error={state.meta.errors[0]?.message}>
+          <Field id="faction" label={settings.faction} error={errorText(state.meta.errors, settings)}>
             <select
               id="faction"
               className={inputClass}
@@ -59,7 +61,7 @@ export function PlayerForm({ player, onSave }: Props) {
 
       <form.Field name="cardsPerSession">
         {({ state, handleChange }) => (
-          <Field id="cards" label="Cards per drill" error={state.meta.errors[0]?.message}>
+          <Field id="cards" label={settings.cards} error={errorText(state.meta.errors, settings)}>
             <input
               id="cards"
               type="number"
@@ -77,7 +79,7 @@ export function PlayerForm({ player, onSave }: Props) {
       <form.Subscribe selector={(state) => state.isSubmitting}>
         {(saving) => (
           <Button type="submit" disabled={saving} className="self-start">
-            Save settings
+            {settings.save}
           </Button>
         )}
       </form.Subscribe>

@@ -5,29 +5,27 @@ import { armyQuery } from '@/api/queries'
 import { Button } from '@/components/Button'
 import { inputClass } from '@/components/Field'
 import { Notice } from '@/components/Notice'
+import { useTexts } from '@/i18n'
 
 type Props = { choice: Choice; onStart: (attack: Attack) => void }
 
 /** Play the lesson with other units of the army. */
 export function AttackPicker({ choice, onStart }: Props) {
   const army = useQuery(armyQuery)
+  const { picker } = useTexts()
 
   return (
     <details className="rounded-lg border border-line p-3">
-      <summary className="font-semibold">Choose other units</summary>
-      {army.isPending ? <p role="status">Opening your army…</p> : null}
-      {army.isError ? (
-        <Notice
-          message="Your army did not load. Check that the API is running."
-          onRetry={() => army.refetch()}
-        />
-      ) : null}
+      <summary className="font-semibold">{picker.title}</summary>
+      {army.isPending ? <p role="status">{picker.loading}</p> : null}
+      {army.isError ? <Notice message={picker.failed} onRetry={() => army.refetch()} /> : null}
       {army.data ? <Picker army={army.data} choice={choice} onStart={onStart} /> : null}
     </details>
   )
 }
 
 function Picker({ army, choice, onStart }: Props & { army: Army }) {
+  const { picker } = useTexts()
   const [draft, setDraft] = useState(choice)
   const weaponsOf = (id: string) =>
     army.units.find((unit) => unit.id === id)?.weapons.filter((weapon) => weapon.melee === choice.melee) ?? []
@@ -39,7 +37,7 @@ function Picker({ army, choice, onStart }: Props & { army: Army }) {
     <div className="mt-3 flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-3">
         <Select
-          label="Your unit"
+          label={picker.unit}
           value={draft.unit}
           onChange={(unit) => setDraft({ ...draft, unit, weapon: ready(unit)[0]?.name ?? '' })}
         >
@@ -51,12 +49,20 @@ function Picker({ army, choice, onStart }: Props & { army: Army }) {
               </option>
             ))}
         </Select>
-        <Select label="Weapon" value={draft.weapon} onChange={(weapon) => setDraft({ ...draft, weapon })}>
+        <Select
+          label={picker.weapon}
+          value={draft.weapon}
+          onChange={(weapon) => setDraft({ ...draft, weapon })}
+        >
           {ready(draft.unit).map((weapon) => (
             <option key={weapon.name}>{weapon.name}</option>
           ))}
         </Select>
-        <Select label="Enemy" value={draft.target} onChange={(target) => setDraft({ ...draft, target })}>
+        <Select
+          label={picker.enemy}
+          value={draft.target}
+          onChange={(target) => setDraft({ ...draft, target })}
+        >
           {army.units.map((unit) => (
             <option key={unit.id} value={unit.id}>
               {unit.name}
@@ -67,9 +73,7 @@ function Picker({ army, choice, onStart }: Props & { army: Army }) {
       {later.length > 0 ? (
         <ul className="text-sm text-soft">
           {later.map((weapon) => (
-            <li key={weapon.name}>
-              {weapon.name}: not yet. {weapon.later}
-            </li>
+            <li key={weapon.name}>{picker.later(weapon.name, weapon.later ?? '')}</li>
           ))}
         </ul>
       ) : null}
@@ -79,7 +83,7 @@ function Picker({ army, choice, onStart }: Props & { army: Army }) {
         disabled={same}
         onClick={() => onStart({ unit: draft.unit, weapon: draft.weapon, target: draft.target })}
       >
-        Start with these
+        {picker.start}
       </Button>
     </div>
   )

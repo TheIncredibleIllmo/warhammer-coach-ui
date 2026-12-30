@@ -8,6 +8,7 @@ import { usePreferences } from '@/app/preferences'
 import { Button } from '@/components/Button'
 import { Notice } from '@/components/Notice'
 import { RuleRef } from '@/components/RuleRef'
+import { useTexts } from '@/i18n'
 import { Debrief } from './Debrief'
 import { answerCard, nextCard, startDrill } from './drillSlice'
 import { QuestionCard } from './QuestionCard'
@@ -17,6 +18,7 @@ const AUTO_ADVANCE_MS = 1200
 export function DrillPage({ skill }: { skill?: string }) {
   const { status, questions, index, outcomes, answerFailed } = useAppSelector((state) => state.drill)
   const { autoAdvance, toggleAutoAdvance } = usePreferences()
+  const { drill: texts } = useTexts()
   const dispatch = useAppDispatch()
   const queryClient = useQueryClient()
 
@@ -44,17 +46,14 @@ export function DrillPage({ skill }: { skill?: string }) {
     return () => clearTimeout(timer)
   }, [autoAdvance, reveal, dispatch])
 
-  if (status === 'loading') return <p role="status">Shuffling the cards…</p>
-  if (status === 'failed')
-    return <Notice message="The cards did not load. Check that the API is running." onRetry={start} />
+  if (status === 'loading') return <p role="status">{texts.loading}</p>
+  if (status === 'failed') return <Notice message={texts.failed} onRetry={start} />
   if (status === 'finished' || !question) return <Debrief outcomes={outcomes} onRestart={start} />
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3 text-soft">
-        <p>
-          Card {index + 1} of {questions.length}
-        </p>
+        <p>{texts.card(index + 1, questions.length)}</p>
         <label className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
@@ -62,7 +61,7 @@ export function DrillPage({ skill }: { skill?: string }) {
             onChange={toggleAutoAdvance}
             className="size-5 accent-accent"
           />
-          Skip ahead when I am right
+          {texts.skipAhead}
         </label>
       </div>
 
@@ -80,26 +79,26 @@ export function DrillPage({ skill }: { skill?: string }) {
 
       {reveal ? null : (
         <details key={`help-${question.key}`} className="rounded-lg border border-line p-3">
-          <summary className="font-semibold">Help me</summary>
+          <summary className="font-semibold">{texts.help}</summary>
           <p className="mt-2">{question.help}</p>
           <Link
             to="/lesson/$id"
             params={{ id: question.lesson }}
             className="mt-2 inline-block py-2 text-accent underline underline-offset-4"
           >
-            Open the lesson
+            {texts.openLesson}
           </Link>
         </details>
       )}
 
-      {answerFailed ? <Notice message="That answer was not saved. Pick it again." /> : null}
+      {answerFailed ? <Notice message={texts.notSaved} /> : null}
 
       <div aria-live="polite">
         {reveal ? (
           <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-panel p-5">
             <div className="flex flex-1 basis-72 flex-col gap-1">
               <p className={`text-lg font-semibold ${reveal.correct ? 'text-hit' : 'text-miss'}`}>
-                {reveal.correct ? `Right. Streak ${reveal.streak}` : `Not this time. It is ${reveal.answer}`}
+                {reveal.correct ? texts.right(reveal.streak) : texts.wrong(reveal.answer)}
               </p>
               <p className="text-lg">{reveal.why}</p>
               <RuleRef rule={reveal.rule} />
@@ -109,12 +108,12 @@ export function DrillPage({ skill }: { skill?: string }) {
                   params={{ id: question.lesson }}
                   className="self-start py-2 text-accent underline underline-offset-4"
                 >
-                  See it step by step
+                  {texts.seeSteps}
                 </Link>
               )}
             </div>
             <Button autoFocus onClick={() => dispatch(nextCard())}>
-              {index + 1 < questions.length ? 'Next card' : 'See results'}
+              {index + 1 < questions.length ? texts.next : texts.results}
             </Button>
           </div>
         ) : null}

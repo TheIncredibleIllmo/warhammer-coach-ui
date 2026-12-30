@@ -1,5 +1,6 @@
 import type { Actor } from '@/api/client'
 import { Figure } from '@/components/Figure'
+import { useTexts } from '@/i18n'
 
 type Props = {
   unit: Actor
@@ -12,18 +13,18 @@ type Props = {
 
 /** A unit on the table: its models and the numbers of its datasheet. */
 export function UnitCard({ unit, enemy, fallen = 0, lit = [] }: Props) {
+  const { unit: texts } = useTexts()
   const models = Array.from({ length: unit.models }, (_, index) => ({ id: index, out: index < fallen }))
   const left = unit.models - fallen
-  const count = `${unit.models} ${unit.models === 1 ? 'model' : 'models'}`
 
   return (
     <section
-      aria-label={`${enemy ? 'Enemy' : 'Your'} ${unit.name}`}
+      aria-label={enemy ? texts.theirs(unit.name) : texts.yours(unit.name)}
       className={`flex min-w-0 flex-1 flex-col gap-1.5 rounded-lg border bg-panel p-3 ${enemy ? 'border-dashed border-line' : 'border-line'}`}
     >
       <p className="flex justify-between gap-2 text-sm text-soft">
-        <span>{enemy ? 'Enemy' : 'You'}</span>
-        <span>{fallen > 0 ? `${left} of ${unit.models} left` : count}</span>
+        <span>{enemy ? texts.enemy : texts.you}</span>
+        <span>{fallen > 0 ? texts.left(left, unit.models) : texts.models(unit.models)}</span>
       </p>
       <p className="font-semibold leading-tight">{unit.name}</p>
       <div className="flex min-h-9 flex-wrap items-end gap-1">

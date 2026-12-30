@@ -1,9 +1,12 @@
+import { useTexts } from '@/i18n'
 import { Button } from './Button'
 
 type Props = { message: string; onRetry?: () => void }
 
 /** Something went wrong: what happened, and the way out. */
 export function Notice({ message, onRetry }: Props) {
+  const { app } = useTexts()
+
   return (
     <div
       role="alert"
@@ -12,7 +15,7 @@ export function Notice({ message, onRetry }: Props) {
       <p className="flex-1">{message}</p>
       {onRetry ? (
         <Button look="quiet" onClick={onRetry}>
-          Try again
+          {app.tryAgain}
         </Button>
       ) : null}
     </div>
