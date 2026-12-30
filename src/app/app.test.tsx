@@ -1,5 +1,5 @@
 import { createMemoryHistory } from '@tanstack/react-router'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import { failing, handlers } from '@/mocks/handlers'
@@ -17,11 +17,28 @@ it('plays a drill from the home page to the debrief', async () => {
   expect(await screen.findByText('Not this time. It is 6+')).toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: 'Next card' }))
-  await user.click(await screen.findByRole('button', { name: 'No' }))
+  // The answered card slides out first, with its buttons disabled.
+  await waitFor(() => expect(screen.getByRole('button', { name: '2+' })).toBeEnabled())
+  await user.click(screen.getByRole('button', { name: '2+' }))
   await user.click(await screen.findByRole('button', { name: 'See results' }))
 
   expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('1/2')
   expect(screen.getByText('Strength: 4, Toughness: 8')).toBeInTheDocument()
+})
+
+it('explains missing match sizes and loads them on retry', async () => {
+  const user = userEvent.setup()
+  server.use(failing('/api/formats'))
+  open('/')
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('The match sizes did not load.')
+  expect(screen.getByRole('heading', { name: 'Pick a drill' })).toBeInTheDocument()
+
+  server.resetHandlers(...handlers())
+  await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+  expect(await screen.findByText('Incursion')).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
 
 it('lets the player answer again when saving failed', async () => {

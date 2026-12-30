@@ -14,7 +14,12 @@ export function handlers() {
       currentPlayer = (await request.json()) as typeof player
       return new HttpResponse(null, { status: 204 })
     }),
-    http.get('/api/training/session', () => HttpResponse.json(questions)),
+    http.get('/api/training/session', ({ request }) => {
+      const query = new URL(request.url).searchParams
+      const skill = query.get('skill')
+      const matching = questions.filter((question) => !skill || question.skill === skill)
+      return HttpResponse.json(matching.slice(0, Number(query.get('size') ?? 10)))
+    }),
     http.post('/api/training/answers', async ({ request }) => {
       const { cardKey, choice } = (await request.json()) as { cardKey: string; choice: string }
       const card = answers[cardKey]

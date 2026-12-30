@@ -105,6 +105,47 @@ export const questions: Question[] = [
     facts: [{ label: 'Situation', value: 'Your unit advanced' }],
     options: ['Yes', 'No'],
   },
+  {
+    key: 'wound-8-4',
+    skill: 'wound',
+    text: 'What do you need to wound?',
+    facts: [
+      { label: 'Strength', value: '8' },
+      { label: 'Toughness', value: '4' },
+    ],
+    options: ['2+', '3+', '4+', '5+', '6+'],
+  },
+  {
+    key: 'hit-3-cover',
+    skill: 'hit',
+    text: 'What do you need to hit?',
+    facts: [
+      { label: 'Ballistic Skill', value: '3+' },
+      { label: 'Target', value: 'In cover' },
+    ],
+    options: ['2+', '3+', '4+', '5+', '6+'],
+  },
+  {
+    key: 'save-2-1-4',
+    skill: 'save',
+    text: 'What do you need to save?',
+    facts: [
+      { label: 'Save', value: '2+' },
+      { label: 'AP', value: '-1' },
+      { label: 'Invulnerable', value: '4+' },
+    ],
+    options: ['2+', '3+', '4+', '5+', '6+', 'No save'],
+  },
+  {
+    key: 'control-10x2-1x8',
+    skill: 'control',
+    text: 'Who controls the objective?',
+    facts: [
+      { label: 'Your unit', value: '10 models, OC 2' },
+      { label: 'Enemy unit', value: '1 model, OC 8' },
+    ],
+    options: ['You', 'Opponent', 'Nobody'],
+  },
 ]
 
 export const answers: Record<string, Pick<AnswerResult, 'answer' | 'why' | 'rule'>> = {
@@ -117,6 +158,26 @@ export const answers: Record<string, Pick<AnswerResult, 'answer' | 'why' | 'rule
     answer: 'No',
     why: 'Advancing buys distance and costs you the charge.',
     rule: '09.06',
+  },
+  'wound-8-4': {
+    answer: '2+',
+    why: 'Strength 8 is at least double Toughness 4, so you need 2+.',
+    rule: '05.02',
+  },
+  'hit-3-cover': {
+    answer: '4+',
+    why: 'Cover makes Ballistic Skill one worse, so 3+ becomes 4+.',
+    rule: '13.08',
+  },
+  'save-2-1-4': {
+    answer: '3+',
+    why: 'AP -1 turns the 2+ save into 3+, still better than the 4+ invulnerable save.',
+    rule: '05.04',
+  },
+  'control-10x2-1x8': {
+    answer: 'You',
+    why: 'Add up Objective Control: you have 20, they have 8.',
+    rule: '14.02',
   },
 }
 

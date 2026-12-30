@@ -1,5 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit'
 import { describe, expect, it } from 'vitest'
+import { api } from '@/api/client'
+import { player } from '@/mocks/data'
 import { failing } from '@/mocks/handlers'
 import { server } from '@/mocks/setupTests'
 import { answerCard, drillReducer, nextCard, startDrill } from './drillSlice'
@@ -21,7 +23,22 @@ describe('drill', () => {
     }
 
     expect(drill().status).toBe('finished')
-    expect(drill().outcomes.map((o) => o.reveal.correct)).toEqual([false, true])
+    expect(drill().outcomes).toHaveLength(drill().questions.length)
+    expect(
+      drill()
+        .outcomes.filter((o) => o.reveal.correct)
+        .map((o) => o.question.skill),
+    ).toEqual(['turn'])
+  })
+
+  it('asks only the chosen skill, and no more cards than the player wants', async () => {
+    const store = createStore()
+    await store.dispatch(startDrill('wound'))
+    expect(new Set(store.getState().drill.questions.map((q) => q.skill))).toEqual(new Set(['wound']))
+
+    await api.savePlayer({ ...player, cardsPerSession: 5 })
+    await store.dispatch(startDrill(undefined))
+    expect(store.getState().drill.questions).toHaveLength(5)
   })
 
   it('ignores a skip while the card is still open', async () => {

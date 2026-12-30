@@ -54,12 +54,19 @@ export function HomePage() {
         </ul>
       </section>
 
-      {formats.data ? (
+      {formats.isPending ? null : (
         <section className="flex flex-col gap-4">
           <h2 className="font-gauge text-3xl font-bold">Match size</h2>
-          <FormatList formats={formats.data} />
+          {formats.isError ? (
+            <Notice
+              message="The match sizes did not load. Check that the API is running."
+              onRetry={() => formats.refetch()}
+            />
+          ) : (
+            <FormatList formats={formats.data} />
+          )}
         </section>
-      ) : null}
+      )}
     </div>
   )
 }
