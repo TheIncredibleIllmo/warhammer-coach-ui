@@ -9,7 +9,7 @@ export const formatsQuery = queryOptions({
 })
 export const playerQuery = queryOptions({ queryKey: ['player'], queryFn: api.player })
 export const lessonsQuery = queryOptions({ queryKey: ['lessons'], queryFn: api.lessons })
-/** Every fetch rolls new dice, so a lesson never refetches on its own and is forgotten when it closes. */
+/** The API knows where the player stopped, so a lesson is asked for again each time it opens, and never in between. */
 export const lessonQuery = (id: string, attack: Attack) =>
   queryOptions({
     queryKey: ['lesson', id, attack],
@@ -17,5 +17,13 @@ export const lessonQuery = (id: string, attack: Attack) =>
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: 0,
   })
+/** A section of the rulebook does not change while the app is open. */
+export const ruleQuery = (section: string) =>
+  queryOptions({
+    queryKey: ['rule', section],
+    queryFn: () => api.rule(section),
+    staleTime: Number.POSITIVE_INFINITY,
+  })
+export const unitQuery = (id: string) => queryOptions({ queryKey: ['unit', id], queryFn: () => api.unit(id) })
 export const armyQuery = queryOptions({ queryKey: ['army'], queryFn: api.army })
 export const stratagemsQuery = queryOptions({ queryKey: ['stratagems'], queryFn: api.stratagems })

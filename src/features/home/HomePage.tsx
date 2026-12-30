@@ -24,9 +24,14 @@ export function HomePage() {
         <h1 className="text-3xl font-semibold leading-tight">{next?.title ?? home.doneTitle}</h1>
         <p className="text-lg">{next?.pitch ?? home.doneText}</p>
         {next ? (
-          <Link to="/lesson/$id" params={{ id: next.id }} className={`${buttonClass()} self-start`}>
-            {home.start}
-          </Link>
+          <>
+            {next.halfway ? (
+              <p className="text-soft">{home.halfway(next.halfway.step, next.halfway.steps)}</p>
+            ) : null}
+            <Link to="/lesson/$id" params={{ id: next.id }} className={`${buttonClass()} self-start`}>
+              {next.halfway ? home.goOn : home.start}
+            </Link>
+          </>
         ) : (
           <Link to="/practice" className={`${buttonClass()} self-start`}>
             {home.cards}

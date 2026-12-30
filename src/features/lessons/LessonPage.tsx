@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { type Attack, api } from '@/api/client'
+import { useState } from 'react'
+import { type Attack, api, type Place } from '@/api/client'
 import { lessonQuery, lessonsQuery, progressQuery } from '@/api/queries'
+import { Button } from '@/components/Button'
 import { Notice } from '@/components/Notice'
 import { useTexts } from '@/i18n'
 import { AttackPicker } from './AttackPicker'
@@ -13,7 +15,22 @@ export function LessonPage({ id, attack }: { id: string; attack: Attack }) {
   const { lesson: texts } = useTexts()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const [placeLost, setPlaceLost] = useState(false)
+  const savePlace = useMutation({
+    scope: { id: 'lesson' },
+    mutationFn: (place: Place) => {
+      const choice = lesson.data?.choice
+      const chosen: Attack = choice ? { unit: choice.unit, weapon: choice.weapon, target: choice.target } : {}
+      return api.savePlace({ id, attack: chosen, place })
+    },
+    onSuccess: () => {
+      setPlaceLost(false)
+      return queryClient.invalidateQueries(lessonsQuery)
+    },
+    onError: () => setPlaceLost(true),
+  })
   const finish = useMutation({
+    scope: { id: 'lesson' },
     mutationFn: () => api.finishLesson(id),
     onSuccess: () =>
       Promise.all([
@@ -21,11 +38,20 @@ export function LessonPage({ id, attack }: { id: string; attack: Attack }) {
         queryClient.invalidateQueries(progressQuery),
       ]),
   })
+  const startOver = useMutation({
+    scope: { id: 'lesson' },
+    mutationFn: () => api.forgetPlace(id),
+    onSuccess: () => {
+      setPlaceLost(false)
+      return lesson.refetch()
+    },
+  })
 
   if (lesson.isFetching) return <p role="status">{texts.loading}</p>
   if (!lesson.data) return <Notice message={texts.failed} onRetry={() => lesson.refetch()} />
 
-  const { choice } = lesson.data
+  const { choice, place } = lesson.data
+  const hasStarted = place.step > 0 || place.picks.some((pick) => pick >= 0) || place.rolled.length > 0
   const picker = choice ? (
     <AttackPicker
       choice={choice}
@@ -50,8 +76,26 @@ export function LessonPage({ id, attack }: { id: string; attack: Attack }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <LessonPlayer lesson={lesson.data} saving={finish.isPending} onFinish={finish.mutate} />
+      {/* A fast answer can skip the loading text, so every load gets a new player. */}
+      <LessonPlayer
+        key={lesson.dataUpdatedAt}
+        lesson={lesson.data}
+        saving={finish.isPending}
+        onMove={savePlace.mutate}
+        onFinish={finish.mutate}
+      />
+      {placeLost ? <Notice message={texts.placeNotSaved} /> : null}
       {finish.isError ? <Notice message={texts.notSaved} /> : null}
+      {hasStarted ? (
+        <Button
+          look="quiet"
+          className="self-start"
+          disabled={startOver.isPending}
+          onClick={() => startOver.mutate()}
+        >
+          {texts.startOver}
+        </Button>
+      ) : null}
       {picker}
       <Link to="/" className="self-start py-2 text-soft underline underline-offset-4 hover:text-bright">
         {texts.all}

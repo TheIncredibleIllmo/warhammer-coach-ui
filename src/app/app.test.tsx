@@ -90,6 +90,68 @@ it('plays a lesson from the home page, saves it and offers the next one', async 
   expect(await screen.findByText('Step 1 of 2')).toBeInTheDocument()
 })
 
+it('goes on with a lesson where the player left it', async () => {
+  const user = userEvent.setup()
+  const first = open('/')
+  await user.click(await screen.findByRole('link', { name: 'Start lesson' }))
+  await user.click(await screen.findByRole('button', { name: '3+' }))
+  await user.click(screen.getByRole('button', { name: 'Roll 5 dice' }))
+  await user.click(screen.getByRole('button', { name: 'Next step' }))
+  await user.click(screen.getByRole('button', { name: '1' }))
+  await user.click(screen.getByRole('link', { name: 'All lessons' }))
+  expect(await screen.findByRole('link', { name: 'Continue lesson' })).toBeInTheDocument()
+  expect(screen.getAllByText('Step 2 of 2').length).toBeGreaterThan(0)
+  first.unmount() // a phone drops the page
+
+  open('/lesson/shoot')
+  expect(await screen.findByText('Step 2 of 2')).toBeInTheDocument()
+  expect(screen.getByText('Not quite.')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Back' }))
+  expect(screen.getByText('3 hits. The dice that missed are out.')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Start this lesson over' }))
+  expect(await screen.findByRole('button', { name: '3+' })).toBeEnabled()
+  expect(screen.queryByRole('button', { name: 'Start this lesson over' })).not.toBeInTheDocument()
+})
+
+it('saves the place for the units on stage, and says when it could not', async () => {
+  const user = userEvent.setup()
+  const saved: string[] = []
+  server.use(
+    http.put('/api/lessons/:id/place', async ({ request }) => {
+      saved.push(`${new URL(request.url).search} ${JSON.stringify(await request.json())}`)
+    }),
+  )
+  open('/lesson/shoot')
+  await user.click(await screen.findByRole('button', { name: '3+' }))
+  await waitFor(() => expect(saved).toHaveLength(1))
+  expect(saved[0]).toBe(
+    '?unit=line-squad&weapon=Long+Rifle&target=line-squad {"seed":1,"step":0,"picks":[1],"rolled":[]}',
+  )
+
+  server.use(failing('/api/lessons/:id/place'))
+  await user.click(screen.getByRole('button', { name: 'Roll 5 dice' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('We could not save where you are.')
+  expect(screen.getByRole('button', { name: 'Next step' })).toBeEnabled()
+
+  server.resetHandlers(...handlers())
+  await user.click(screen.getByRole('button', { name: 'Next step' }))
+  await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+})
+
+it('finds a unit and explains its weapons', async () => {
+  const user = userEvent.setup()
+  open('/')
+
+  await user.click(await screen.findByRole('link', { name: 'Units' }))
+  await user.click(await screen.findByRole('link', { name: /Iron Walker/ }))
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'Iron Walker' })).toBeInTheDocument()
+  expect(screen.getByText('Do not count on it in round one.')).toBeInTheDocument()
+  await user.click(screen.getByRole('link', { name: 'All units' }))
+  expect(await screen.findByRole('link', { name: /Line Squad/ })).toBeInTheDocument()
+})
+
 it('starts the lesson again with other units', async () => {
   const user = userEvent.setup()
   open('/lesson/shoot')

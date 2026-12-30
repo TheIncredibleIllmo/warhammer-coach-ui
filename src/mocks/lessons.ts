@@ -1,4 +1,4 @@
-import type { Actor, Army, Lesson, LessonSummary, StratagemAdvice } from '@/api/client'
+import type { Actor, Army, Lesson, LessonSummary, Rule, StratagemAdvice, UnitGuide } from '@/api/client'
 
 export const lineSquad: Actor = {
   id: 'line-squad',
@@ -96,7 +96,10 @@ export const lessons: LessonSummary[] = [
   },
 ]
 
+const start = { seed: 1, step: 0, picks: [], rolled: [] }
+
 export const turnLesson: Lesson = {
+  place: start,
   id: 'turn',
   title: 'How a turn works',
   drill: 'turn',
@@ -117,6 +120,7 @@ export const turnLesson: Lesson = {
 
 /** Two steps are enough to show every part: numbers, table, decision, dice and models that fall. */
 export const shootLesson: Lesson = {
+  place: start,
   id: 'shoot',
   title: 'Shooting phase',
   drill: 'wound',
@@ -139,6 +143,7 @@ export const shootLesson: Lesson = {
         options: ['2+', '3+', '4+', '5+', '6+'],
         answer: '3+',
         why: 'The Ballistic Skill (BS) is 3+, so 3 or more hits.',
+        help: 'Look for BS on the card of the weapon. That number is what each die must show.',
       },
       roll: {
         yours: true,
@@ -150,6 +155,7 @@ export const shootLesson: Lesson = {
     {
       title: 'Take off the damage',
       text: 'Each wound that got through does its Damage to one model.',
+      picture: 'Cover',
       rule: '05.04',
       look: [
         { of: 'This attack', label: 'Got through', value: '4', means: 'wounds that were not saved' },
@@ -164,6 +170,82 @@ export const shootLesson: Lesson = {
       fallen: 2,
       tip: 'Finish one model before you start on the next.',
     },
+  ],
+}
+
+/** Invented text: real rules never enter the repo. */
+export const rule: Rule = {
+  section: '05.01',
+  title: 'Practice rule',
+  paragraphs: [
+    'Roll your dice on the table.',
+    '1. Look: Which ones are high enough?',
+    '▪ A die on the floor counts for nothing.',
+  ],
+}
+
+export const walkerGuide: UnitGuide = {
+  id: walker.id,
+  name: walker.name,
+  kind: walker.kind,
+  models: 1,
+  stats: [
+    { label: 'M', value: '8"', means: 'how far it moves' },
+    { label: 'T', value: '9', means: 'how hard it is to hurt' },
+  ],
+  weapons: [
+    {
+      name: 'Twin Cannon',
+      count: 1,
+      melee: false,
+      inWords: 'One of them, 8 dice. A 3 or more hits, up to 24" away.',
+      stats: [
+        { label: 'Range', value: '24"', means: 'how far it reaches' },
+        { label: 'A', value: '8', means: 'dice for each weapon' },
+      ],
+      keywords: [{ name: 'TWIN-LINKED', means: 'You may roll a failed wound roll again.', rule: '24.38' }],
+      against: [
+        { target: 'Light infantry', damage: 4.2, best: true },
+        { target: 'Big vehicle', damage: 0.8, best: false },
+      ],
+      notCounted: [],
+    },
+    {
+      name: 'Crushing Claw',
+      count: 1,
+      melee: true,
+      inWords: 'One of them, 5 dice. A 3 or more hits, in combat.',
+      stats: [{ label: 'A', value: '5', means: 'dice for each weapon' }],
+      keywords: [],
+      against: [
+        { target: 'Light infantry', damage: 2.8, best: false },
+        { target: 'Big vehicle', damage: 4.4, best: true },
+      ],
+      notCounted: [],
+    },
+    {
+      name: 'Practice Ray',
+      count: 0,
+      melee: false,
+      inWords: 'One of them, 1 die. A 3 or more hits, up to 48" away.',
+      stats: [{ label: 'A', value: '1', means: 'dice for each weapon' }],
+      keywords: [{ name: 'LETHAL HITS', means: 'A 6 to hit may wound by itself.', rule: '24.23' }],
+      against: [
+        { target: 'Light infantry', damage: 0, best: false },
+        { target: 'Big vehicle', damage: 0, best: false },
+      ],
+      notCounted: ['LETHAL HITS'],
+    },
+  ],
+  swaps: ['The Twin Cannon can be replaced with one of the following:\n- 1 Practice Ray\n- 1 Practice Net'],
+  core: [{ name: 'Deadly Demise 1', means: 'It may explode when it is destroyed.', rule: '24.08' }],
+  abilities: [
+    {
+      name: 'Old Engine',
+      text: 'This invented unit starts slowly.',
+      plain: 'Do not count on it in round one.',
+    },
+    { name: 'Loud Horn', text: 'Everybody hears this invented unit.', plain: null },
   ],
 }
 

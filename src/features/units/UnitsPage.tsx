@@ -1,0 +1,41 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { armyQuery } from '@/api/queries'
+import { Figure } from '@/components/Figure'
+import { Notice } from '@/components/Notice'
+import { useTexts } from '@/i18n'
+
+export function UnitsPage() {
+  const army = useQuery(armyQuery)
+  const { app, units: texts } = useTexts()
+
+  if (army.isPending) return <p role="status">{texts.loading}</p>
+  if (army.isError) return <Notice message={texts.failed} onRetry={() => army.refetch()} />
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-3">
+        <h1 className="text-3xl font-semibold leading-tight">{app.units}</h1>
+        <p className="max-w-prose text-lg">{texts.intro}</p>
+        {!army.data.isYours ? <p className="max-w-prose text-soft">{texts.practice}</p> : null}
+      </section>
+      <ul className="flex flex-col gap-2">
+        {army.data.units.map((unit) => (
+          <li key={unit.id}>
+            <Link
+              to="/units/$id"
+              params={{ id: unit.id }}
+              className="flex min-h-14 items-center gap-4 rounded-lg border border-line bg-panel p-4 hover:border-accent"
+            >
+              <Figure kind={unit.kind} className="h-9 w-12 shrink-0 fill-soft" />
+              <div className="flex flex-col">
+                <span className="text-lg font-semibold leading-tight">{unit.name}</span>
+                <span className="text-sm text-soft">{texts.models(unit.models)}</span>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

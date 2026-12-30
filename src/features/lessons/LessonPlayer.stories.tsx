@@ -3,10 +3,16 @@ import { shootLesson, turnLesson } from '@/mocks/lessons'
 import preview from '../../../.storybook/preview'
 import { LessonPlayer } from './LessonPlayer'
 
-const meta = preview.meta({ component: LessonPlayer, args: { lesson: shootLesson, onFinish: fn() } })
+const meta = preview.meta({
+  component: LessonPlayer,
+  args: { lesson: shootLesson, onMove: fn(), onFinish: fn() },
+})
 
 export const WithUnits = meta.story({})
 export const TextOnly = meta.story({ args: { lesson: turnLesson } })
+export const HalfWay = meta.story({
+  args: { lesson: { ...shootLesson, place: { seed: 1, step: 1, picks: [1], rolled: [0] } } },
+})
 
 WithUnits.test('goes step by step: decide, roll, see who falls', async ({ canvas, userEvent, args }) => {
   await expect(canvas.queryByRole('button', { name: 'Next step' })).toBeNull()
@@ -41,4 +47,10 @@ WithUnits.test('lights a number only on the side it belongs to', async ({ canvas
   const wounds = (name: string) => within(canvas.getByRole('region', { name })).getByText('W').closest('div')
   await expect(wounds('Enemy Line Squad')).toHaveClass('border-accent')
   await expect(wounds('Your Line Squad')).not.toHaveClass('border-accent')
+})
+
+HalfWay.test('shows the earlier answer when the player goes back', async ({ canvas, userEvent }) => {
+  await expect(canvas.getByText('Step 2 of 2')).toBeVisible()
+  await userEvent.click(canvas.getByRole('button', { name: 'Back' }))
+  await expect(canvas.getByRole('button', { name: '3+, Right' })).toBeVisible()
 })

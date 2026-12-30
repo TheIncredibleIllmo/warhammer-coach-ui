@@ -6,6 +6,13 @@ type Props = { lesson: LessonSummary; number: number; next: boolean }
 
 export function LessonRow({ lesson, number, next }: Props) {
   const { home } = useTexts()
+  const status = lesson.halfway
+    ? home.halfway(lesson.halfway.step, lesson.halfway.steps)
+    : lesson.done
+      ? home.rowDone
+      : next
+        ? home.rowNext
+        : ''
 
   return (
     <li className="border-b border-line">
@@ -21,7 +28,7 @@ export function LessonRow({ lesson, number, next }: Props) {
           {lesson.done ? '✓' : number}
         </span>
         <span className="text-lg font-semibold leading-tight">{lesson.title}</span>
-        <span className="text-sm text-soft">{lesson.done ? home.rowDone : next ? home.rowNext : ''}</span>
+        <span className="text-sm text-soft">{status}</span>
         <span className="col-span-2 text-soft">{lesson.pitch}</span>
       </Link>
     </li>
