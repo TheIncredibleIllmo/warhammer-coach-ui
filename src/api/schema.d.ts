@@ -84,6 +84,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/training/duel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getDuel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/duel/rolls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rollDuel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -102,6 +134,11 @@ export interface components {
             /** Format: int32 */
             streak: number;
         };
+        DuelStep: {
+            name: string;
+            needed: string;
+            dice: number[];
+        };
         Fact: {
             label: string;
             value: string;
@@ -117,6 +154,12 @@ export interface components {
             rounds: number;
             table: string;
             playable: boolean;
+        };
+        GetDuelResponse: {
+            key: string;
+            facts: components["schemas"]["Fact"][];
+            /** Format: int32 */
+            attacks: number;
         };
         GetPlayerResponse: {
             callsign: string;
@@ -154,6 +197,21 @@ export interface components {
             text: string;
             facts: components["schemas"]["Fact"][];
             options: string[];
+        };
+        RollDuelRequest: {
+            key: string;
+            /** Format: int32 */
+            guess: number;
+        };
+        RollDuelResponse: {
+            steps: components["schemas"]["DuelStep"][];
+            /** Format: int32 */
+            through: number;
+            /** Format: double */
+            average: number;
+            close: boolean;
+            /** Format: int32 */
+            xpEarned: number;
         };
         SavePlayerRequest: {
             callsign: string;
@@ -343,6 +401,68 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["GetProgressResponse"];
                 };
+            };
+        };
+    };
+    getDuel: {
+        parameters: {
+            query?: {
+                after?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetDuelResponse"];
+                };
+            };
+        };
+    };
+    rollDuel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RollDuelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RollDuelResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
