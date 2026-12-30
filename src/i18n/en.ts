@@ -166,6 +166,7 @@ export const en = {
     loading: 'Opening your army…',
     failed: 'Your army did not load. Check that the API is running.',
     intro: 'What each unit carries, what the numbers mean, and what it is good against.',
+    changeList: 'Change your list',
     practice:
       'These are invented practice units. Your own army shows up here once its files are on this computer.',
     models: (count: number) => `${count} ${count === 1 ? 'model' : 'models'}`,
@@ -189,6 +190,35 @@ export const en = {
     abilities: 'Its abilities',
     printed: 'As printed on the datasheet',
     noPlain: 'We have no simple version yet, so here it is as printed.',
+  },
+  list: {
+    title: 'Your list',
+    intro:
+      'A list you paste here comes first, before the list in your rules folder, and only stays on this computer.',
+    loading: 'Opening your list…',
+    failed: 'Your list did not load. Check that the API is running.',
+    pointsOf: (points: number, limit: number) => `${points} of ${limit} points`,
+    points: (points: number) => `${points} points`,
+    source: {
+      Saved: 'Pasted by you',
+      File: 'From your folder',
+      Practice: 'Practice army',
+    },
+    notInUse:
+      'We know too few of these units, so lessons still use the practice army until their datasheets are on this computer.',
+    units: 'Units',
+    noDatasheet: 'No datasheet yet',
+    label: 'Army list text',
+    help: 'In the official app: open the list, share or export it as text, copy it, and paste it here.',
+    submit: 'Use this list',
+    missing: 'Paste your army list first.',
+    tooLong: 'Use 20,000 characters or fewer.',
+    notSaved: 'Your list was not saved. Try again.',
+    stop: 'Stop using this list',
+    confirmStop: 'Really stop?',
+    yes: 'Yes, stop',
+    no: 'No, keep it',
+    stopFailed: 'We could not stop using this list. Try again.',
   },
   stratagems: {
     loading: 'Sorting the tricks…',

@@ -255,3 +255,52 @@ it('changes the language at once, asks the API for it, and keeps what the player
   await user.click(screen.getByLabelText('English (USA)'))
   expect(screen.getByText('Enter a callsign.')).toBeInTheDocument()
 })
+
+it('pastes an army list and shows its units', async () => {
+  const user = userEvent.setup()
+  open('/list')
+
+  expect(await screen.findByText('Sky Scouts')).toBeInTheDocument()
+  expect(screen.getByText('No datasheet yet')).toBeInTheDocument()
+  const input = screen.getByLabelText('Army list text')
+  await user.type(input, 'Iron Vanguard (990 Points)')
+  await user.click(screen.getByRole('button', { name: 'Use this list' }))
+
+  expect(await screen.findByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
+  expect(screen.getByText('Pasted by you')).toBeInTheDocument()
+  expect(screen.getByText('Ridge Riders')).toBeInTheDocument()
+  expect(screen.getByText('No datasheet yet')).toBeInTheDocument()
+  expect(input).toHaveValue('')
+})
+
+it('shows the API refusal message and keeps what was typed', async () => {
+  const user = userEvent.setup()
+  open('/list')
+
+  const input = await screen.findByLabelText('Army list text')
+  await user.type(input, 'List without total')
+  await user.click(screen.getByRole('button', { name: 'Use this list' }))
+
+  expect(await screen.findByText('We could not find a Points line in that text.')).toBeInTheDocument()
+  expect(input).toHaveValue('List without total')
+})
+
+it('stops using a saved list only after the second yes', async () => {
+  const user = userEvent.setup()
+  open('/list')
+
+  await user.type(await screen.findByLabelText('Army list text'), 'Iron Vanguard (990 Points)')
+  await user.click(screen.getByRole('button', { name: 'Use this list' }))
+  expect(await screen.findByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Stop using this list' }))
+  expect(screen.getByText('Really stop?')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'No, keep it' }))
+  expect(screen.getByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Stop using this list' }))
+  await user.click(screen.getByRole('button', { name: 'Yes, stop' }))
+
+  expect(await screen.findByRole('heading', { level: 2, name: 'Practice army' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Stop using this list' })).not.toBeInTheDocument()
+})

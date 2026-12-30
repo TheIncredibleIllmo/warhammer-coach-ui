@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ListRouteImport } from './routes/list'
 import { Route as PlayerRouteImport } from './routes/player'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as StratagemsRouteImport } from './routes/stratagems'
@@ -21,6 +22,11 @@ import { Route as UnitsIdRouteImport } from './routes/units.$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListRoute = ListRouteImport.update({
+  id: '/list',
+  path: '/list',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlayerRoute = PlayerRouteImport.update({
@@ -61,6 +67,7 @@ const UnitsIdRoute = UnitsIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/list': typeof ListRoute
   '/player': typeof PlayerRoute
   '/practice': typeof PracticeRoute
   '/stratagems': typeof StratagemsRoute
@@ -71,6 +78,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/list': typeof ListRoute
   '/player': typeof PlayerRoute
   '/practice': typeof PracticeRoute
   '/stratagems': typeof StratagemsRoute
@@ -82,6 +90,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/list': typeof ListRoute
   '/player': typeof PlayerRoute
   '/practice': typeof PracticeRoute
   '/stratagems': typeof StratagemsRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/list'
     | '/player'
     | '/practice'
     | '/stratagems'
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/list'
     | '/player'
     | '/practice'
     | '/stratagems'
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/list'
     | '/player'
     | '/practice'
     | '/stratagems'
@@ -125,6 +137,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ListRoute: typeof ListRoute
   PlayerRoute: typeof PlayerRoute
   PracticeRoute: typeof PracticeRoute
   StratagemsRoute: typeof StratagemsRoute
@@ -141,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/list': {
+      id: '/list'
+      path: '/list'
+      fullPath: '/list'
+      preLoaderRoute: typeof ListRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player': {
@@ -197,6 +217,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ListRoute: ListRoute,
   PlayerRoute: PlayerRoute,
   PracticeRoute: PracticeRoute,
   StratagemsRoute: StratagemsRoute,

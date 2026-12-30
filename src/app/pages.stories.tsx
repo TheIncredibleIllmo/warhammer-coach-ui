@@ -25,3 +25,12 @@ export const UnitSpanish = meta.story({
     usePreferences.setState({ language: 'es-419' })
   },
 })
+
+export const List = meta.story({ render: show('/list') })
+
+export const ListSpanish = meta.story({
+  render: show('/list'),
+  beforeEach() {
+    usePreferences.setState({ language: 'es-419' })
+  },
+})

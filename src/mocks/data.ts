@@ -1,6 +1,34 @@
-import type { AnswerResult, GameFormat, Player, Progress, Question } from '@/api/client'
+import type { AnswerResult, ArmyList, GameFormat, Player, Progress, Question } from '@/api/client'
 
 export const player: Player = { callsign: 'Recruit', faction: 'custodes', cardsPerSession: 10 }
+
+export const practiceArmyList: ArmyList = {
+  name: 'Practice army',
+  source: 'Practice',
+  inUse: true,
+  points: 980,
+  limit: 1000,
+  detachments: 'Practice Force',
+  units: [
+    { name: 'Line Squad', points: 180, id: 'line-squad' },
+    { name: 'Iron Walker', points: 240, id: 'iron-walker' },
+    { name: 'Sky Scouts', points: 120, id: null },
+  ],
+}
+
+export const savedArmyList: ArmyList = {
+  name: 'Iron Vanguard',
+  source: 'Saved',
+  inUse: true,
+  points: 990,
+  limit: 1000,
+  detachments: 'Shield Company',
+  units: [
+    { name: 'Iron Walker', points: 240, id: 'iron-walker' },
+    { name: 'Line Squad', points: 180, id: 'line-squad' },
+    { name: 'Ridge Riders', points: 150, id: null },
+  ],
+}
 
 export const formats: GameFormat[] = [
   {

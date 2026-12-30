@@ -171,6 +171,7 @@ export const es: Texts = {
     loading: 'Abriendo tu ejército…',
     failed: 'Tu ejército no cargó. Revisa que la API esté encendida.',
     intro: 'Qué lleva cada unidad, qué significan los números y contra qué sirve.',
+    changeList: 'Cambiar tu lista',
     practice:
       'Estas son unidades de práctica inventadas. Tu ejército aparece aquí cuando sus archivos están en esta computadora.',
     models: (count) => `${count} ${count === 1 ? 'miniatura' : 'miniaturas'}`,
@@ -194,6 +195,35 @@ export const es: Texts = {
     abilities: 'Sus habilidades',
     printed: 'Como está impreso en la hoja de datos',
     noPlain: 'Todavía no tenemos una versión simple, así que aquí está como se imprimió.',
+  },
+  list: {
+    title: 'Tu lista',
+    intro:
+      'La lista que pegues aquí va primero, antes que la de tu carpeta de reglas, y solo se queda en esta computadora.',
+    loading: 'Abriendo tu lista…',
+    failed: 'Tu lista no cargó. Revisa que la API esté encendida.',
+    pointsOf: (points, limit) => `${points} de ${limit} puntos`,
+    points: (points) => `${points} puntos`,
+    source: {
+      Saved: 'Pegada por ti',
+      File: 'De tu carpeta',
+      Practice: 'Ejército de práctica',
+    },
+    notInUse:
+      'Conocemos muy pocas de estas unidades, así que las lecciones siguen usando el ejército de práctica hasta que sus hojas de datos estén en esta computadora.',
+    units: 'Unidades',
+    noDatasheet: 'Sin hoja de datos todavía',
+    label: 'Texto de tu lista',
+    help: 'En la app oficial: abre la lista, compártela o expórtala como texto, cópiala y pégala aquí.',
+    submit: 'Usar esta lista',
+    missing: 'Pega tu lista de ejército primero.',
+    tooLong: 'Usa 20,000 caracteres o menos.',
+    notSaved: 'Tu lista no se guardó. Intenta de nuevo.',
+    stop: 'Dejar de usar esta lista',
+    confirmStop: '¿Seguro que quieres dejarla?',
+    yes: 'Sí, dejarla',
+    no: 'No, mantenerla',
+    stopFailed: 'No pudimos dejar de usar esta lista. Intenta de nuevo.',
   },
   stratagems: {
     loading: 'Ordenando los trucos…',

@@ -17,6 +17,9 @@ export function UnitsPage() {
       <section className="flex flex-col gap-3">
         <h1 className="text-3xl font-semibold leading-tight">{app.units}</h1>
         <p className="max-w-prose text-lg">{texts.intro}</p>
+        <Link to="/list" className="self-start text-accent underline underline-offset-4 hover:text-bright">
+          {texts.changeList}
+        </Link>
         {!army.data.isYours ? <p className="max-w-prose text-soft">{texts.practice}</p> : null}
       </section>
       <ul className="flex flex-col gap-2">

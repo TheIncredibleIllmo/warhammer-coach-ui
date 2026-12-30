@@ -180,6 +180,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/army/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getArmyList"];
+        put: operations["saveArmyList"];
+        post?: never;
+        delete: operations["forgetArmyList"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rules/{section}": {
         parameters: {
             query?: never;
@@ -294,6 +310,17 @@ export interface components {
             table: string;
             playable: boolean;
         };
+        GetArmyListResponse: {
+            name: string;
+            source: components["schemas"]["ListSource"];
+            inUse: boolean;
+            /** Format: int32 */
+            points?: null | number;
+            /** Format: int32 */
+            limit?: null | number;
+            detachments?: null | string;
+            units: components["schemas"]["ListUnit"][];
+        };
         GetArmyResponse: {
             name: string;
             isYours: boolean;
@@ -371,6 +398,14 @@ export interface components {
             done: boolean;
             halfway?: null | components["schemas"]["Halfway"];
         };
+        /** @enum {unknown} */
+        ListSource: "Practice" | "File" | "Saved";
+        ListUnit: {
+            name: string;
+            /** Format: int32 */
+            points: null | number;
+            id: null | string;
+        };
         Look: {
             of: string;
             label: string;
@@ -428,6 +463,9 @@ export interface components {
             section: string;
             title: string;
             paragraphs: string[];
+        };
+        SaveArmyListRequest: {
+            text: string;
         };
         SavePlayerRequest: {
             callsign: string;
@@ -917,6 +955,77 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
+            };
+        };
+    };
+    getArmyList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetArmyListResponse"];
+                };
+            };
+        };
+    };
+    saveArmyList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveArmyListRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetArmyListResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    forgetArmyList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

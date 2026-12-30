@@ -1,11 +1,12 @@
 import { delay, HttpResponse, http } from 'msw'
 import type { Place } from '@/api/client'
-import { answers, formats, player, progress, questions } from './data'
+import { answers, formats, player, practiceArmyList, progress, questions, savedArmyList } from './data'
 import { army, lessons, rule, shootLesson, stratagems, turnLesson, walkerGuide } from './lessons'
 
 /** Fresh handlers per call, so settings, streaks and finished lessons never leak between tests. */
 export function handlers() {
   let currentPlayer = player
+  let currentArmyList = practiceArmyList
   let streak = 0
   const finished = new Set<string>()
   const places = new Map<string, Place>()
@@ -80,6 +81,19 @@ export function handlers() {
       params.id === walkerGuide.id ? HttpResponse.json(walkerGuide) : new HttpResponse(null, { status: 404 }),
     ),
     http.get('/api/army', () => HttpResponse.json(army)),
+    http.get('/api/army/list', () => HttpResponse.json(currentArmyList)),
+    http.put('/api/army/list', async ({ request }) => {
+      const { text } = (await request.json()) as { text: string }
+      if (!text.includes('Points')) {
+        return HttpResponse.json({ detail: 'We could not find a Points line in that text.' }, { status: 400 })
+      }
+      currentArmyList = savedArmyList
+      return HttpResponse.json(currentArmyList)
+    }),
+    http.delete('/api/army/list', () => {
+      currentArmyList = practiceArmyList
+      return new HttpResponse(null, { status: 204 })
+    }),
     http.get('/api/stratagems', () => HttpResponse.json(stratagems)),
   ]
 }
