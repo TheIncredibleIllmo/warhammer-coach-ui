@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "check": "biome check . && tsc --noEmit && openapi-typescript ../API/openapi/Api.json -o src/api/schema.d.ts --check",
+    "check": "npm run -s routes && biome check . && tsc --noEmit && openapi-typescript ../API/openapi/Api.json -o src/api/schema.d.ts --check",
+    "routes": "node -e \"import('vite').then((vite) => vite.resolveConfig({}, 'build'))\"",
     "fix": "biome check --write .",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",

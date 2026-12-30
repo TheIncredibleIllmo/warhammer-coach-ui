@@ -9,6 +9,9 @@ export type Progress = Schemas['GetProgressResponse']
 export type SkillProgress = Schemas['SkillProgress']
 export type GameFormat = Schemas['GameFormat']
 export type Player = Schemas['GetPlayerResponse']
+export type Duel = Schemas['GetDuelResponse']
+export type DuelRoll = Schemas['RollDuelResponse']
+export type DuelStep = Schemas['DuelStep']
 
 const http = axios.create({ baseURL: '/api', timeout: 10_000 })
 
@@ -23,4 +26,8 @@ export const api = {
     (await http.get<Question[]>('/training/session', { params: { skill, size } })).data,
   answer: async (cardKey: string, choice: string) =>
     (await http.post<AnswerResult>('/training/answers', { cardKey, choice })).data,
+  duel: async (after?: string) =>
+    (await http.get<Duel>('/training/duel', { params: after ? { after } : undefined })).data,
+  rollDuel: async (key: string, guess: number) =>
+    (await http.post<DuelRoll>('/training/duel/rolls', { key, guess })).data,
 }

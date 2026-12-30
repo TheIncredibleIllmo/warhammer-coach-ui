@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DuelRouteImport } from './routes/duel'
 import { Route as PlayerRouteImport } from './routes/player'
 import { Route as TrainRouteImport } from './routes/train'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DuelRoute = DuelRouteImport.update({
+  id: '/duel',
+  path: '/duel',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlayerRoute = PlayerRouteImport.update({
@@ -31,30 +37,34 @@ const TrainRoute = TrainRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/duel': typeof DuelRoute
   '/player': typeof PlayerRoute
   '/train': typeof TrainRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/duel': typeof DuelRoute
   '/player': typeof PlayerRoute
   '/train': typeof TrainRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/duel': typeof DuelRoute
   '/player': typeof PlayerRoute
   '/train': typeof TrainRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/player' | '/train'
+  fullPaths: '/' | '/duel' | '/player' | '/train'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/player' | '/train'
-  id: '__root__' | '/' | '/player' | '/train'
+  to: '/' | '/duel' | '/player' | '/train'
+  id: '__root__' | '/' | '/duel' | '/player' | '/train'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DuelRoute: typeof DuelRoute
   PlayerRoute: typeof PlayerRoute
   TrainRoute: typeof TrainRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/duel': {
+      id: '/duel'
+      path: '/duel'
+      fullPath: '/duel'
+      preLoaderRoute: typeof DuelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DuelRoute: DuelRoute,
   PlayerRoute: PlayerRoute,
   TrainRoute: TrainRoute,
 }

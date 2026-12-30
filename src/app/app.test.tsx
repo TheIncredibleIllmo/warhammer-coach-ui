@@ -1,5 +1,5 @@
 import { createMemoryHistory } from '@tanstack/react-router'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import { failing } from '@/mocks/handlers'
@@ -43,4 +43,26 @@ it('confirms saved settings', async () => {
   await user.click(await screen.findByRole('button', { name: 'Save settings' }))
 
   expect(await screen.findByText('✓ Settings saved.')).toBeInTheDocument()
+})
+
+it('plays a dice duel and moves to the next duel', async () => {
+  const user = userEvent.setup()
+  open('/duel')
+
+  await screen.findByRole('heading', { level: 1, name: 'How many wounds get through?' })
+  const slider = screen.getByRole('slider', { name: 'Your guess' })
+  fireEvent.change(slider, { target: { value: '2' } })
+  await user.click(screen.getByRole('button', { name: 'Roll the dice' }))
+
+  expect(await screen.findByText('3 got through. The average is 1.7.')).toBeInTheDocument()
+  expect(screen.getByText('Close call! 15 XP')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'Hit' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'Wound' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'Save' })).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Next duel' }))
+
+  expect(await screen.findByText('5+')).toBeInTheDocument()
+  expect(screen.queryByText('No save possible')).not.toBeInTheDocument()
+  expect(screen.getByRole('slider', { name: 'Your guess' })).toHaveValue('0')
 })

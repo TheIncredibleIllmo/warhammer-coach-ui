@@ -12,6 +12,9 @@ function Layout() {
           Road to 1000
         </Link>
         <nav className="flex gap-3">
+          <Link to="/duel" className={linkClass}>
+            Duel
+          </Link>
           <Link to="/train" className={linkClass}>
             Train
           </Link>

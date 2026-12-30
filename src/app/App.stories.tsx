@@ -1,5 +1,5 @@
 import { createMemoryHistory } from '@tanstack/react-router'
-import { expect } from 'storybook/test'
+import { expect, fireEvent } from 'storybook/test'
 import { failing, loading } from '@/mocks/handlers'
 import preview from '../../.storybook/preview'
 import { createApp } from './createApp'
@@ -21,6 +21,7 @@ export const HomeOffline = meta.story({
   beforeEach: ({ msw }) => msw.use(failing('/api/training/progress')),
 })
 export const Drill = meta.story({ args: { path: '/train' } })
+export const Duel = meta.story({ args: { path: '/duel' } })
 export const Settings = meta.story({ args: { path: '/player' } })
 
 Home.test('shows the army and every drill', async ({ canvas }) => {
@@ -40,4 +41,14 @@ Drill.test('plays with the keyboard only', async ({ canvas, userEvent }) => {
   await expect(await canvas.findByText('Right. Streak 1')).toBeVisible()
   await userEvent.keyboard('{Enter}')
   await expect(await canvas.findByText('Can it charge this turn?')).toBeVisible()
+})
+
+Duel.test('guesses and rolls the dice', async ({ canvas, userEvent }) => {
+  await canvas.findByRole('heading', { level: 1, name: 'How many wounds get through?' })
+  const slider = canvas.getByRole('slider', { name: 'Your guess' })
+  await fireEvent.change(slider, { target: { value: '2' } })
+  await userEvent.click(canvas.getByRole('button', { name: 'Roll the dice' }))
+  await expect(await canvas.findByText('3 got through. The average is 1.7.')).toBeVisible()
+  await expect(canvas.getByText('Close call! 15 XP')).toBeVisible()
+  await expect(canvas.getByRole('button', { name: 'Next duel' })).toBeVisible()
 })

@@ -1,4 +1,4 @@
-import type { AnswerResult, GameFormat, Player, Progress, Question } from '@/api/client'
+import type { AnswerResult, Duel, DuelStep, GameFormat, Player, Progress, Question } from '@/api/client'
 
 export const player: Player = { callsign: 'Recruit', faction: 'custodes', cardsPerSession: 10 }
 
@@ -117,5 +117,53 @@ export const answers: Record<string, Pick<AnswerResult, 'answer' | 'why' | 'rule
     answer: 'No',
     why: 'Advancing buys distance and costs you the charge.',
     rule: '09.06',
+  },
+}
+
+export const duels: Duel[] = [
+  {
+    key: 'duel-10-3-4-4-3-1-0',
+    attacks: 10,
+    facts: [
+      { label: 'Attacks', value: '10' },
+      { label: 'Ballistic Skill', value: '3+' },
+      { label: 'Strength', value: '4' },
+      { label: 'Toughness', value: '4' },
+      { label: 'Save', value: '3+' },
+      { label: 'AP', value: '-1' },
+    ],
+  },
+  {
+    key: 'duel-8-4-8-4-5-3-0',
+    attacks: 8,
+    facts: [
+      { label: 'Attacks', value: '8' },
+      { label: 'Ballistic Skill', value: '4+' },
+      { label: 'Strength', value: '8' },
+      { label: 'Toughness', value: '4' },
+      { label: 'Save', value: '5+' },
+      { label: 'AP', value: '-3' },
+    ],
+  },
+]
+
+export const duelRolls: Record<string, { steps: DuelStep[]; through: number; average: number }> = {
+  'duel-10-3-4-4-3-1-0': {
+    steps: [
+      { name: 'Hit', needed: '3+', dice: [1, 2, 3, 3, 4, 4, 5, 5, 6, 6] },
+      { name: 'Wound', needed: '4+', dice: [1, 2, 3, 4, 4, 5, 6, 6] },
+      { name: 'Save', needed: '4+', dice: [1, 2, 3, 4, 6] },
+    ],
+    through: 3,
+    average: 1.7,
+  },
+  'duel-8-4-8-4-5-3-0': {
+    steps: [
+      { name: 'Hit', needed: '4+', dice: [1, 2, 3, 4, 4, 5, 5, 6] },
+      { name: 'Wound', needed: '2+', dice: [1, 2, 3, 4, 6] },
+      { name: 'Save', needed: 'No save', dice: [] },
+    ],
+    through: 4,
+    average: 3.3,
   },
 }

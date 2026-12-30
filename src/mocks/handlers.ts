@@ -1,5 +1,5 @@
 import { delay, HttpResponse, http } from 'msw'
-import { answers, formats, player, progress, questions } from './data'
+import { answers, duelRolls, duels, formats, player, progress, questions } from './data'
 
 /** Fresh handlers per call, so saved settings and streaks never leak between tests. */
 export function handlers() {
@@ -23,6 +23,19 @@ export function handlers() {
       const correct = choice === card.answer
       streak = correct ? streak + 1 : 0
       return HttpResponse.json({ ...card, correct, streak, xpEarned: correct ? 10 + streak : 2 })
+    }),
+    http.get('/api/training/duel', ({ request }) => {
+      const after = new URL(request.url).searchParams.get('after')
+      const next = duels.find((duel) => duel.key !== after) ?? duels[0]
+      return HttpResponse.json(next)
+    }),
+    http.post('/api/training/duel/rolls', async ({ request }) => {
+      const { key, guess } = (await request.json()) as { key: string; guess: number }
+      const roll = duelRolls[key]
+      if (!roll) return new HttpResponse(null, { status: 404 })
+
+      const close = Math.abs(guess - roll.average) <= 1
+      return HttpResponse.json({ ...roll, close, xpEarned: close ? 15 : 5 })
     }),
   ]
 }
