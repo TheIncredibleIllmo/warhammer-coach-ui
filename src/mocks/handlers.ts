@@ -1,12 +1,14 @@
 import { delay, HttpResponse, http } from 'msw'
+import type { Place } from '@/api/client'
 import { answers, formats, player, progress, questions } from './data'
-import { army, lessons, shootLesson, stratagems, turnLesson } from './lessons'
+import { army, lessons, rule, shootLesson, stratagems, turnLesson, walkerGuide } from './lessons'
 
 /** Fresh handlers per call, so settings, streaks and finished lessons never leak between tests. */
 export function handlers() {
   let currentPlayer = player
   let streak = 0
   const finished = new Set<string>()
+  const places = new Map<string, Place>()
 
   return [
     http.get('/api/formats', () => HttpResponse.json(formats)),
@@ -33,16 +35,26 @@ export function handlers() {
     }),
     http.get('/api/lessons', () =>
       HttpResponse.json(
-        lessons.map((lesson) => ({ ...lesson, done: lesson.done || finished.has(lesson.id) })),
+        lessons.map((lesson) => {
+          const place = places.get(lesson.id)
+          const steps = [turnLesson, shootLesson].find(({ id }) => id === lesson.id)?.steps.length ?? 0
+          return {
+            ...lesson,
+            done: lesson.done || finished.has(lesson.id),
+            halfway: place ? { step: place.step + 1, steps } : null,
+          }
+        }),
       ),
     ),
     http.get('/api/lessons/:id', ({ params, request }) => {
       const lesson = [turnLesson, shootLesson].find(({ id }) => id === params.id)
       if (!lesson) return new HttpResponse(null, { status: 404 })
       const target = army.units.find(({ id }) => id === new URL(request.url).searchParams.get('target'))
-      if (!target || !lesson.choice || !lesson.cast[0]) return HttpResponse.json(lesson)
+      const place = places.get(lesson.id) ?? lesson.place
+      if (!target || !lesson.choice || !lesson.cast[0]) return HttpResponse.json({ ...lesson, place })
       return HttpResponse.json({
         ...lesson,
+        place,
         cast: [lesson.cast[0], target],
         choice: { ...lesson.choice, target: target.id },
       })
@@ -51,8 +63,23 @@ export function handlers() {
       const id = String(params.id)
       const firstTime = !finished.has(id) && !lessons.some((lesson) => lesson.id === id && lesson.done)
       finished.add(id)
+      places.delete(id)
       return HttpResponse.json({ xpEarned: firstTime ? 50 : 10, firstTime })
     }),
+    http.put('/api/lessons/:id/place', async ({ params, request }) => {
+      places.set(String(params.id), (await request.json()) as Place)
+      return new HttpResponse(null, { status: 204 })
+    }),
+    http.delete('/api/lessons/:id/place', ({ params }) => {
+      places.delete(String(params.id))
+      return new HttpResponse(null, { status: 204 })
+    }),
+    http.get('/api/rules/:section', ({ params }) =>
+      params.section === rule.section ? HttpResponse.json(rule) : new HttpResponse(null, { status: 404 }),
+    ),
+    http.get('/api/army/units/:id', ({ params }) =>
+      params.id === walkerGuide.id ? HttpResponse.json(walkerGuide) : new HttpResponse(null, { status: 404 }),
+    ),
     http.get('/api/army', () => HttpResponse.json(army)),
     http.get('/api/stratagems', () => HttpResponse.json(stratagems)),
   ]

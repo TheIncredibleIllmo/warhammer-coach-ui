@@ -19,6 +19,13 @@ export type Row = Schemas['Row']
 export type DiceRoll = Schemas['DiceRoll']
 export type Actor = Schemas['Actor']
 export type Choice = Schemas['Choice']
+export type Place = Schemas['Place']
+export type Picture = NonNullable<Schemas['Picture']>
+export type Rule = Schemas['Rule']
+export type UnitGuide = Schemas['GetUnitResponse']
+export type WeaponProfile = Schemas['Profile']
+export type Keyword = Schemas['Keyword']
+export type Stat = Schemas['Stat']
 export type Army = Schemas['GetArmyResponse']
 export type StratagemAdvice = Schemas['StratagemAdvice']
 /** The units and the weapon of a lesson. The API picks them when they are left out. */
@@ -48,6 +55,15 @@ export const api = {
     (await http.get<Lesson>(`/lessons/${encodeURIComponent(id)}`, { params: attack })).data,
   finishLesson: async (id: string) =>
     (await http.post<LessonDone>(`/lessons/${encodeURIComponent(id)}/finish`)).data,
+  savePlace: async ({ id, attack, place }: { id: string; attack: Attack; place: Place }) => {
+    const { unit, weapon, target } = attack
+    await http.put(`/lessons/${encodeURIComponent(id)}/place`, place, { params: { unit, weapon, target } })
+  },
+  forgetPlace: async (id: string) => {
+    await http.delete(`/lessons/${encodeURIComponent(id)}/place`)
+  },
+  rule: async (section: string) => (await http.get<Rule>(`/rules/${encodeURIComponent(section)}`)).data,
+  unit: async (id: string) => (await http.get<UnitGuide>(`/army/units/${encodeURIComponent(id)}`)).data,
   army: async () => (await http.get<Army>('/army')).data,
   stratagems: async () => (await http.get<StratagemAdvice[]>('/stratagems')).data,
 }

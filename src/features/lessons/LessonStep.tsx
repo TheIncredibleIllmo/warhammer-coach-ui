@@ -3,7 +3,9 @@ import type { Look, Row, Step } from '@/api/client'
 import { AnswerList } from '@/components/AnswerList'
 import { Button } from '@/components/Button'
 import { CoachTip } from '@/components/CoachTip'
+import { HelpBox } from '@/components/HelpBox'
 import { RuleRef } from '@/components/RuleRef'
+import { TableSketch } from '@/components/TableSketch'
 import { useTexts } from '@/i18n'
 import { DiceTray } from './DiceTray'
 
@@ -18,7 +20,7 @@ type Props = {
 /** Always the same order: read, look at the numbers, decide, roll, see what it means. */
 export function LessonStep({ step, pick, rolled, onPick, onRoll }: Props) {
   const { lesson: texts } = useTexts()
-  const { title, text, rule, look = [], table = [], ask, roll, tip } = step
+  const { title, text, rule, look = [], table = [], ask, roll, tip, picture } = step
   const heading = useRef<HTMLHeadingElement>(null)
   const answered = !ask || pick !== undefined
   const right = pick === ask?.answer
@@ -36,6 +38,7 @@ export function LessonStep({ step, pick, rolled, onPick, onRoll }: Props) {
           {title}
         </h2>
         <p className="max-w-prose text-lg">{text}</p>
+        {picture ? <TableSketch picture={picture} /> : null}
       </div>
 
       {look.length > 0 ? <LookList look={look} /> : null}
@@ -44,6 +47,7 @@ export function LessonStep({ step, pick, rolled, onPick, onRoll }: Props) {
       {ask ? (
         <div className="flex flex-col gap-3">
           <h3 className="text-lg font-semibold">{ask.text}</h3>
+          {!answered && ask.help ? <HelpBox help={ask.help} /> : null}
           <AnswerList
             options={ask.options}
             result={pick === undefined ? undefined : { choice: pick, answer: ask.answer }}

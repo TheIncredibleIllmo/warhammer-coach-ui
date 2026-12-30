@@ -132,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lessons/{id}/place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["savePlace"];
+        post?: never;
+        delete: operations["forgetPlace"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/army": {
         parameters: {
             query?: never;
@@ -140,6 +156,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getArmy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/army/units/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getUnit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rules/{section}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRule"];
         put?: never;
         post?: never;
         delete?: never;
@@ -168,6 +216,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Ability: {
+            name: string;
+            text: string;
+            plain: null | string;
+        };
         Actor: {
             id: string;
             name: string;
@@ -175,6 +228,12 @@ export interface components {
             /** Format: int32 */
             models: number;
             stats: components["schemas"]["Stat"][];
+        };
+        Against: {
+            target: string;
+            /** Format: double */
+            damage: number;
+            best: boolean;
         };
         AnswerCardRequest: {
             cardKey: string;
@@ -195,6 +254,7 @@ export interface components {
             options: string[];
             answer: string;
             why: string;
+            help?: null | string;
         };
         Choice: {
             melee: boolean;
@@ -246,6 +306,7 @@ export interface components {
             cast: components["schemas"]["Actor"][];
             steps: components["schemas"]["Step"][];
             choice?: null | components["schemas"]["Choice"];
+            place: components["schemas"]["Place"];
         };
         GetPlayerResponse: {
             callsign: string;
@@ -266,6 +327,24 @@ export interface components {
             bestStreak: number;
             skills: components["schemas"]["SkillProgress"][];
         };
+        GetUnitResponse: {
+            id: string;
+            name: string;
+            kind: string;
+            /** Format: int32 */
+            models: number;
+            stats: components["schemas"]["StatLine"][];
+            weapons: components["schemas"]["Profile"][];
+            swaps: string[];
+            core: components["schemas"]["Keyword"][];
+            abilities: components["schemas"]["Ability"][];
+        };
+        Halfway: {
+            /** Format: int32 */
+            step: number;
+            /** Format: int32 */
+            steps: number;
+        };
         HttpValidationProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -279,12 +358,18 @@ export interface components {
             /** @description Names the problem, the same in every language. */
             code?: string;
         };
+        Keyword: {
+            name: string;
+            means: string;
+            rule: null | string;
+        };
         LessonSummary: {
             id: string;
             title: string;
             pitch: string;
             drill: null | string;
             done: boolean;
+            halfway?: null | components["schemas"]["Halfway"];
         };
         Look: {
             of: string;
@@ -292,6 +377,16 @@ export interface components {
             value: string;
             means: string;
             enemy?: boolean;
+        };
+        /** @enum {unknown} */
+        Picture: "Deployment" | "Coherency" | "Engagement" | "Objective" | "Cover" | "Charge" | null;
+        Place: {
+            /** Format: int32 */
+            seed: number;
+            /** Format: int32 */
+            step: number;
+            picks: number[];
+            rolled: number[];
         };
         ProblemDetails: {
             type?: null | string;
@@ -302,6 +397,17 @@ export interface components {
             instance?: null | string;
             /** @description Names the problem, the same in every language. */
             code?: string;
+        };
+        Profile: {
+            name: string;
+            /** Format: int32 */
+            count: number;
+            inWords: string;
+            melee: boolean;
+            stats: components["schemas"]["StatLine"][];
+            keywords: components["schemas"]["Keyword"][];
+            against: components["schemas"]["Against"][];
+            notCounted: string[];
         };
         Question: {
             key: string;
@@ -317,6 +423,11 @@ export interface components {
             result: string;
             /** @default false */
             applies: boolean;
+        };
+        Rule: {
+            section: string;
+            title: string;
+            paragraphs: string[];
         };
         SavePlayerRequest: {
             callsign: string;
@@ -342,6 +453,11 @@ export interface components {
             label: string;
             value: string;
         };
+        StatLine: {
+            label: string;
+            value: string;
+            means: string;
+        };
         Step: {
             title: string;
             text: string;
@@ -352,6 +468,7 @@ export interface components {
             roll?: null | components["schemas"]["DiceRoll"];
             /** Format: int32 */
             fallen?: null | number;
+            picture?: null | components["schemas"]["Picture"];
             tip?: null | string;
         };
         Stratagem: {
@@ -686,6 +803,72 @@ export interface operations {
             };
         };
     };
+    savePlace: {
+        parameters: {
+            query?: {
+                Unit?: string;
+                Weapon?: string;
+                Target?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Place"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    forgetPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getArmy: {
         parameters: {
             query?: never;
@@ -702,6 +885,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GetArmyResponse"];
+                };
+            };
+        };
+    };
+    getUnit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUnitResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rule"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
