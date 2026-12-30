@@ -10,18 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DuelRouteImport } from './routes/duel'
 import { Route as PlayerRouteImport } from './routes/player'
+import { Route as PracticeRouteImport } from './routes/practice'
+import { Route as StratagemsRouteImport } from './routes/stratagems'
 import { Route as TrainRouteImport } from './routes/train'
+import { Route as LessonIdRouteImport } from './routes/lesson.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DuelRoute = DuelRouteImport.update({
-  id: '/duel',
-  path: '/duel',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlayerRoute = PlayerRouteImport.update({
@@ -29,44 +26,75 @@ const PlayerRoute = PlayerRouteImport.update({
   path: '/player',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PracticeRoute = PracticeRouteImport.update({
+  id: '/practice',
+  path: '/practice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StratagemsRoute = StratagemsRouteImport.update({
+  id: '/stratagems',
+  path: '/stratagems',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrainRoute = TrainRouteImport.update({
   id: '/train',
   path: '/train',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LessonIdRoute = LessonIdRouteImport.update({
+  id: '/lesson/$id',
+  path: '/lesson/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/duel': typeof DuelRoute
   '/player': typeof PlayerRoute
+  '/practice': typeof PracticeRoute
+  '/stratagems': typeof StratagemsRoute
   '/train': typeof TrainRoute
+  '/lesson/$id': typeof LessonIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/duel': typeof DuelRoute
   '/player': typeof PlayerRoute
+  '/practice': typeof PracticeRoute
+  '/stratagems': typeof StratagemsRoute
   '/train': typeof TrainRoute
+  '/lesson/$id': typeof LessonIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/duel': typeof DuelRoute
   '/player': typeof PlayerRoute
+  '/practice': typeof PracticeRoute
+  '/stratagems': typeof StratagemsRoute
   '/train': typeof TrainRoute
+  '/lesson/$id': typeof LessonIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/duel' | '/player' | '/train'
+  fullPaths:
+    '/' | '/player' | '/practice' | '/stratagems' | '/train' | '/lesson/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/duel' | '/player' | '/train'
-  id: '__root__' | '/' | '/duel' | '/player' | '/train'
+  to: '/' | '/player' | '/practice' | '/stratagems' | '/train' | '/lesson/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/player'
+    | '/practice'
+    | '/stratagems'
+    | '/train'
+    | '/lesson/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DuelRoute: typeof DuelRoute
   PlayerRoute: typeof PlayerRoute
+  PracticeRoute: typeof PracticeRoute
+  StratagemsRoute: typeof StratagemsRoute
   TrainRoute: typeof TrainRoute
+  LessonIdRoute: typeof LessonIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,18 +106,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/duel': {
-      id: '/duel'
-      path: '/duel'
-      fullPath: '/duel'
-      preLoaderRoute: typeof DuelRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/player': {
       id: '/player'
       path: '/player'
       fullPath: '/player'
       preLoaderRoute: typeof PlayerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/practice': {
+      id: '/practice'
+      path: '/practice'
+      fullPath: '/practice'
+      preLoaderRoute: typeof PracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stratagems': {
+      id: '/stratagems'
+      path: '/stratagems'
+      fullPath: '/stratagems'
+      preLoaderRoute: typeof StratagemsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/train': {
@@ -99,14 +134,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrainRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lesson/$id': {
+      id: '/lesson/$id'
+      path: '/lesson/$id'
+      fullPath: '/lesson/$id'
+      preLoaderRoute: typeof LessonIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DuelRoute: DuelRoute,
   PlayerRoute: PlayerRoute,
+  PracticeRoute: PracticeRoute,
+  StratagemsRoute: StratagemsRoute,
   TrainRoute: TrainRoute,
+  LessonIdRoute: LessonIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

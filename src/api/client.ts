@@ -9,9 +9,19 @@ export type Progress = Schemas['GetProgressResponse']
 export type SkillProgress = Schemas['SkillProgress']
 export type GameFormat = Schemas['GameFormat']
 export type Player = Schemas['GetPlayerResponse']
-export type Duel = Schemas['GetDuelResponse']
-export type DuelRoll = Schemas['RollDuelResponse']
-export type DuelStep = Schemas['DuelStep']
+export type LessonSummary = Schemas['LessonSummary']
+export type Lesson = Schemas['GetLessonResponse']
+export type LessonDone = Schemas['FinishLessonResponse']
+export type Step = Schemas['Step']
+export type Look = Schemas['Look']
+export type Row = Schemas['Row']
+export type DiceRoll = Schemas['DiceRoll']
+export type Actor = Schemas['Actor']
+export type Choice = Schemas['Choice']
+export type Army = Schemas['GetArmyResponse']
+export type StratagemAdvice = Schemas['StratagemAdvice']
+/** The units and the weapon of a lesson. The API picks them when they are left out. */
+export type Attack = Partial<Omit<Choice, 'melee'>>
 
 const http = axios.create({ baseURL: '/api', timeout: 10_000 })
 
@@ -26,8 +36,11 @@ export const api = {
     (await http.get<Question[]>('/training/session', { params: { skill, size } })).data,
   answer: async (cardKey: string, choice: string) =>
     (await http.post<AnswerResult>('/training/answers', { cardKey, choice })).data,
-  duel: async (after?: string) =>
-    (await http.get<Duel>('/training/duel', { params: after ? { after } : undefined })).data,
-  rollDuel: async (key: string, guess: number) =>
-    (await http.post<DuelRoll>('/training/duel/rolls', { key, guess })).data,
+  lessons: async () => (await http.get<LessonSummary[]>('/lessons')).data,
+  lesson: async (id: string, attack: Attack) =>
+    (await http.get<Lesson>(`/lessons/${encodeURIComponent(id)}`, { params: attack })).data,
+  finishLesson: async (id: string) =>
+    (await http.post<LessonDone>(`/lessons/${encodeURIComponent(id)}/finish`)).data,
+  army: async () => (await http.get<Army>('/army')).data,
+  stratagems: async () => (await http.get<StratagemAdvice[]>('/stratagems')).data,
 }

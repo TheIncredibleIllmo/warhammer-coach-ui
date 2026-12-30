@@ -7,7 +7,7 @@ const meta = preview.meta({
   args: { label: '4+', shortcut: 3, onPick: fn() },
   decorators: [
     (Story) => (
-      <div className="w-32">
+      <div className="w-72">
         <Story />
       </div>
     ),
@@ -15,7 +15,7 @@ const meta = preview.meta({
 })
 
 export const Die = meta.story({})
-export const Token = meta.story({ args: { label: 'No save', shortcut: 6 } })
+export const Text = meta.story({ args: { label: 'To bring more models into the fight', shortcut: 1 } })
 export const Correct = meta.story({ args: { state: 'correct' } })
 export const Missed = meta.story({ args: { state: 'missed' } })
 export const Faded = meta.story({ args: { state: 'faded' } })

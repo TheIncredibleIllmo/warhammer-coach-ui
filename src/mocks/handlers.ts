@@ -1,10 +1,12 @@
 import { delay, HttpResponse, http } from 'msw'
-import { answers, duelRolls, duels, formats, player, progress, questions } from './data'
+import { answers, formats, player, progress, questions } from './data'
+import { army, lessons, shootLesson, stratagems, turnLesson } from './lessons'
 
-/** Fresh handlers per call, so saved settings and streaks never leak between tests. */
+/** Fresh handlers per call, so settings, streaks and finished lessons never leak between tests. */
 export function handlers() {
   let currentPlayer = player
   let streak = 0
+  const finished = new Set<string>()
 
   return [
     http.get('/api/formats', () => HttpResponse.json(formats)),
@@ -29,19 +31,30 @@ export function handlers() {
       streak = correct ? streak + 1 : 0
       return HttpResponse.json({ ...card, correct, streak, xpEarned: correct ? 10 + streak : 2 })
     }),
-    http.get('/api/training/duel', ({ request }) => {
-      const after = new URL(request.url).searchParams.get('after')
-      const next = duels.find((duel) => duel.key !== after) ?? duels[0]
-      return HttpResponse.json(next)
+    http.get('/api/lessons', () =>
+      HttpResponse.json(
+        lessons.map((lesson) => ({ ...lesson, done: lesson.done || finished.has(lesson.id) })),
+      ),
+    ),
+    http.get('/api/lessons/:id', ({ params, request }) => {
+      const lesson = [turnLesson, shootLesson].find(({ id }) => id === params.id)
+      if (!lesson) return new HttpResponse(null, { status: 404 })
+      const target = army.units.find(({ id }) => id === new URL(request.url).searchParams.get('target'))
+      if (!target || !lesson.choice || !lesson.cast[0]) return HttpResponse.json(lesson)
+      return HttpResponse.json({
+        ...lesson,
+        cast: [lesson.cast[0], target],
+        choice: { ...lesson.choice, target: target.id },
+      })
     }),
-    http.post('/api/training/duel/rolls', async ({ request }) => {
-      const { key, guess } = (await request.json()) as { key: string; guess: number }
-      const roll = duelRolls[key]
-      if (!roll) return new HttpResponse(null, { status: 404 })
-
-      const close = Math.abs(guess - roll.average) <= 1
-      return HttpResponse.json({ ...roll, close, xpEarned: close ? 15 : 5 })
+    http.post('/api/lessons/:id/finish', ({ params }) => {
+      const id = String(params.id)
+      const firstTime = !finished.has(id) && !lessons.some((lesson) => lesson.id === id && lesson.done)
+      finished.add(id)
+      return HttpResponse.json({ xpEarned: firstTime ? 50 : 10, firstTime })
     }),
+    http.get('/api/army', () => HttpResponse.json(army)),
+    http.get('/api/stratagems', () => HttpResponse.json(stratagems)),
   ]
 }
 

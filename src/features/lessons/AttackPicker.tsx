@@ -1,0 +1,99 @@
+import { useQuery } from '@tanstack/react-query'
+import { type ReactNode, useState } from 'react'
+import type { Army, Attack, Choice } from '@/api/client'
+import { armyQuery } from '@/api/queries'
+import { Button } from '@/components/Button'
+import { inputClass } from '@/components/Field'
+import { Notice } from '@/components/Notice'
+
+type Props = { choice: Choice; onStart: (attack: Attack) => void }
+
+/** Play the lesson with other units of the army. */
+export function AttackPicker({ choice, onStart }: Props) {
+  const army = useQuery(armyQuery)
+
+  return (
+    <details className="rounded-lg border border-line p-3">
+      <summary className="font-semibold">Choose other units</summary>
+      {army.isPending ? <p role="status">Opening your army…</p> : null}
+      {army.isError ? (
+        <Notice
+          message="Your army did not load. Check that the API is running."
+          onRetry={() => army.refetch()}
+        />
+      ) : null}
+      {army.data ? <Picker army={army.data} choice={choice} onStart={onStart} /> : null}
+    </details>
+  )
+}
+
+function Picker({ army, choice, onStart }: Props & { army: Army }) {
+  const [draft, setDraft] = useState(choice)
+  const weaponsOf = (id: string) =>
+    army.units.find((unit) => unit.id === id)?.weapons.filter((weapon) => weapon.melee === choice.melee) ?? []
+  const ready = (id: string) => weaponsOf(id).filter((weapon) => !weapon.later)
+  const later = weaponsOf(draft.unit).filter((weapon) => weapon.later)
+  const same = (['unit', 'weapon', 'target'] as const).every((key) => draft[key] === choice[key])
+
+  return (
+    <div className="mt-3 flex flex-col gap-3">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Select
+          label="Your unit"
+          value={draft.unit}
+          onChange={(unit) => setDraft({ ...draft, unit, weapon: ready(unit)[0]?.name ?? '' })}
+        >
+          {army.units
+            .filter((unit) => ready(unit.id).length > 0)
+            .map((unit) => (
+              <option key={unit.id} value={unit.id}>
+                {unit.name}
+              </option>
+            ))}
+        </Select>
+        <Select label="Weapon" value={draft.weapon} onChange={(weapon) => setDraft({ ...draft, weapon })}>
+          {ready(draft.unit).map((weapon) => (
+            <option key={weapon.name}>{weapon.name}</option>
+          ))}
+        </Select>
+        <Select label="Enemy" value={draft.target} onChange={(target) => setDraft({ ...draft, target })}>
+          {army.units.map((unit) => (
+            <option key={unit.id} value={unit.id}>
+              {unit.name}
+            </option>
+          ))}
+        </Select>
+      </div>
+      {later.length > 0 ? (
+        <ul className="text-sm text-soft">
+          {later.map((weapon) => (
+            <li key={weapon.name}>
+              {weapon.name}: not yet. {weapon.later}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <Button
+        look="quiet"
+        className="self-start"
+        disabled={same}
+        onClick={() => onStart({ unit: draft.unit, weapon: draft.weapon, target: draft.target })}
+      >
+        Start with these
+      </Button>
+    </div>
+  )
+}
+
+type SelectProps = { label: string; value: string; onChange: (value: string) => void; children: ReactNode }
+
+function Select({ label, value, onChange, children }: SelectProps) {
+  return (
+    <label className="flex min-w-0 flex-col gap-1 text-soft">
+      {label}
+      <select className={inputClass} value={value} onChange={(event) => onChange(event.target.value)}>
+        {children}
+      </select>
+    </label>
+  )
+}

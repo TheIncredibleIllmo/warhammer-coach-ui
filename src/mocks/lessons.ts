@@ -1,0 +1,215 @@
+import type { Actor, Army, Lesson, LessonSummary, StratagemAdvice } from '@/api/client'
+
+export const lineSquad: Actor = {
+  id: 'line-squad',
+  name: 'Line Squad',
+  kind: 'infantry',
+  models: 5,
+  stats: [
+    { label: 'M', value: '6"' },
+    { label: 'T', value: '4' },
+    { label: 'SV', value: '3+' },
+    { label: 'W', value: '2' },
+    { label: 'LD', value: '6+' },
+    { label: 'OC', value: '2' },
+  ],
+}
+
+const shieldSquad: Actor = {
+  id: 'shield-squad',
+  name: 'Shield Squad',
+  kind: 'heavy',
+  models: 5,
+  stats: [
+    { label: 'M', value: '5"' },
+    { label: 'T', value: '5' },
+    { label: 'SV', value: '2+' },
+    { label: 'INV', value: '4+' },
+    { label: 'W', value: '3' },
+    { label: 'LD', value: '6+' },
+    { label: 'OC', value: '1' },
+  ],
+}
+
+export const walker: Actor = {
+  id: 'iron-walker',
+  name: 'Iron Walker',
+  kind: 'walker',
+  models: 1,
+  stats: [
+    { label: 'M', value: '8"' },
+    { label: 'T', value: '9' },
+    { label: 'SV', value: '3+' },
+    { label: 'W', value: '10' },
+    { label: 'LD', value: '6+' },
+    { label: 'OC', value: '4' },
+  ],
+}
+
+export const army: Army = {
+  name: 'Practice army',
+  isYours: false,
+  units: [
+    {
+      ...lineSquad,
+      weapons: [
+        { name: 'Long Rifle', melee: false, later: null },
+        { name: 'Boots and Blades', melee: true, later: null },
+      ],
+    },
+    { ...shieldSquad, weapons: [{ name: 'Heavy Rifle', melee: false, later: null }] },
+    {
+      ...walker,
+      weapons: [
+        { name: 'Twin Cannon', melee: false, later: null },
+        {
+          name: 'Fire Spout',
+          melee: false,
+          later: 'Its number of attacks is rolled, which has no lesson yet.',
+        },
+      ],
+    },
+  ],
+}
+
+export const lessons: LessonSummary[] = [
+  {
+    id: 'turn',
+    title: 'How a turn works',
+    pitch: 'Five phases, always in the same order.',
+    drill: 'turn',
+    done: true,
+  },
+  {
+    id: 'shoot',
+    title: 'Shooting phase',
+    pitch: 'One attack, one roll at a time.',
+    drill: 'wound',
+    done: false,
+  },
+  {
+    id: 'stratagems',
+    title: 'Your first stratagems',
+    pitch: 'Three tricks to start with, and when to use them.',
+    drill: 'stratagem',
+    done: false,
+  },
+]
+
+export const turnLesson: Lesson = {
+  id: 'turn',
+  title: 'How a turn works',
+  drill: 'turn',
+  cast: [],
+  steps: [
+    {
+      title: 'Five phases, always in this order',
+      text: 'You play a whole turn, then your opponent does.',
+      rule: '07.02',
+      table: [
+        { when: '1. Command', result: 'Get a Command Point', applies: false },
+        { when: '2. Movement', result: 'Move each unit once', applies: false },
+      ],
+      tip: 'Say the name of each phase out loud when it starts.',
+    },
+  ],
+}
+
+/** Two steps are enough to show every part: numbers, table, decision, dice and models that fall. */
+export const shootLesson: Lesson = {
+  id: 'shoot',
+  title: 'Shooting phase',
+  drill: 'wound',
+  cast: [lineSquad, lineSquad],
+  choice: { melee: false, unit: 'line-squad', weapon: 'Long Rifle', target: 'line-squad' },
+  steps: [
+    {
+      title: 'Roll 1 of 3: to hit',
+      text: 'Do you hit at all? Every die that shows this number or more is a hit.',
+      rule: '05.01',
+      look: [
+        { of: 'Long Rifle', label: 'Ballistic Skill (BS)', value: '3+', means: 'the lowest die that hits' },
+      ],
+      table: [
+        { when: 'A 3 or more', result: 'Hits', applies: true },
+        { when: 'A 1', result: 'Always misses', applies: false },
+      ],
+      ask: {
+        text: 'Which dice hit?',
+        options: ['2+', '3+', '4+', '5+', '6+'],
+        answer: '3+',
+        why: 'The Ballistic Skill (BS) is 3+, so 3 or more hits.',
+      },
+      roll: { who: 'You', dice: [3, 5, 1, 2, 6], target: 3, result: '3 hits. The dice that missed are out.' },
+    },
+    {
+      title: 'Take off the damage',
+      text: 'Each wound that got through does its Damage to one model.',
+      rule: '05.04',
+      look: [
+        { of: 'This attack', label: 'Got through', value: '4', means: 'wounds that were not saved' },
+        { of: 'Line Squad', label: 'Wounds (W)', value: '2', means: 'what one model can take' },
+      ],
+      ask: {
+        text: 'How many of the 5 models fall?',
+        options: ['1', '2', '3'],
+        answer: '2',
+        why: 'It takes 2 wounds to remove one model, so 2 models fall.',
+      },
+      fallen: 2,
+      tip: 'Finish one model before you start on the next.',
+    },
+  ],
+}
+
+export const stratagems: StratagemAdvice[] = [
+  {
+    stratagem: {
+      id: 'command-reroll',
+      name: 'Command Re-roll',
+      cost: 1,
+      turn: 'Either turn',
+      phase: 'Any',
+      level: 1,
+      rule: '15.02',
+      does: 'Roll one die again. For a charge, both dice.',
+      moment: 'Your best unit rolls too low for its charge',
+      tip: 'Save it for a roll that really matters.',
+    },
+    usable: true,
+    units: [],
+  },
+  {
+    stratagem: {
+      id: 'smokescreen',
+      name: 'Smokescreen',
+      cost: 1,
+      turn: "Opponent's turn",
+      phase: 'Shooting',
+      level: 2,
+      rule: '15.10',
+      does: 'A unit with smoke is harder to hit for the whole phase.',
+      moment: 'Your opponent starts the Shooting phase and your tank stands in the open',
+      tip: 'Use it before they pick a target.',
+    },
+    usable: true,
+    units: ['Iron Walker'],
+  },
+  {
+    stratagem: {
+      id: 'practice-trick',
+      name: 'Practice Trick',
+      cost: 1,
+      turn: 'Your turn',
+      phase: 'Charge',
+      level: 1,
+      rule: 'Practice detachment',
+      does: 'An invented trick for tests.',
+      moment: 'Your squad is about to charge',
+      tip: 'Try it once.',
+      source: 'Practice detachment',
+    },
+    usable: false,
+    units: [],
+  },
+]

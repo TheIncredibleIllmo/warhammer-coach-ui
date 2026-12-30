@@ -7,7 +7,7 @@ export function Notice({ message, onRetry }: Props) {
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center gap-4 rounded-xl border-2 border-dashed border-miss bg-mat-deep p-5"
+      className="flex flex-wrap items-center gap-4 rounded-lg border border-dashed border-miss bg-panel p-4"
     >
       <p className="flex-1">{message}</p>
       {onRetry ? (

@@ -1,0 +1,35 @@
+import { expect, fn } from 'storybook/test'
+import { shootLesson, turnLesson } from '@/mocks/lessons'
+import preview from '../../../.storybook/preview'
+import { LessonPlayer } from './LessonPlayer'
+
+const meta = preview.meta({ component: LessonPlayer, args: { lesson: shootLesson, onFinish: fn() } })
+
+export const WithUnits = meta.story({})
+export const TextOnly = meta.story({ args: { lesson: turnLesson } })
+
+WithUnits.test('goes step by step: decide, roll, see who falls', async ({ canvas, userEvent, args }) => {
+  await expect(canvas.queryByRole('button', { name: 'Next step' })).toBeNull()
+  await expect(canvas.queryByText(/this one/)).toBeNull()
+
+  await userEvent.keyboard('2')
+  await expect(canvas.getByText('Right.')).toBeVisible()
+  await expect(canvas.getByText(/this one/)).toBeVisible()
+  await userEvent.click(canvas.getByRole('button', { name: 'Roll 5 dice' }))
+  await expect(canvas.getByText('3 hits. The dice that missed are out.')).toBeVisible()
+  await userEvent.click(canvas.getByRole('button', { name: 'Next step' }))
+
+  await userEvent.click(canvas.getByRole('button', { name: '1' }))
+  await expect(canvas.getByText('Not quite.')).toBeVisible()
+  await expect(canvas.getByText('3 of 5 left')).toBeVisible()
+  await userEvent.click(canvas.getByRole('button', { name: 'Finish lesson' }))
+  await expect(args.onFinish).toHaveBeenCalledOnce()
+})
+
+WithUnits.test('keeps the answer when the player goes back', async ({ canvas, userEvent }) => {
+  await userEvent.keyboard('2')
+  await userEvent.click(canvas.getByRole('button', { name: 'Roll 5 dice' }))
+  await userEvent.click(canvas.getByRole('button', { name: 'Next step' }))
+  await userEvent.click(canvas.getByRole('button', { name: 'Back' }))
+  await expect(canvas.getByRole('button', { name: '3+, Right' })).toBeVisible()
+})

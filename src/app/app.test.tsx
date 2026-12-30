@@ -1,5 +1,5 @@
 import { createMemoryHistory } from '@tanstack/react-router'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import { failing, handlers } from '@/mocks/handlers'
@@ -8,9 +8,9 @@ import { createApp } from './createApp'
 
 const open = (path: string) => render(createApp(createMemoryHistory({ initialEntries: [path] })))
 
-it('plays a drill from the home page to the debrief', async () => {
+it('plays a drill from the practice page to the debrief', async () => {
   const user = userEvent.setup()
-  open('/')
+  open('/practice')
 
   await user.click(await screen.findByRole('link', { name: /Wound rolls/ }))
   await user.click(await screen.findByRole('button', { name: '4+' }))
@@ -22,17 +22,17 @@ it('plays a drill from the home page to the debrief', async () => {
   await user.click(screen.getByRole('button', { name: '2+' }))
   await user.click(await screen.findByRole('button', { name: 'See results' }))
 
-  expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('1/2')
+  expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('1 of 2 right')
   expect(screen.getByText('Strength: 4, Toughness: 8')).toBeInTheDocument()
 })
 
 it('explains missing match sizes and loads them on retry', async () => {
   const user = userEvent.setup()
   server.use(failing('/api/formats'))
-  open('/')
+  open('/player')
 
   expect(await screen.findByRole('alert')).toHaveTextContent('The match sizes did not load.')
-  expect(screen.getByRole('heading', { name: 'Pick a drill' })).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'Save settings' })).toBeInTheDocument()
 
   server.resetHandlers(...handlers())
   await user.click(screen.getByRole('button', { name: 'Try again' }))
@@ -62,59 +62,54 @@ it('confirms saved settings', async () => {
   expect(await screen.findByText('✓ Settings saved.')).toBeInTheDocument()
 })
 
-it('plays a dice duel and moves to the next duel', async () => {
+it('plays a lesson from the home page, saves it and offers the next one', async () => {
   const user = userEvent.setup()
-  open('/duel')
+  open('/')
 
-  await screen.findByRole('heading', { level: 1, name: 'How many wounds get through?' })
-  const slider = screen.getByRole('slider', { name: 'Your guess' })
-  fireEvent.change(slider, { target: { value: '2' } })
-  await user.click(screen.getByRole('button', { name: 'Roll the dice' }))
+  await user.click(await screen.findByRole('link', { name: 'Start lesson' }))
+  await user.click(await screen.findByRole('button', { name: '3+' }))
+  await user.click(screen.getByRole('button', { name: 'Roll 5 dice' }))
+  await user.click(screen.getByRole('button', { name: 'Next step' }))
+  await user.click(screen.getByRole('button', { name: '2' }))
 
-  expect(await screen.findByText('3 got through. The average is 1.7.')).toBeInTheDocument()
-  expect(screen.getByText('Close call! 15 XP')).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 2, name: 'Hit' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 2, name: 'Wound' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 2, name: 'Save' })).toBeInTheDocument()
+  server.use(failing('/api/lessons/:id/finish'))
+  await user.click(screen.getByRole('button', { name: 'Finish lesson' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Your lesson was not saved')
 
-  await user.click(screen.getByRole('button', { name: 'Next duel' }))
-
-  expect(await screen.findByText('5+')).toBeInTheDocument()
-  expect(screen.queryByText('No save possible')).not.toBeInTheDocument()
-  expect(screen.getByRole('slider', { name: 'Your guess' })).toHaveValue('0')
-})
-
-it('lets the player retry when the duel does not load', async () => {
-  const user = userEvent.setup()
-  server.use(failing('/api/training/duel'))
-  open('/duel')
-
-  expect(await screen.findByRole('alert')).toHaveTextContent(
-    'The duel did not load. Check that the API is running.',
+  server.resetHandlers(...handlers())
+  await user.click(screen.getByRole('button', { name: 'Finish lesson' }))
+  expect(await screen.findByText('50 XP earned.')).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'Next: Your first stratagems' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Practise this with cards' })).toHaveAttribute(
+    'href',
+    '/train?skill=wound',
   )
 
-  server.resetHandlers(...handlers())
-  await user.click(screen.getByRole('button', { name: 'Try again' }))
-
-  expect(
-    await screen.findByRole('heading', { level: 1, name: 'How many wounds get through?' }),
-  ).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Play it again' }))
+  expect(await screen.findByText('Step 1 of 2')).toBeInTheDocument()
 })
 
-it('keeps the guess and lets the player retry when the roll fails', async () => {
+it('starts the lesson again with other units', async () => {
   const user = userEvent.setup()
-  open('/duel')
+  open('/lesson/shoot')
 
-  await screen.findByRole('heading', { level: 1, name: 'How many wounds get through?' })
-  fireEvent.change(screen.getByRole('slider', { name: 'Your guess' }), { target: { value: '2' } })
-  server.use(failing('/api/training/duel/rolls'))
-  await user.click(screen.getByRole('button', { name: 'Roll the dice' }))
+  await user.click(await screen.findByText('Choose other units'))
+  expect(await screen.findByRole('button', { name: 'Start with these' })).toBeDisabled()
+  await user.selectOptions(screen.getByLabelText('Your unit'), 'Iron Walker')
+  expect(screen.getByLabelText('Weapon')).toHaveValue('Twin Cannon')
+  expect(screen.getByText(/Fire Spout: not yet/)).toBeInTheDocument()
+  await user.selectOptions(screen.getByLabelText('Enemy'), 'Iron Walker')
+  await user.click(screen.getByRole('button', { name: 'Start with these' }))
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('The dice did not roll. Try again.')
-  expect(screen.getByRole('slider', { name: 'Your guess' })).toHaveValue('2')
+  expect(await screen.findByRole('region', { name: 'Enemy Iron Walker' })).toBeInTheDocument()
+})
 
-  server.resetHandlers(...handlers())
-  await user.click(screen.getByRole('button', { name: 'Try again' }))
+it('explains a card on request and links its lesson', async () => {
+  const user = userEvent.setup()
+  open('/train?skill=wound')
 
-  expect(await screen.findByText('3 got through. The average is 1.7.')).toBeInTheDocument()
+  await user.click(await screen.findByText('Help me'))
+
+  expect(screen.getByText('Compare S with T. Equal is 4+.')).toBeVisible()
+  expect(screen.getByRole('link', { name: 'Open the lesson' })).toHaveAttribute('href', '/lesson/shoot')
 })

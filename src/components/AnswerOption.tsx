@@ -1,40 +1,42 @@
-import { motion } from 'motion/react'
 import { DieFace } from './DieFace'
 
 export type AnswerState = 'open' | 'correct' | 'missed' | 'faded'
 
 const looks: Record<AnswerState, string> = {
-  open: 'bg-bone text-ink border-transparent hover:border-tape',
-  correct: 'bg-hit text-ink border-bone',
-  missed: 'bg-miss text-ink border-ink border-dashed',
-  faded: 'bg-bone-dim text-ink border-transparent',
+  open: 'border-line bg-panel hover:border-accent',
+  correct: 'border-hit bg-raised',
+  missed: 'border-dashed border-miss bg-panel',
+  faded: 'border-line bg-page text-soft',
 }
 
-const verdicts: Partial<Record<AnswerState, string>> = { correct: '✓ Right', missed: '✕ Your pick' }
+const verdicts: Partial<Record<AnswerState, { text: string; mark: string; colour: string }>> = {
+  correct: { text: 'Right', mark: '✓', colour: 'text-hit' },
+  missed: { text: 'Your pick', mark: '✕', colour: 'text-miss' },
+}
 
 type Props = { label: string; shortcut: number; state?: AnswerState; onPick: () => void }
 
-/** One answer. "4+" is shown as a die; anything else as a plain token. */
+/** One answer. "4+" is shown with a die; anything else as plain text. */
 export function AnswerOption({ label, shortcut, state = 'open', onPick }: Props) {
   const face = /^[2-6]\+$/.test(label) ? Number(label[0]) : undefined
   const verdict = verdicts[state]
 
   return (
-    <motion.button
+    <button
       type="button"
       disabled={state !== 'open'}
       onClick={onPick}
-      aria-label={verdict ? `${label}, ${verdict.slice(2)}` : label}
+      aria-label={verdict ? `${label}, ${verdict.text}` : label}
       aria-keyshortcuts={String(shortcut)}
-      whileHover={state === 'open' ? { y: -4 } : undefined}
-      whileTap={{ scale: 0.95 }}
-      animate={{ rotate: state === 'correct' && face ? [0, -18, 12, 0] : 0 }}
-      transition={{ duration: 0.4 }}
-      className={`flex min-h-28 min-w-24 flex-1 flex-col items-center justify-center gap-1 rounded-2xl border-4 p-3 font-gauge text-2xl font-bold ${looks[state]}`}
+      className={`flex min-h-14 w-full flex-wrap items-center justify-center gap-x-3 rounded-lg border px-4 py-2 text-lg font-semibold transition-colors ${looks[state]}`}
     >
-      {face ? <DieFace value={face} /> : null}
+      {face ? <DieFace value={face} className="size-8" /> : null}
       <span>{label}</span>
-      {verdict ? <span className="font-body text-sm font-semibold">{verdict}</span> : null}
-    </motion.button>
+      {verdict ? (
+        <span className={`whitespace-nowrap text-sm ${verdict.colour}`}>
+          {verdict.mark} {verdict.text}
+        </span>
+      ) : null}
+    </button>
   )
 }

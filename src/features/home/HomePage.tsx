@@ -1,72 +1,63 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { formatsQuery, progressQuery } from '@/api/queries'
+import { lessonsQuery } from '@/api/queries'
 import { buttonClass } from '@/components/Button'
 import { Notice } from '@/components/Notice'
-import { TapeMeasure } from '@/components/TapeMeasure'
-import { FormatList } from './FormatList'
-import { SkillRow } from './SkillRow'
+import { ProgressBar } from '@/components/ProgressBar'
+import { LessonRow } from './LessonRow'
 
 export function HomePage() {
-  const progress = useQuery(progressQuery)
-  const formats = useQuery(formatsQuery)
+  const lessons = useQuery(lessonsQuery)
 
-  if (progress.isPending) return <p role="status">Unrolling the mat…</p>
-  if (progress.isError)
+  if (lessons.isPending) return <p role="status">Opening your lessons…</p>
+  if (lessons.isError)
     return (
       <Notice
-        message="Your progress did not load. Check that the API is running."
-        onRetry={() => progress.refetch()}
+        message="Your lessons did not load. Check that the API is running."
+        onRetry={() => lessons.refetch()}
       />
     )
 
-  const { armyPoints, goalPoints, streak, bestStreak, xp, skills } = progress.data
-  const due = skills.reduce((sum, skill) => sum + skill.due, 0)
+  const done = lessons.data.filter((lesson) => lesson.done).length
+  const next = lessons.data.find((lesson) => !lesson.done)
 
   return (
-    <div className="flex flex-col gap-12">
-      <section className="flex flex-col gap-6 pt-4">
-        <h1 className="flex flex-wrap items-baseline gap-x-4 font-gauge font-bold">
-          <span className="text-8xl leading-none tabular-nums sm:text-9xl">{armyPoints}</span>
-          <span className="text-3xl">of {goalPoints} points fielded</span>
-        </h1>
-        <TapeMeasure value={armyPoints} goal={goalPoints} label="Army points" />
-        <p className="max-w-prose text-lg">
-          Every rule you master adds points to your army. Field all {goalPoints} and you are ready for a full
-          match.
+    <div className="flex flex-col gap-8">
+      <section className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-5">
+        <p className="text-soft">
+          {next ? (done === 0 ? 'Start here' : 'Your next lesson') : 'All lessons done'}
         </p>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-          <Link to="/train" className={buttonClass()}>
-            {due > 0 ? `Train, ${due} to repeat` : 'Train'}
+        <h1 className="text-3xl font-semibold leading-tight">
+          {next?.title ?? 'You know how a match works'}
+        </h1>
+        <p className="text-lg">
+          {next?.pitch ?? 'Keep it fresh with cards, or play any lesson again with other units.'}
+        </p>
+        {next ? (
+          <Link to="/lesson/$id" params={{ id: next.id }} className={`${buttonClass()} self-start`}>
+            Start lesson
           </Link>
-          <p className="text-bone-dim">
-            Streak {streak}, best {bestStreak}, {xp} XP
+        ) : (
+          <Link to="/practice" className={`${buttonClass()} self-start`}>
+            Practise with cards
+          </Link>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-xl font-semibold">Your path to the first match</h2>
+          <p className="text-soft">
+            {done} of {lessons.data.length}
           </p>
         </div>
-      </section>
-
-      <section className="flex flex-col gap-4">
-        <h2 className="font-gauge text-3xl font-bold">Pick a drill</h2>
-        <ul className="flex flex-col gap-3">
-          {skills.map((skill) => (
-            <SkillRow key={skill.id} skill={skill} />
+        <ProgressBar value={done} goal={lessons.data.length} label="Lessons done" />
+        <ol className="flex flex-col">
+          {lessons.data.map((lesson, index) => (
+            <LessonRow key={lesson.id} lesson={lesson} number={index + 1} next={lesson === next} />
           ))}
-        </ul>
+        </ol>
       </section>
-
-      {formats.isPending ? null : (
-        <section className="flex flex-col gap-4">
-          <h2 className="font-gauge text-3xl font-bold">Match size</h2>
-          {formats.isError ? (
-            <Notice
-              message="The match sizes did not load. Check that the API is running."
-              onRetry={() => formats.refetch()}
-            />
-          ) : (
-            <FormatList formats={formats.data} />
-          )}
-        </section>
-      )}
     </div>
   )
 }

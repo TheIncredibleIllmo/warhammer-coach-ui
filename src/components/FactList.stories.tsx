@@ -1,16 +1,7 @@
 import preview from '../../.storybook/preview'
 import { FactList } from './FactList'
 
-const meta = preview.meta({
-  component: FactList,
-  decorators: [
-    (Story) => (
-      <div className="rounded-xl bg-bone p-6 text-ink">
-        <Story />
-      </div>
-    ),
-  ],
-})
+const meta = preview.meta({ component: FactList })
 
 export const Numbers = meta.story({
   args: {
@@ -18,6 +9,14 @@ export const Numbers = meta.story({
       { label: 'Save', value: '2+' },
       { label: 'AP', value: '-3' },
       { label: 'Invulnerable', value: '4+' },
+    ],
+  },
+})
+export const WithUnits = meta.story({
+  args: {
+    facts: [
+      { label: 'Strength', value: '4', of: 'Long Rifle (Line Squad)', kind: 'infantry' },
+      { label: 'Toughness', value: '9', of: 'Iron Walker', kind: 'walker' },
     ],
   },
 })

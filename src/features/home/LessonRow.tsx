@@ -1,0 +1,26 @@
+import { Link } from '@tanstack/react-router'
+import type { LessonSummary } from '@/api/client'
+
+type Props = { lesson: LessonSummary; number: number; next: boolean }
+
+export function LessonRow({ lesson, number, next }: Props) {
+  return (
+    <li className="border-b border-line">
+      <Link
+        to="/lesson/$id"
+        params={{ id: lesson.id }}
+        className="grid grid-cols-[2rem_1fr_auto] items-center gap-x-3 rounded py-3 hover:bg-panel"
+      >
+        <span
+          aria-hidden="true"
+          className={`row-span-2 grid size-8 place-items-center rounded-full border font-semibold ${next ? 'border-accent text-accent' : 'border-line text-soft'}`}
+        >
+          {lesson.done ? '✓' : number}
+        </span>
+        <span className="text-lg font-semibold leading-tight">{lesson.title}</span>
+        <span className="text-sm text-soft">{lesson.done ? 'Done' : next ? 'Next' : ''}</span>
+        <span className="col-span-2 text-soft">{lesson.pitch}</span>
+      </Link>
+    </li>
+  )
+}

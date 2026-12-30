@@ -4,46 +4,45 @@
 @import "@fontsource/barlow-condensed/500.css";
 @import "@fontsource/barlow-condensed/700.css";
 
-/* The design language is a hobby table: cutting mat, tape measure, bone dice, index cards. */
+/* Dark and calm: neutral greys, one muted accent, and colour only where it means something. */
 @theme {
   --color-*: initial;
-  --color-mat: #0f2b2b;
-  --color-mat-deep: #091c1c;
-  --color-mat-line: #1d4543;
-  --color-bone: #f4ecda;
-  --color-bone-dim: #b5c6bd;
-  --color-ink: #1b1a12;
-  --color-ink-dim: #57533f;
-  --color-tape: #ffc933;
+  --color-page: #131518;
+  --color-panel: #1b1e22;
+  --color-raised: #252930;
+  --color-line: #363b44;
+  --color-bright: #e4e5e8;
+  --color-soft: #a4a9b3;
+  --color-accent: #c8ab72;
+  --color-on-accent: #1b1710;
   /* Blue and orange stay apart for colour-blind players. Never use red against green. */
-  --color-hit: #7cc4ff;
-  --color-hit-ink: #0b4f86;
-  --color-miss: #ff9a5c;
-  --color-miss-ink: #97400c;
+  --color-hit: #8db7da;
+  --color-miss: #dba077;
 
   --font-body: "Barlow", system-ui, sans-serif;
   --font-gauge: "Barlow Condensed", "Barlow", sans-serif;
 }
 
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+
   body {
     min-height: 100dvh;
-    color: var(--color-bone);
+    color: var(--color-bright);
     font-family: var(--font-body);
-    background-color: var(--color-mat);
-    background-image:
-      linear-gradient(var(--color-mat-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-mat-line) 1px, transparent 1px);
-    background-size: 64px 64px;
-    background-position: center top;
+    line-height: 1.5;
+    background-color: var(--color-page);
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-tape);
-    outline-offset: 3px;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
-  button:not(:disabled) {
+  button:not(:disabled),
+  summary {
     cursor: pointer;
   }
 }

@@ -7,10 +7,10 @@ export function FormatList({ formats }: { formats: GameFormat[] }) {
       {formats.map((format) => (
         <li
           key={format.id}
-          className={`rounded-xl border-2 p-4 ${format.playable ? 'border-tape bg-mat-deep' : 'border-dashed border-mat-line'}`}
+          className={`rounded-lg border p-4 ${format.playable ? 'border-accent bg-panel' : 'border-dashed border-line'}`}
         >
-          <p className="font-gauge text-xl font-bold">{format.name}</p>
-          <p className="text-bone-dim">
+          <p className="text-lg font-semibold">{format.name}</p>
+          <p className="text-soft">
             {format.points > 0 ? `${format.points} points` : 'Boxed armies'}, {format.table}
           </p>
           <p className="mt-2 font-semibold">{format.playable ? 'Training now' : 'Coming later'}</p>

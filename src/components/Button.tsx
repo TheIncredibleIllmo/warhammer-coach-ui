@@ -1,12 +1,12 @@
 import type { ButtonHTMLAttributes } from 'react'
 
 export const buttonStyles = {
-  primary: 'bg-tape text-ink hover:bg-bone',
-  quiet: 'border-2 border-bone-dim/50 text-bone hover:border-tape',
+  primary: 'bg-accent text-on-accent hover:bg-bright',
+  quiet: 'border border-line text-bright hover:border-accent',
 }
 
 const base =
-  'inline-flex min-h-12 items-center justify-center rounded-lg px-6 font-gauge text-xl font-bold transition-colors disabled:opacity-60'
+  'inline-flex min-h-12 items-center justify-center rounded-lg px-5 text-lg font-semibold transition-colors disabled:opacity-60'
 
 export const buttonClass = (look: keyof typeof buttonStyles = 'primary') => `${base} ${buttonStyles[look]}`
 

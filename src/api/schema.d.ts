@@ -84,14 +84,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/training/duel": {
+    "/api/lessons": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["getDuel"];
+        get: operations["listLessons"];
         put?: never;
         post?: never;
         delete?: never;
@@ -100,7 +100,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/training/duel/rolls": {
+    "/api/lessons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getLesson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lessons/{id}/finish": {
         parameters: {
             query?: never;
             header?: never;
@@ -109,7 +125,39 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["rollDuel"];
+        post: operations["finishLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/army": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getArmy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stratagems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listStratagems"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -120,6 +168,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Actor: {
+            id: string;
+            name: string;
+            kind: string;
+            /** Format: int32 */
+            models: number;
+            stats: components["schemas"]["Stat"][];
+        };
         AnswerCardRequest: {
             cardKey: string;
             choice: string;
@@ -134,14 +190,37 @@ export interface components {
             /** Format: int32 */
             streak: number;
         };
-        DuelStep: {
-            name: string;
-            needed: string;
+        Ask: {
+            text: string;
+            options: string[];
+            answer: string;
+            why: string;
+        };
+        Choice: {
+            melee: boolean;
+            unit: string;
+            weapon: string;
+            target: string;
+        };
+        DiceRoll: {
+            who: string;
             dice: number[];
+            /** Format: int32 */
+            target: number;
+            result: string;
+            together?: boolean;
+            again?: number[];
         };
         Fact: {
             label: string;
             value: string;
+            of?: null | string;
+            kind?: null | string;
+        };
+        FinishLessonResponse: {
+            /** Format: int32 */
+            xpEarned: number;
+            firstTime: boolean;
         };
         GameFormat: {
             id: string;
@@ -155,11 +234,18 @@ export interface components {
             table: string;
             playable: boolean;
         };
-        GetDuelResponse: {
-            key: string;
-            facts: components["schemas"]["Fact"][];
-            /** Format: int32 */
-            attacks: number;
+        GetArmyResponse: {
+            name: string;
+            isYours: boolean;
+            units: components["schemas"]["UnitChoice"][];
+        };
+        GetLessonResponse: {
+            id: string;
+            title: string;
+            drill: null | string;
+            cast: components["schemas"]["Actor"][];
+            steps: components["schemas"]["Step"][];
+            choice?: null | components["schemas"]["Choice"];
         };
         GetPlayerResponse: {
             callsign: string;
@@ -191,27 +277,33 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        LessonSummary: {
+            id: string;
+            title: string;
+            pitch: string;
+            drill: null | string;
+            done: boolean;
+        };
+        Look: {
+            of: string;
+            label: string;
+            value: string;
+            means: string;
+        };
         Question: {
             key: string;
             skill: string;
             text: string;
             facts: components["schemas"]["Fact"][];
             options: string[];
+            help: string;
+            lesson: string;
         };
-        RollDuelRequest: {
-            key: string;
-            /** Format: int32 */
-            guess: number;
-        };
-        RollDuelResponse: {
-            steps: components["schemas"]["DuelStep"][];
-            /** Format: int32 */
-            through: number;
-            /** Format: double */
-            average: number;
-            close: boolean;
-            /** Format: int32 */
-            xpEarned: number;
+        Row: {
+            when: string;
+            result: string;
+            /** @default false */
+            applies: boolean;
         };
         SavePlayerRequest: {
             callsign: string;
@@ -231,6 +323,57 @@ export interface components {
             due: number;
             /** Format: int32 */
             percent: number;
+            lesson: string;
+        };
+        Stat: {
+            label: string;
+            value: string;
+        };
+        Step: {
+            title: string;
+            text: string;
+            rule: string;
+            look?: components["schemas"]["Look"][];
+            table?: components["schemas"]["Row"][];
+            ask?: null | components["schemas"]["Ask"];
+            roll?: null | components["schemas"]["DiceRoll"];
+            /** Format: int32 */
+            fallen?: null | number;
+            tip?: null | string;
+        };
+        Stratagem: {
+            id: string;
+            name: string;
+            /** Format: int32 */
+            cost: number;
+            turn: string;
+            phase: string;
+            /** Format: int32 */
+            level: number;
+            rule: string;
+            does: string;
+            moment: string;
+            tip: string;
+            needs?: string[];
+            source?: string;
+        };
+        StratagemAdvice: {
+            stratagem: components["schemas"]["Stratagem"];
+            usable: boolean;
+            units: string[];
+        };
+        UnitChoice: {
+            id: string;
+            name: string;
+            kind: string;
+            /** Format: int32 */
+            models: number;
+            weapons: components["schemas"]["WeaponChoice"][];
+        };
+        WeaponChoice: {
+            name: string;
+            melee: boolean;
+            later: null | string;
         };
     };
     responses: never;
@@ -404,11 +547,9 @@ export interface operations {
             };
         };
     };
-    getDuel: {
+    listLessons: {
         parameters: {
-            query?: {
-                after?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -421,23 +562,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GetDuelResponse"];
+                    "application/json": components["schemas"]["LessonSummary"][];
                 };
             };
         };
     };
-    rollDuel: {
+    getLesson: {
         parameters: {
-            query?: never;
+            query?: {
+                Unit?: string;
+                Weapon?: string;
+                Target?: string;
+            };
             header?: never;
-            path?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RollDuelRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -445,16 +588,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RollDuelResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    "application/json": components["schemas"]["GetLessonResponse"];
                 };
             };
             /** @description Not Found */
@@ -463,6 +597,75 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    finishLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinishLessonResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getArmy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetArmyResponse"];
+                };
+            };
+        };
+    };
+    listStratagems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StratagemAdvice"][];
+                };
             };
         };
     };

@@ -9,25 +9,17 @@ export function Debrief({ outcomes, onRestart }: Props) {
   const xp = outcomes.reduce((sum, o) => sum + o.reveal.xpEarned, 0)
 
   return (
-    <section className="flex flex-col gap-8">
-      <h1 className="flex flex-wrap items-baseline gap-x-4 font-gauge font-bold">
-        <span className="text-8xl leading-none tabular-nums">
-          {outcomes.length - missed.length}/{outcomes.length}
-        </span>
-        <span className="text-3xl">right, {xp} XP earned</span>
+    <section className="flex flex-col gap-6">
+      <h1 className="text-2xl font-semibold">
+        {outcomes.length - missed.length} of {outcomes.length} right, {xp} XP earned
       </h1>
       {missed.length > 0 ? (
-        <div className="flex flex-col gap-3">
-          <h2 className="font-gauge text-2xl font-bold">These come back first next time</h2>
-          <ul className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">These come back first next time</h2>
+          <ul className="flex flex-col gap-2">
             {missed.map(({ question, reveal }) => (
-              <li
-                key={question.key}
-                className="rounded-xl border-2 border-dashed border-miss bg-mat-deep p-4"
-              >
-                <p className="font-semibold">
-                  {question.facts.map((f) => `${f.label}: ${f.value}`).join(', ')}
-                </p>
+              <li key={question.key} className="rounded-lg border border-line bg-panel p-4">
+                <p className="text-soft">{question.facts.map((f) => `${f.label}: ${f.value}`).join(', ')}</p>
                 <p>{reveal.why}</p>
               </li>
             ))}
@@ -38,8 +30,8 @@ export function Debrief({ outcomes, onRestart }: Props) {
       )}
       <div className="flex flex-wrap gap-3">
         <Button onClick={onRestart}>Train again</Button>
-        <Link to="/" className={buttonClass('quiet')}>
-          See my army
+        <Link to="/practice" className={buttonClass('quiet')}>
+          All subjects
         </Link>
       </div>
     </section>

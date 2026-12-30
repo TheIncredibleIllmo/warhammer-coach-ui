@@ -1,4 +1,4 @@
-import type { AnswerResult, Duel, DuelStep, GameFormat, Player, Progress, Question } from '@/api/client'
+import type { AnswerResult, GameFormat, Player, Progress, Question } from '@/api/client'
 
 export const player: Player = { callsign: 'Recruit', faction: 'custodes', cardsPerSession: 10 }
 
@@ -47,6 +47,7 @@ export const progress: Progress = {
       seen: 16,
       due: 3,
       percent: 72,
+      lesson: 'turn',
     },
     {
       id: 'hit',
@@ -56,6 +57,7 @@ export const progress: Progress = {
       seen: 8,
       due: 0,
       percent: 60,
+      lesson: 'shoot',
     },
     {
       id: 'wound',
@@ -65,6 +67,7 @@ export const progress: Progress = {
       seen: 9,
       due: 4,
       percent: 24,
+      lesson: 'shoot',
     },
     {
       id: 'save',
@@ -74,6 +77,7 @@ export const progress: Progress = {
       seen: 2,
       due: 0,
       percent: 4,
+      lesson: 'shoot',
     },
     {
       id: 'control',
@@ -83,6 +87,7 @@ export const progress: Progress = {
       seen: 0,
       due: 0,
       percent: 0,
+      lesson: 'objective',
     },
   ],
 }
@@ -91,9 +96,11 @@ export const questions: Question[] = [
   {
     key: 'wound-4-8',
     skill: 'wound',
+    help: 'Compare S with T. Equal is 4+.',
+    lesson: 'shoot',
     text: 'What do you need to wound?',
     facts: [
-      { label: 'Strength', value: '4' },
+      { label: 'Strength', value: '4', of: 'Long Rifle (Line Squad)', kind: 'infantry' },
       { label: 'Toughness', value: '8' },
     ],
     options: ['2+', '3+', '4+', '5+', '6+'],
@@ -101,6 +108,8 @@ export const questions: Question[] = [
   {
     key: 'turn-advance-charge',
     skill: 'turn',
+    help: 'Say the phases in order.',
+    lesson: 'turn',
     text: 'Can it charge this turn?',
     facts: [{ label: 'Situation', value: 'Your unit advanced' }],
     options: ['Yes', 'No'],
@@ -108,6 +117,8 @@ export const questions: Question[] = [
   {
     key: 'wound-8-4',
     skill: 'wound',
+    help: 'Compare S with T. Equal is 4+.',
+    lesson: 'shoot',
     text: 'What do you need to wound?',
     facts: [
       { label: 'Strength', value: '8' },
@@ -118,6 +129,8 @@ export const questions: Question[] = [
   {
     key: 'hit-3-cover',
     skill: 'hit',
+    help: 'Look at the skill of the weapon.',
+    lesson: 'shoot',
     text: 'What do you need to hit?',
     facts: [
       { label: 'Ballistic Skill', value: '3+' },
@@ -128,6 +141,8 @@ export const questions: Question[] = [
   {
     key: 'save-2-1-4',
     skill: 'save',
+    help: 'Add the AP to the Save.',
+    lesson: 'shoot',
     text: 'What do you need to save?',
     facts: [
       { label: 'Save', value: '2+' },
@@ -139,6 +154,8 @@ export const questions: Question[] = [
   {
     key: 'control-10x2-1x8',
     skill: 'control',
+    help: 'Multiply the models by their OC.',
+    lesson: 'objective',
     text: 'Who controls the objective?',
     facts: [
       { label: 'Your unit', value: '10 models, OC 2' },
@@ -178,53 +195,5 @@ export const answers: Record<string, Pick<AnswerResult, 'answer' | 'why' | 'rule
     answer: 'You',
     why: 'Add up Objective Control: you have 20, they have 8.',
     rule: '14.02',
-  },
-}
-
-export const duels: Duel[] = [
-  {
-    key: 'duel-10-3-4-4-3-1-0',
-    attacks: 10,
-    facts: [
-      { label: 'Attacks', value: '10' },
-      { label: 'Ballistic Skill', value: '3+' },
-      { label: 'Strength', value: '4' },
-      { label: 'Toughness', value: '4' },
-      { label: 'Save', value: '3+' },
-      { label: 'AP', value: '-1' },
-    ],
-  },
-  {
-    key: 'duel-8-4-8-4-5-3-0',
-    attacks: 8,
-    facts: [
-      { label: 'Attacks', value: '8' },
-      { label: 'Ballistic Skill', value: '4+' },
-      { label: 'Strength', value: '8' },
-      { label: 'Toughness', value: '4' },
-      { label: 'Save', value: '5+' },
-      { label: 'AP', value: '-3' },
-    ],
-  },
-]
-
-export const duelRolls: Record<string, { steps: DuelStep[]; through: number; average: number }> = {
-  'duel-10-3-4-4-3-1-0': {
-    steps: [
-      { name: 'Hit', needed: '3+', dice: [1, 2, 3, 3, 4, 4, 5, 5, 6, 6] },
-      { name: 'Wound', needed: '4+', dice: [1, 2, 3, 4, 4, 5, 6, 6] },
-      { name: 'Save', needed: '4+', dice: [1, 2, 3, 4, 6] },
-    ],
-    through: 3,
-    average: 1.7,
-  },
-  'duel-8-4-8-4-5-3-0': {
-    steps: [
-      { name: 'Hit', needed: '4+', dice: [1, 2, 3, 4, 4, 5, 5, 6] },
-      { name: 'Wound', needed: '2+', dice: [1, 2, 3, 4, 6] },
-      { name: 'Save', needed: 'No save', dice: [] },
-    ],
-    through: 4,
-    average: 3.3,
   },
 }

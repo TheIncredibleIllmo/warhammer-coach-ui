@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { api } from './client'
+import { type Attack, api } from './client'
 
 export const progressQuery = queryOptions({ queryKey: ['progress'], queryFn: api.progress })
 export const formatsQuery = queryOptions({
@@ -8,10 +8,14 @@ export const formatsQuery = queryOptions({
   staleTime: Number.POSITIVE_INFINITY,
 })
 export const playerQuery = queryOptions({ queryKey: ['player'], queryFn: api.player })
-/** Every fetch returns another random duel, so it must never refetch on its own during a game. */
-export const duelQuery = (getAfter: () => string | undefined) =>
+export const lessonsQuery = queryOptions({ queryKey: ['lessons'], queryFn: api.lessons })
+/** Every fetch rolls new dice, so a lesson never refetches on its own and is forgotten when it closes. */
+export const lessonQuery = (id: string, attack: Attack) =>
   queryOptions({
-    queryKey: ['duel'],
-    queryFn: () => api.duel(getAfter()),
+    queryKey: ['lesson', id, attack],
+    queryFn: () => api.lesson(id, attack),
     staleTime: Number.POSITIVE_INFINITY,
+    gcTime: 0,
   })
+export const armyQuery = queryOptions({ queryKey: ['army'], queryFn: api.army })
+export const stratagemsQuery = queryOptions({ queryKey: ['stratagems'], queryFn: api.stratagems })

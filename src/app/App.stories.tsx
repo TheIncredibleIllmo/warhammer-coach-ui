@@ -1,5 +1,5 @@
 import { createMemoryHistory } from '@tanstack/react-router'
-import { expect, fireEvent } from 'storybook/test'
+import { expect } from 'storybook/test'
 import { failing, loading } from '@/mocks/handlers'
 import preview from '../../.storybook/preview'
 import { createApp } from './createApp'
@@ -14,28 +14,50 @@ const meta = preview.meta({
 })
 
 export const Home = meta.story({})
-export const HomeLoading = meta.story({
-  beforeEach: ({ msw }) => msw.use(loading('/api/training/progress')),
+export const HomeLoading = meta.story({ beforeEach: ({ msw }) => msw.use(loading('/api/lessons')) })
+export const HomeOffline = meta.story({ beforeEach: ({ msw }) => msw.use(failing('/api/lessons')) })
+export const Lesson = meta.story({ args: { path: '/lesson/shoot' } })
+export const LessonOffline = meta.story({
+  args: { path: '/lesson/shoot' },
+  beforeEach: ({ msw }) => msw.use(failing('/api/lessons/:id')),
 })
-export const HomeOffline = meta.story({
+export const Practice = meta.story({ args: { path: '/practice' } })
+export const PracticeOffline = meta.story({
+  args: { path: '/practice' },
   beforeEach: ({ msw }) => msw.use(failing('/api/training/progress')),
 })
 export const Drill = meta.story({ args: { path: '/train' } })
-export const Duel = meta.story({ args: { path: '/duel' } })
-export const DuelOffline = meta.story({
-  args: { path: '/duel' },
-  beforeEach: ({ msw }) => msw.use(failing('/api/training/duel')),
+export const Stratagems = meta.story({ args: { path: '/stratagems' } })
+export const StratagemsOffline = meta.story({
+  args: { path: '/stratagems' },
+  beforeEach: ({ msw }) => msw.use(failing('/api/stratagems')),
 })
 export const Settings = meta.story({ args: { path: '/player' } })
 
-Home.test('shows the army and every drill', async ({ canvas }) => {
-  await expect(await canvas.findByRole('heading', { level: 1 })).toHaveTextContent(
-    '340of 1000 points fielded',
+Home.test('opens with the next lesson', async ({ canvas }) => {
+  await expect(await canvas.findByRole('heading', { level: 1 })).toHaveTextContent('Shooting phase')
+  await expect(canvas.getByRole('progressbar', { name: 'Lessons done' })).toHaveAttribute(
+    'aria-valuenow',
+    '1',
+  )
+})
+
+HomeOffline.test('explains the failure', async ({ canvas }) => {
+  await expect(await canvas.findByRole('alert')).toHaveTextContent('Your lessons did not load')
+})
+
+LessonOffline.test('explains the failure', async ({ canvas }) => {
+  await expect(await canvas.findByRole('alert')).toHaveTextContent('This lesson did not load')
+})
+
+Practice.test('shows the army and every subject', async ({ canvas }) => {
+  await expect(await canvas.findByText('of 1000 points', { exact: false })).toHaveTextContent(
+    '340 of 1000 points',
   )
   await expect(canvas.getByRole('link', { name: /Wound rolls/ })).toBeVisible()
 })
 
-HomeOffline.test('explains the failure', async ({ canvas }) => {
+PracticeOffline.test('explains the failure', async ({ canvas }) => {
   await expect(await canvas.findByRole('alert')).toHaveTextContent('Your progress did not load')
 })
 
@@ -47,18 +69,17 @@ Drill.test('plays with the keyboard only', async ({ canvas, userEvent }) => {
   await expect(await canvas.findByText('Can it charge this turn?')).toBeVisible()
 })
 
-Duel.test('guesses and rolls the dice', async ({ canvas, userEvent }) => {
-  await canvas.findByRole('heading', { level: 1, name: 'How many wounds get through?' })
-  const slider = canvas.getByRole('slider', { name: 'Your guess' })
-  await fireEvent.change(slider, { target: { value: '2' } })
-  await userEvent.click(canvas.getByRole('button', { name: 'Roll the dice' }))
-  await expect(await canvas.findByText('3 got through. The average is 1.7.')).toBeVisible()
-  await expect(canvas.getByText('Close call! 15 XP')).toBeVisible()
-  await expect(canvas.getByRole('button', { name: 'Next duel' })).toBeVisible()
+Stratagems.test('groups them in the order to learn, and opens one', async ({ canvas, userEvent }) => {
+  const headings = await canvas.findAllByRole('heading', { level: 2 })
+  await expect(headings.map((heading) => heading.textContent)).toEqual([
+    'Start with these',
+    'Learn these next',
+    'Practice detachment',
+  ])
+  await userEvent.click(canvas.getByText('Smokescreen'))
+  await expect(canvas.getByText('Iron Walker.', { exact: false })).toBeVisible()
 })
 
-DuelOffline.test('explains the failure', async ({ canvas }) => {
-  await expect(await canvas.findByRole('alert')).toHaveTextContent(
-    'The duel did not load. Check that the API is running.',
-  )
+StratagemsOffline.test('explains the failure', async ({ canvas }) => {
+  await expect(await canvas.findByRole('alert')).toHaveTextContent('The stratagems did not load')
 })
