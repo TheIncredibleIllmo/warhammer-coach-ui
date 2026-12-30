@@ -24,7 +24,7 @@ export const savedArmyList: ArmyList = {
   limit: 1000,
   detachments: 'Shield Company',
   units: [
-    { name: 'Iron Walker', points: 240, id: 'iron-walker' },
+    { name: 'Vanguard Walker', points: 240, id: 'vanguard-walker' },
     { name: 'Line Squad', points: 180, id: 'line-squad' },
     { name: 'Ridge Riders', points: 150, id: null },
   ],

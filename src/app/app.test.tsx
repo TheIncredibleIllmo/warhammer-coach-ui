@@ -543,6 +543,11 @@ it('brings a new plan after saving a new list', async () => {
   expect(screen.queryByText('This is the practice army.')).not.toBeInTheDocument()
 })
 
+it('plans the same units that the saved list of the mocks has', () => {
+  const listed = savedArmyList.units.map(({ id, name }) => `${id} ${name}`)
+  for (const { id, name } of savedPlan.jobs) expect(listed).toContain(`${id} ${name}`)
+})
+
 it('serves a matching guide for every unit id in the mocks and 404 for unknown ids', async () => {
   const entries = [
     ...practicePlan.jobs,
