@@ -161,6 +161,25 @@ export const en = {
       theirs: 'Enemy',
       distance: 'Two dice must reach this',
     },
+    Threat: {
+      label:
+        'An enemy at the left with its move and charge reach shown as an arrow. One of your models stands in reach, another stands beyond it.',
+      move: 'Its move',
+      charge: 'Its charge',
+      inReach: 'In reach',
+      safe: 'Safe',
+    },
+    Arrival: {
+      label:
+        'An enemy seen from above with a dashed ring around it. Your model inside the ring is too close to land; your model outside the ring may land there.',
+      tooClose: 'Too close',
+      mayLand: 'May land here',
+    },
+    PileIn: {
+      label:
+        'Two of your models already stand next to an enemy. Two others behind them have short arrows pointing toward the enemy, up to 3 inches closer.',
+      note: 'Up to 3" closer',
+    },
   },
   units: {
     loading: 'Opening your army…',

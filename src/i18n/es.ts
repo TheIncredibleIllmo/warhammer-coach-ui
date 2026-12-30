@@ -166,6 +166,25 @@ export const es: Texts = {
       theirs: 'Enemigo',
       distance: 'Dos dados deben alcanzar esto',
     },
+    Threat: {
+      label:
+        'Un enemigo a la izquierda con el alcance de su movimiento y su carga como una flecha. Una de tus miniaturas está al alcance y otra más allá.',
+      move: 'Su movimiento',
+      charge: 'Su carga',
+      inReach: 'Al alcance',
+      safe: 'A salvo',
+    },
+    Arrival: {
+      label:
+        'Un enemigo visto desde arriba con un círculo punteado a su alrededor. Tu miniatura dentro del círculo está demasiado cerca para entrar; la de afuera puede entrar ahí.',
+      tooClose: 'Demasiado cerca',
+      mayLand: 'Puede entrar aquí',
+    },
+    PileIn: {
+      label:
+        'Dos de tus miniaturas ya están junto a un enemigo. Otras dos detrás tienen flechas cortas hacia el enemigo, hasta 3 pulgadas más cerca.',
+      note: 'Hasta 3" más cerca',
+    },
   },
   units: {
     loading: 'Abriendo tu ejército…',

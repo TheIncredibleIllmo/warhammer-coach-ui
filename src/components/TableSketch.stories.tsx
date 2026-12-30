@@ -16,3 +16,24 @@ export const ChargeSpanish = meta.story({
     usePreferences.setState({ language: 'es-419' })
   },
 })
+export const Threat = meta.story({ args: { picture: 'Threat' } })
+export const ThreatSpanish = meta.story({
+  args: { picture: 'Threat' },
+  beforeEach: () => {
+    usePreferences.setState({ language: 'es-419' })
+  },
+})
+export const Arrival = meta.story({ args: { picture: 'Arrival' } })
+export const ArrivalSpanish = meta.story({
+  args: { picture: 'Arrival' },
+  beforeEach: () => {
+    usePreferences.setState({ language: 'es-419' })
+  },
+})
+export const PileIn = meta.story({ args: { picture: 'PileIn' } })
+export const PileInSpanish = meta.story({
+  args: { picture: 'PileIn' },
+  beforeEach: () => {
+    usePreferences.setState({ language: 'es-419' })
+  },
+})
