@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
 import { expect, it } from 'vitest'
-import { practiceArmyList } from '@/mocks/data'
+import { practiceArmyList, practicePlan, savedArmyList, savedPlan } from '@/mocks/data'
 import { failing, handlers } from '@/mocks/handlers'
 import { army, walker, walkerGuide } from '@/mocks/lessons'
 import { server } from '@/mocks/setupTests'
@@ -541,4 +541,25 @@ it('brings a new plan after saving a new list', async () => {
   expect(await screen.findByText('Iron Vanguard')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Vanguard Walker' })).toBeInTheDocument()
   expect(screen.queryByText('This is the practice army.')).not.toBeInTheDocument()
+})
+
+it('serves a matching guide for every unit id in the mocks and 404 for unknown ids', async () => {
+  const entries = [
+    ...practicePlan.jobs,
+    ...savedPlan.jobs,
+    ...practiceArmyList.units,
+    ...savedArmyList.units,
+    ...army.units,
+  ].flatMap(({ id, name }) => (id === null ? [] : [{ id, name }]))
+
+  for (const { id, name } of entries) {
+    const response = await fetch(`http://localhost/api/army/units/${encodeURIComponent(id)}`)
+    expect(response.status).toBe(200)
+    const guide = (await response.json()) as { id: string; name: string }
+    expect(guide.id).toBe(id)
+    expect(guide.name).toBe(name)
+  }
+
+  const missing = await fetch('http://localhost/api/army/units/unknown-unit')
+  expect(missing.status).toBe(404)
 })

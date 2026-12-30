@@ -11,7 +11,7 @@ import {
   savedArmyList,
   savedPlan,
 } from './data'
-import { army, lessons, rule, shootLesson, stratagems, turnLesson, walkerGuide } from './lessons'
+import { army, lessons, rule, shootLesson, stratagems, turnLesson, unitGuides } from './lessons'
 
 /** Fresh handlers per call, so settings, streaks and finished lessons never leak between tests. */
 export function handlers() {
@@ -89,9 +89,10 @@ export function handlers() {
     http.get('/api/rules/:section', ({ params }) =>
       params.section === rule.section ? HttpResponse.json(rule) : new HttpResponse(null, { status: 404 }),
     ),
-    http.get('/api/army/units/:id', ({ params }) =>
-      params.id === walkerGuide.id ? HttpResponse.json(walkerGuide) : new HttpResponse(null, { status: 404 }),
-    ),
+    http.get('/api/army/units/:id', ({ params }) => {
+      const guide = unitGuides.find(({ id }) => id === params.id)
+      return guide ? HttpResponse.json(guide) : new HttpResponse(null, { status: 404 })
+    }),
     http.get('/api/army', () => HttpResponse.json(army)),
     http.get('/api/army/list', () => HttpResponse.json(currentArmyList)),
     http.get('/api/army/plan', () => HttpResponse.json(currentPlan)),
