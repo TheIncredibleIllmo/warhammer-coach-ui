@@ -89,10 +89,12 @@ export function PlanPage() {
           {jobRows.map(({ job, key }) => (
             <li key={key} className="flex flex-col gap-2 rounded-lg border border-line bg-panel p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-raised px-2.5 py-1 text-sm font-semibold text-soft">
-                  <RoleIcon role={job.role} />
-                  {texts.roles[job.role]}
-                </span>
+                {Object.hasOwn(texts.roles, job.role) && Object.hasOwn(roleShapes, job.role) ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-raised px-2.5 py-1 text-sm font-semibold text-soft">
+                    <RoleIcon role={job.role} />
+                    {texts.roles[job.role]}
+                  </span>
+                ) : null}
                 <Link
                   to="/units/$id"
                   params={{ id: job.id }}

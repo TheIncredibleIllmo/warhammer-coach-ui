@@ -5,6 +5,7 @@ type Props = { picture: Picture }
 
 export function TableSketch({ picture }: Props) {
   const texts = useTexts().picture
+  if (!Object.hasOwn(texts, picture)) return null
 
   return (
     <svg viewBox="0 0 320 180" role="img" aria-label={texts[picture].label} className="w-full max-w-md">
@@ -174,6 +175,29 @@ export function TableSketch({ picture }: Props) {
             </text>
             <text x="160" y="160" textAnchor="middle">
               {texts.PileIn.note}
+            </text>
+          </>
+        ) : null}
+        {picture === 'Sight' ? (
+          <>
+            <rect x="118" y="80" width="84" height="62" className="fill-raised stroke-line" />
+            <path d="M48 84 268 36" className="fill-none stroke-soft" />
+            <path d="M48 84 135 97" strokeDasharray="4 4" className="fill-none stroke-soft" />
+            <path d="M138 92v38h50" strokeWidth="6" className="fill-none stroke-line" />
+            <Model x={48} y={84} enemy />
+            <Model x={268} y={36} />
+            <Model x={268} y={118} />
+            <text x="48" y="114" textAnchor="middle">
+              {texts.Sight.theirs}
+            </text>
+            <text x="160" y="162" textAnchor="middle">
+              {texts.Sight.ruin}
+            </text>
+            <text x="268" y="64" textAnchor="middle">
+              ✓ {texts.Sight.seen}
+            </text>
+            <text x="268" y="146" textAnchor="middle">
+              ✕ {texts.Sight.blocked}
             </text>
           </>
         ) : null}

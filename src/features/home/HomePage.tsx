@@ -16,20 +16,28 @@ export function HomePage() {
 
   const done = lessons.data.filter((lesson) => lesson.done).length
   const next = lessons.data.find((lesson) => !lesson.done)
+  const featured = lessons.data.find((lesson) => lesson.halfway) ?? next
+  const label = featured
+    ? featured.halfway
+      ? home.inProgress
+      : done === 0
+        ? home.startHere
+        : home.next
+    : home.allDone
 
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-5">
-        <p className="text-soft">{next ? (done === 0 ? home.startHere : home.next) : home.allDone}</p>
-        <h1 className="text-3xl font-semibold leading-tight">{next?.title ?? home.doneTitle}</h1>
-        <p className="text-lg">{next?.pitch ?? home.doneText}</p>
-        {next ? (
+        <p className="text-soft">{label}</p>
+        <h1 className="text-3xl font-semibold leading-tight">{featured?.title ?? home.doneTitle}</h1>
+        <p className="text-lg">{featured?.pitch ?? home.doneText}</p>
+        {featured ? (
           <>
-            {next.halfway ? (
-              <p className="text-soft">{home.halfway(next.halfway.step, next.halfway.steps)}</p>
+            {featured.halfway ? (
+              <p className="text-soft">{home.halfway(featured.halfway.step, featured.halfway.steps)}</p>
             ) : null}
-            <Link to="/lesson/$id" params={{ id: next.id }} className={`${buttonClass()} self-start`}>
-              {next.halfway ? home.goOn : home.start}
+            <Link to="/lesson/$id" params={{ id: featured.id }} className={`${buttonClass()} self-start`}>
+              {featured.halfway ? home.goOn : home.start}
             </Link>
           </>
         ) : (

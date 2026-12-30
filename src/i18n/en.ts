@@ -25,6 +25,7 @@ export const en = {
     failed: 'Your lessons did not load. Check that the API is running.',
     startHere: 'Start here',
     next: 'Your next lesson',
+    inProgress: 'Where you left off',
     allDone: 'All lessons done',
     doneTitle: 'You know how a match works',
     doneText: 'Keep it fresh with cards, or play any lesson again with other units.',
@@ -179,6 +180,14 @@ export const en = {
       label:
         'Two of your models already stand next to an enemy. Two others behind them have short arrows pointing toward the enemy, up to 3 inches closer.',
       note: 'Up to 3" closer',
+    },
+    Sight: {
+      label:
+        'An enemy at the left and two of your models at the right, with a ruin in the middle. A solid line to the upper model passes above the ruin, so it is seen. A dashed line to the lower model stops at the ruin, so it is not seen.',
+      theirs: 'Enemy',
+      ruin: 'Ruin',
+      seen: 'Seen',
+      blocked: 'Not seen',
     },
   },
   units: {

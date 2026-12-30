@@ -28,6 +28,7 @@ export const es: Texts = {
     failed: 'Tus lecciones no cargaron. Revisa que la API esté encendida.',
     startHere: 'Empieza aquí',
     next: 'Tu próxima lección',
+    inProgress: 'Donde te quedaste',
     allDone: 'Todas las lecciones terminadas',
     doneTitle: 'Ya sabes cómo funciona una partida',
     doneText: 'Repasa con cartas, o juega otra vez cualquier lección con otras unidades.',
@@ -184,6 +185,14 @@ export const es: Texts = {
       label:
         'Dos de tus miniaturas ya están junto a un enemigo. Otras dos detrás tienen flechas cortas hacia el enemigo, hasta 3 pulgadas más cerca.',
       note: 'Hasta 3" más cerca',
+    },
+    Sight: {
+      label:
+        'Un enemigo a la izquierda y dos de tus miniaturas a la derecha, con una ruina en el medio. Una línea continua hacia la miniatura de arriba pasa por encima de la ruina, así que se ve. Una línea punteada hacia la miniatura de abajo se detiene en la ruina, así que no se ve.',
+      theirs: 'Enemigo',
+      ruin: 'Ruina',
+      seen: 'Se ve',
+      blocked: 'No se ve',
     },
   },
   units: {

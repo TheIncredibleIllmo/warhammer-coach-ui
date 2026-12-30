@@ -1,3 +1,4 @@
+import { expect } from 'storybook/test'
 import { usePreferences } from '@/app/preferences'
 import preview from '../../.storybook/preview'
 import { TableSketch } from './TableSketch'
@@ -35,5 +36,18 @@ export const PileInSpanish = meta.story({
   args: { picture: 'PileIn' },
   beforeEach: () => {
     usePreferences.setState({ language: 'es-419' })
+  },
+})
+export const Sight = meta.story({ args: { picture: 'Sight' } })
+export const SightSpanish = meta.story({
+  args: { picture: 'Sight' },
+  beforeEach: () => {
+    usePreferences.setState({ language: 'es-419' })
+  },
+})
+export const Unknown = meta.story({
+  args: { picture: 'FutureDrawing' as never },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('img')).not.toBeInTheDocument()
   },
 })
