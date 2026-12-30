@@ -227,7 +227,7 @@ export const es: Texts = {
     source: {
       Saved: 'Pegada por ti',
       File: 'De tu carpeta',
-      Practice: 'Ejército de práctica',
+      Practice: 'Unidades inventadas',
     },
     notInUse:
       'Conocemos muy pocas de estas unidades, así que las lecciones siguen usando el ejército de práctica hasta que sus hojas de datos estén en esta computadora.',

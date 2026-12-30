@@ -222,7 +222,7 @@ export const en = {
     source: {
       Saved: 'Pasted by you',
       File: 'From your folder',
-      Practice: 'Practice army',
+      Practice: 'Invented units',
     },
     notInUse:
       'We know too few of these units, so lessons still use the practice army until their datasheets are on this computer.',
