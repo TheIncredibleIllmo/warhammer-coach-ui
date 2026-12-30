@@ -27,6 +27,13 @@ export type WeaponProfile = Schemas['Profile']
 export type Keyword = Schemas['Keyword']
 export type Stat = Schemas['Stat']
 export type Army = Schemas['GetArmyResponse']
+export type Problem = Schemas['HttpValidationProblemDetails']
+export type ArmyList = Schemas['GetArmyListResponse']
+export type ListSource = Schemas['ListSource']
+export type Plan = Schemas['GetPlanResponse']
+export type PlanJob = Schemas['Job']
+export type PlanRole = Schemas['Role']
+export type PlanCheck = Schemas['Check']
 export type StratagemAdvice = Schemas['StratagemAdvice']
 /** The units and the weapon of a lesson. The API picks them when they are left out. */
 export type Attack = Partial<Omit<Choice, 'melee'>>
@@ -65,5 +72,11 @@ export const api = {
   rule: async (section: string) => (await http.get<Rule>(`/rules/${encodeURIComponent(section)}`)).data,
   unit: async (id: string) => (await http.get<UnitGuide>(`/army/units/${encodeURIComponent(id)}`)).data,
   army: async () => (await http.get<Army>('/army')).data,
+  armyList: async () => (await http.get<ArmyList>('/army/list')).data,
+  saveArmyList: async (text: string) => (await http.put<ArmyList>('/army/list', { text })).data,
+  forgetArmyList: async () => {
+    await http.delete('/army/list')
+  },
+  plan: async () => (await http.get<Plan>('/army/plan')).data,
   stratagems: async () => (await http.get<StratagemAdvice[]>('/stratagems')).data,
 }

@@ -249,6 +249,162 @@ export const walkerGuide: UnitGuide = {
   ],
 }
 
+type GuideSpec = {
+  id: string
+  name: string
+  kind: UnitGuide['kind']
+  models: number
+  move: string
+  toughness: string
+  weapon: { name: string; melee: boolean; range?: string; attacks: string; inWords: string }
+}
+
+function makeGuide(spec: GuideSpec): UnitGuide {
+  const { id, name, kind, models, move, toughness, weapon } = spec
+  const stats = weapon.range
+    ? [
+        { label: 'Range', value: weapon.range, means: 'how far it reaches' },
+        { label: 'A', value: weapon.attacks, means: 'dice for each weapon' },
+      ]
+    : [{ label: 'A', value: weapon.attacks, means: 'dice for each weapon' }]
+
+  return {
+    id,
+    name,
+    kind,
+    models,
+    stats: [
+      { label: 'M', value: move, means: 'how far it moves' },
+      { label: 'T', value: toughness, means: 'how hard it is to hurt' },
+    ],
+    weapons: [
+      {
+        name: weapon.name,
+        count: 1,
+        melee: weapon.melee,
+        inWords: weapon.inWords,
+        stats,
+        keywords: [],
+        against: [
+          { target: 'Light infantry', damage: 2.5, best: true },
+          { target: 'Big vehicle', damage: 0.6, best: false },
+        ],
+        notCounted: [],
+      },
+    ],
+    swaps: [],
+    core: [],
+    abilities: [],
+  }
+}
+
+export const unitGuides: UnitGuide[] = [
+  walkerGuide,
+  makeGuide({
+    id: 'captain-hale',
+    name: 'Captain Hale',
+    kind: 'infantry',
+    models: 1,
+    move: '6"',
+    toughness: '4',
+    weapon: {
+      name: 'Command Blade',
+      melee: true,
+      attacks: '5',
+      inWords: 'One of them, 5 dice. A 2 or more hits, in combat.',
+    },
+  }),
+  makeGuide({
+    id: 'ridge-carrier',
+    name: 'Ridge Carrier',
+    kind: 'vehicle',
+    models: 1,
+    move: '12"',
+    toughness: '9',
+    weapon: {
+      name: 'Hull Gun',
+      melee: false,
+      range: '24"',
+      attacks: '6',
+      inWords: 'One of them, 6 dice. A 3 or more hits, up to 24" away.',
+    },
+  }),
+  makeGuide({
+    id: 'line-squad',
+    name: 'Line Squad',
+    kind: 'infantry',
+    models: 5,
+    move: '6"',
+    toughness: '4',
+    weapon: {
+      name: 'Long Rifle',
+      melee: false,
+      range: '24"',
+      attacks: '2',
+      inWords: 'Two dice per model. A 3 or more hits, up to 24" away.',
+    },
+  }),
+  makeGuide({
+    id: 'blade-pack',
+    name: 'Blade Pack',
+    kind: 'infantry',
+    models: 5,
+    move: '8"',
+    toughness: '4',
+    weapon: {
+      name: 'Twin Blades',
+      melee: true,
+      attacks: '4',
+      inWords: 'Four dice per model. A 3 or more hits, in combat.',
+    },
+  }),
+  makeGuide({
+    id: 'sky-scouts',
+    name: 'Sky Scouts',
+    kind: 'infantry',
+    models: 5,
+    move: '12"',
+    toughness: '4',
+    weapon: {
+      name: 'Scout Carbine',
+      melee: false,
+      range: '24"',
+      attacks: '2',
+      inWords: 'Two dice per model. A 3 or more hits, up to 24" away.',
+    },
+  }),
+  makeGuide({
+    id: 'shield-squad',
+    name: 'Shield Squad',
+    kind: 'heavy',
+    models: 5,
+    move: '5"',
+    toughness: '5',
+    weapon: {
+      name: 'Heavy Rifle',
+      melee: false,
+      range: '24"',
+      attacks: '2',
+      inWords: 'Two dice per model. A 3 or more hits, up to 24" away.',
+    },
+  }),
+  makeGuide({
+    id: 'vanguard-walker',
+    name: 'Vanguard Walker',
+    kind: 'walker',
+    models: 1,
+    move: '8"',
+    toughness: '9',
+    weapon: {
+      name: 'Twin Cannon',
+      melee: false,
+      range: '24"',
+      attacks: '8',
+      inWords: 'One of them, 8 dice. A 3 or more hits, up to 24" away.',
+    },
+  }),
+]
+
 export const stratagems: StratagemAdvice[] = [
   {
     stratagem: {

@@ -115,6 +115,68 @@ export function TableSketch({ picture }: Props) {
             </text>
           </>
         ) : null}
+        {picture === 'Threat' ? (
+          <>
+            <Model x={32} y={82} enemy />
+            <path d="M44 82h102M146 77v10" className="fill-none stroke-accent" />
+            <path d="M146 82h86" strokeDasharray="5 4" className="fill-none stroke-accent" />
+            <path d="m225 75 7 7-7 7" className="fill-none stroke-accent" />
+            <text x="95" y="63" textAnchor="middle">
+              {texts.Threat.move}
+            </text>
+            <text x="189" y="63" textAnchor="middle">
+              {texts.Threat.charge}
+            </text>
+            <Model x={185} y={112} />
+            <text x="185" y="144" textAnchor="middle">
+              ✕ {texts.Threat.inReach}
+            </text>
+            <Model x={276} y={112} />
+            <text x="276" y="144" textAnchor="middle">
+              ✓ {texts.Threat.safe}
+            </text>
+          </>
+        ) : null}
+        {picture === 'Arrival' ? (
+          <>
+            <circle cx="160" cy="78" r="54" strokeDasharray="5 4" className="fill-none stroke-accent" />
+            <rect x="148" y="15" width="24" height="17" rx="3" className="fill-panel" />
+            <text x="160" y="28" textAnchor="middle">
+              8&quot;
+            </text>
+            <Model x={160} y={78} enemy />
+            <Model x={126} y={82} />
+            <Model x={252} y={82} />
+            <text x="92" y="160" textAnchor="middle">
+              ✕ {texts.Arrival.tooClose}
+            </text>
+            <text x="240" y="160" textAnchor="middle">
+              ✓ {texts.Arrival.mayLand}
+            </text>
+          </>
+        ) : null}
+        {picture === 'PileIn' ? (
+          <>
+            <Model x={104} y={54} />
+            <Model x={104} y={110} />
+            <Model x={200} y={72} />
+            <Model x={200} y={92} />
+            <Model x={216} y={82} enemy />
+            <path
+              d="M118 57 166 69M161 62l5 7-8 4M118 107 166 95M161 102l5-7-8-4"
+              className="fill-none stroke-accent"
+            />
+            <text x="142" y="48" textAnchor="middle">
+              3&quot;
+            </text>
+            <text x="142" y="126" textAnchor="middle">
+              3&quot;
+            </text>
+            <text x="160" y="160" textAnchor="middle">
+              {texts.PileIn.note}
+            </text>
+          </>
+        ) : null}
       </g>
     </svg>
   )

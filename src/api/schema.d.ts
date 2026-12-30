@@ -180,6 +180,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/army/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getArmyList"];
+        put: operations["saveArmyList"];
+        post?: never;
+        delete: operations["forgetArmyList"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/army/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rules/{section}": {
         parameters: {
             query?: never;
@@ -256,6 +288,12 @@ export interface components {
             why: string;
             help?: null | string;
         };
+        Check: {
+            question: string;
+            covered: boolean;
+            answer: string;
+            units: string[];
+        };
         Choice: {
             melee: boolean;
             unit: string;
@@ -294,6 +332,17 @@ export interface components {
             table: string;
             playable: boolean;
         };
+        GetArmyListResponse: {
+            name: string;
+            source: components["schemas"]["ListSource"];
+            inUse: boolean;
+            /** Format: int32 */
+            points?: null | number;
+            /** Format: int32 */
+            limit?: null | number;
+            detachments?: null | string;
+            units: components["schemas"]["ListUnit"][];
+        };
         GetArmyResponse: {
             name: string;
             isYours: boolean;
@@ -307,6 +356,12 @@ export interface components {
             steps: components["schemas"]["Step"][];
             choice?: null | components["schemas"]["Choice"];
             place: components["schemas"]["Place"];
+        };
+        GetPlanResponse: {
+            name: string;
+            isYours: boolean;
+            jobs: components["schemas"]["Job"][];
+            checks: components["schemas"]["Check"][];
         };
         GetPlayerResponse: {
             callsign: string;
@@ -358,6 +413,13 @@ export interface components {
             /** @description Names the problem, the same in every language. */
             code?: string;
         };
+        Job: {
+            id: string;
+            name: string;
+            role: components["schemas"]["Role"];
+            why: string;
+            do: string;
+        };
         Keyword: {
             name: string;
             means: string;
@@ -371,6 +433,14 @@ export interface components {
             done: boolean;
             halfway?: null | components["schemas"]["Halfway"];
         };
+        /** @enum {unknown} */
+        ListSource: "Practice" | "File" | "Saved";
+        ListUnit: {
+            name: string;
+            /** Format: int32 */
+            points: null | number;
+            id: null | string;
+        };
         Look: {
             of: string;
             label: string;
@@ -379,7 +449,7 @@ export interface components {
             enemy?: boolean;
         };
         /** @enum {unknown} */
-        Picture: "Deployment" | "Coherency" | "Engagement" | "Objective" | "Cover" | "Charge" | null;
+        Picture: "Deployment" | "Coherency" | "Engagement" | "Objective" | "Cover" | "Charge" | "Threat" | "Arrival" | "PileIn" | null;
         Place: {
             /** Format: int32 */
             seed: number;
@@ -418,6 +488,8 @@ export interface components {
             help: string;
             lesson: string;
         };
+        /** @enum {unknown} */
+        Role: "Lead" | "Carry" | "Hunt" | "Hold" | "Fight" | "Shoot";
         Row: {
             when: string;
             result: string;
@@ -428,6 +500,9 @@ export interface components {
             section: string;
             title: string;
             paragraphs: string[];
+        };
+        SaveArmyListRequest: {
+            text: string;
         };
         SavePlayerRequest: {
             callsign: string;
@@ -867,6 +942,15 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     getArmy: {
@@ -916,6 +1000,106 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getArmyList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetArmyListResponse"];
+                };
+            };
+        };
+    };
+    saveArmyList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveArmyListRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetArmyListResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    forgetArmyList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetPlanResponse"];
                 };
             };
         };

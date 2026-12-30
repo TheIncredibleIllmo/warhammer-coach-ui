@@ -3,8 +3,9 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
 import { expect, it } from 'vitest'
+import { practiceArmyList, practicePlan, savedArmyList, savedPlan } from '@/mocks/data'
 import { failing, handlers } from '@/mocks/handlers'
-import { walkerGuide } from '@/mocks/lessons'
+import { army, walker, walkerGuide } from '@/mocks/lessons'
 import { server } from '@/mocks/setupTests'
 import { createApp } from './createApp'
 
@@ -316,4 +317,254 @@ it('changes the language at once, asks the API for it, and keeps what the player
 
   await user.click(screen.getByLabelText('English (USA)'))
   expect(screen.getByText('Enter a callsign.')).toBeInTheDocument()
+})
+
+it('pastes an army list and shows its units', async () => {
+  const user = userEvent.setup()
+  open('/list')
+
+  expect(await screen.findByText('Sky Scouts')).toBeInTheDocument()
+  expect(screen.getByText('No datasheet yet')).toBeInTheDocument()
+  const input = screen.getByLabelText('Army list text')
+  await user.type(input, 'Iron Vanguard (990 Points)')
+  await user.click(screen.getByRole('button', { name: 'Use this list' }))
+
+  expect(await screen.findByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
+  expect(screen.getByText('Pasted by you')).toBeInTheDocument()
+  expect(screen.getByText('Ridge Riders')).toBeInTheDocument()
+  expect(screen.getByText('No datasheet yet')).toBeInTheDocument()
+  expect(input).toHaveValue('')
+})
+
+it('shows the API refusal message and keeps what was typed', async () => {
+  const user = userEvent.setup()
+  open('/list')
+
+  const input = await screen.findByLabelText('Army list text')
+  await user.type(input, 'List without total')
+  await user.click(screen.getByRole('button', { name: 'Use this list' }))
+
+  expect(await screen.findByText('We found no units in this text.')).toBeInTheDocument()
+  expect(input).toHaveValue('List without total')
+})
+
+it('stops using a saved list only after the second yes', async () => {
+  const user = userEvent.setup()
+  open('/list')
+
+  await user.type(await screen.findByLabelText('Army list text'), 'Iron Vanguard (990 Points)')
+  await user.click(screen.getByRole('button', { name: 'Use this list' }))
+  expect(await screen.findByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Stop using this list' }))
+  expect(screen.getByText('Really stop?')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'No, keep it' }))
+  expect(screen.getByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Stop using this list' }))
+  await user.click(screen.getByRole('button', { name: 'Yes, stop' }))
+
+  expect(await screen.findByRole('heading', { level: 2, name: 'Practice army' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Stop using this list' })).not.toBeInTheDocument()
+})
+
+it('explains a failed army list load and shows the page on retry', async () => {
+  const user = userEvent.setup()
+  server.use(failing('/api/army/list'))
+  open('/list')
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Your list did not load. Check that the API is running.',
+  )
+  const retry = screen.getByRole('button', { name: 'Try again' })
+
+  server.resetHandlers(...handlers())
+  await user.click(retry)
+
+  expect(await screen.findByRole('heading', { level: 2, name: 'Practice army' })).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+it('shows a generic error when saving the list fails without detail and lets the player retry', async () => {
+  const user = userEvent.setup()
+  open('/list')
+
+  const input = await screen.findByLabelText('Army list text')
+  await user.type(input, 'Iron Vanguard (990 Points)')
+  server.use(http.put('/api/army/list', () => new HttpResponse(null, { status: 500 })))
+  await user.click(screen.getByRole('button', { name: 'Use this list' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Your list was not saved. Try again.')
+  expect(input).toHaveValue('Iron Vanguard (990 Points)')
+
+  server.resetHandlers(...handlers())
+  await user.click(screen.getByRole('button', { name: 'Use this list' }))
+
+  expect(await screen.findByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(input).toHaveValue('')
+})
+
+it('refuses an empty army list without calling the API', async () => {
+  const user = userEvent.setup()
+  let called = false
+  server.use(
+    http.put('/api/army/list', () => {
+      called = true
+      return new HttpResponse(null, { status: 500 })
+    }),
+  )
+  open('/list')
+
+  await user.click(await screen.findByRole('button', { name: 'Use this list' }))
+
+  expect(await screen.findByText('Paste your army list first.')).toBeInTheDocument()
+  expect(called).toBe(false)
+})
+
+it('clears an API refusal once the player saves a valid list', async () => {
+  const user = userEvent.setup()
+  open('/list')
+
+  const input = await screen.findByLabelText('Army list text')
+  await user.type(input, 'List without total')
+  await user.click(screen.getByRole('button', { name: 'Use this list' }))
+  expect(await screen.findByText('We found no units in this text.')).toBeInTheDocument()
+
+  await user.clear(input)
+  await user.type(input, 'Iron Vanguard (990 Points)')
+  await user.click(screen.getByRole('button', { name: 'Use this list' }))
+
+  expect(await screen.findByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
+  expect(screen.queryByText('We found no units in this text.')).not.toBeInTheDocument()
+})
+
+it('shows both units when two entries share the same name', async () => {
+  server.use(
+    http.get('/api/army/list', () =>
+      HttpResponse.json({
+        ...practiceArmyList,
+        units: [
+          { name: 'Sky Scouts', points: 120, id: null },
+          { name: 'Sky Scouts', points: 120, id: null },
+          { name: 'Line Squad', points: 180, id: 'line-squad' },
+        ],
+      }),
+    ),
+  )
+  open('/list')
+
+  expect(await screen.findAllByText('Sky Scouts')).toHaveLength(2)
+})
+
+it('refreshes the units page after saving a new list', async () => {
+  const user = userEvent.setup()
+  open('/units')
+
+  expect(await screen.findByRole('link', { name: /Line Squad/ })).toBeInTheDocument()
+  await user.click(screen.getByRole('link', { name: 'Change your list' }))
+
+  server.use(
+    http.get('/api/army', () =>
+      HttpResponse.json({
+        ...army,
+        name: 'Iron Vanguard',
+        isYours: true,
+        units: [
+          {
+            ...walker,
+            name: 'Vanguard Walker',
+            weapons: [{ name: 'Twin Cannon', melee: false, later: null }],
+          },
+        ],
+      }),
+    ),
+  )
+
+  await user.type(await screen.findByLabelText('Army list text'), 'Iron Vanguard (990 Points)')
+  await user.click(screen.getByRole('button', { name: 'Use this list' }))
+  expect(await screen.findByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
+
+  await user.click(screen.getByRole('link', { name: 'Units' }))
+  expect(await screen.findByRole('link', { name: /Vanguard Walker/ })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Line Squad/ })).not.toBeInTheDocument()
+})
+
+it('goes from the units page to the plan and on to a unit', async () => {
+  const user = userEvent.setup()
+  open('/units')
+
+  await user.click(await screen.findByRole('link', { name: 'How to play this list' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'How to play your list' })).toBeInTheDocument()
+  expect(screen.getByText('This is the practice army.')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Use your own list' })).toHaveAttribute('href', '/list')
+  expect(screen.getByRole('heading', { level: 2, name: 'What each unit is for' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'Is your list ready?' })).toBeInTheDocument()
+  expect(screen.getAllByText('Ready')).toHaveLength(2)
+  expect(screen.getAllByText('Watch out')).toHaveLength(2)
+
+  await user.click(screen.getByRole('link', { name: 'Iron Walker' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Iron Walker' })).toBeInTheDocument()
+})
+
+it('explains a failed plan load and shows the page on retry', async () => {
+  const user = userEvent.setup()
+  server.use(failing('/api/army/plan'))
+  open('/plan')
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Your plan did not load. Check that the API is running.',
+  )
+  const retry = screen.getByRole('button', { name: 'Try again' })
+
+  server.resetHandlers(...handlers())
+  await user.click(retry)
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'How to play your list' })).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+it('brings a new plan after saving a new list', async () => {
+  const user = userEvent.setup()
+  open('/plan')
+
+  expect(await screen.findByText('Practice army')).toBeInTheDocument()
+  await user.click(screen.getByRole('link', { name: 'Use your own list' }))
+
+  await user.type(await screen.findByLabelText('Army list text'), 'Iron Vanguard (990 Points)')
+  await user.click(screen.getByRole('button', { name: 'Use this list' }))
+  expect(await screen.findByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
+
+  await user.click(screen.getByRole('link', { name: 'Units' }))
+  await user.click(await screen.findByRole('link', { name: 'How to play this list' }))
+
+  expect(await screen.findByText('Iron Vanguard')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Vanguard Walker' })).toBeInTheDocument()
+  expect(screen.queryByText('This is the practice army.')).not.toBeInTheDocument()
+})
+
+it('plans the same units that the saved list of the mocks has', () => {
+  const listed = savedArmyList.units.map(({ id, name }) => `${id} ${name}`)
+  for (const { id, name } of savedPlan.jobs) expect(listed).toContain(`${id} ${name}`)
+})
+
+it('serves a matching guide for every unit id in the mocks and 404 for unknown ids', async () => {
+  const entries = [
+    ...practicePlan.jobs,
+    ...savedPlan.jobs,
+    ...practiceArmyList.units,
+    ...savedArmyList.units,
+    ...army.units,
+  ].flatMap(({ id, name }) => (id === null ? [] : [{ id, name }]))
+
+  for (const { id, name } of entries) {
+    const response = await fetch(`http://localhost/api/army/units/${encodeURIComponent(id)}`)
+    expect(response.status).toBe(200)
+    const guide = (await response.json()) as { id: string; name: string }
+    expect(guide.id).toBe(id)
+    expect(guide.name).toBe(name)
+  }
+
+  const missing = await fetch('http://localhost/api/army/units/unknown-unit')
+  expect(missing.status).toBe(404)
 })
