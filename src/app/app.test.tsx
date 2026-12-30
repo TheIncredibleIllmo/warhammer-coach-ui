@@ -1,9 +1,10 @@
 import { createMemoryHistory } from '@tanstack/react-router'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http } from 'msw'
+import { HttpResponse, http } from 'msw'
 import { expect, it } from 'vitest'
 import { failing, handlers } from '@/mocks/handlers'
+import { walkerGuide } from '@/mocks/lessons'
 import { server } from '@/mocks/setupTests'
 import { createApp } from './createApp'
 
@@ -137,6 +138,51 @@ it('saves the place for the units on stage, and says when it could not', async (
   server.resetHandlers(...handlers())
   await user.click(screen.getByRole('button', { name: 'Next step' }))
   await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+})
+
+it('keeps the lesson step when starting over fails and resets it on retry', async () => {
+  const user = userEvent.setup()
+  const first = open('/lesson/shoot')
+  await user.click(await screen.findByRole('button', { name: '3+' }))
+  await user.click(screen.getByRole('button', { name: 'Roll 5 dice' }))
+  await user.click(screen.getByRole('button', { name: 'Next step' }))
+  await waitFor(() => expect(screen.getByText('Step 2 of 2')).toBeInTheDocument())
+  await user.click(screen.getByRole('link', { name: 'All lessons' }))
+  await screen.findByRole('link', { name: 'Continue lesson' })
+  await waitFor(() => expect(screen.getAllByText('Step 2 of 2').length).toBeGreaterThan(0))
+  first.unmount()
+
+  open('/lesson/shoot')
+  expect(await screen.findByText('Step 2 of 2')).toBeInTheDocument()
+  server.use(http.delete('/api/lessons/:id/place', () => new HttpResponse(null, { status: 500 })))
+  await user.click(screen.getByRole('button', { name: 'Start this lesson over' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('The lesson was not reset. Try again.')
+  expect(screen.getByText('Step 2 of 2')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Start this lesson over' })).toBeEnabled()
+
+  server.resetHandlers(...handlers())
+  await user.click(screen.getByRole('button', { name: 'Start this lesson over' }))
+  expect(await screen.findByText('Step 1 of 2')).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+it('shows a core ability rule only when one is provided', async () => {
+  server.use(
+    http.get('/api/army/units/:id', () =>
+      HttpResponse.json({
+        ...walkerGuide,
+        core: [...walkerGuide.core, { name: 'Practice ability', means: 'An invented ability.', rule: null }],
+      }),
+    ),
+  )
+  open('/units/iron-walker')
+
+  const ability = await screen.findByText('Deadly Demise 1')
+  expect(ability.closest('li')).toHaveTextContent('Core rules, section 24.08')
+  expect(screen.getByText('Practice ability').closest('li')).not.toHaveTextContent(
+    /Core rules, section|Source:/,
+  )
 })
 
 it('finds a unit and explains its weapons', async () => {

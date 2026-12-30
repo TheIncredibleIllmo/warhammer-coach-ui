@@ -55,6 +55,7 @@ export const en = {
     thisOne: 'this one',
     help: 'Help me',
     startOver: 'Start this lesson over',
+    resetFailed: 'The lesson was not reset. Try again.',
     placeNotSaved: 'We could not save where you are. You can go on, but do not close the lesson yet.',
     done: (title: string) => `Lesson done: ${title}`,
     earned: (xp: number) => `${xp} XP earned.`,

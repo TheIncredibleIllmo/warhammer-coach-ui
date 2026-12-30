@@ -16,6 +16,7 @@ export function LessonPage({ id, attack }: { id: string; attack: Attack }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [placeLost, setPlaceLost] = useState(false)
+  const [resetFailed, setResetFailed] = useState(false)
   const savePlace = useMutation({
     scope: { id: 'lesson' },
     mutationFn: (place: Place) => {
@@ -43,8 +44,10 @@ export function LessonPage({ id, attack }: { id: string; attack: Attack }) {
     mutationFn: () => api.forgetPlace(id),
     onSuccess: () => {
       setPlaceLost(false)
+      setResetFailed(false)
       return lesson.refetch()
     },
+    onError: () => setResetFailed(true),
   })
 
   if (lesson.isFetching) return <p role="status">{texts.loading}</p>
@@ -86,6 +89,7 @@ export function LessonPage({ id, attack }: { id: string; attack: Attack }) {
       />
       {placeLost ? <Notice message={texts.placeNotSaved} /> : null}
       {finish.isError ? <Notice message={texts.notSaved} /> : null}
+      {resetFailed ? <Notice message={texts.resetFailed} /> : null}
       {hasStarted ? (
         <Button
           look="quiet"

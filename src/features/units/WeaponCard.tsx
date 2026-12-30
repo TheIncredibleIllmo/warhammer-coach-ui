@@ -1,5 +1,6 @@
 import type { WeaponProfile } from '@/api/client'
 import { usePreferences } from '@/app/preferences'
+import { RuleRef } from '@/components/RuleRef'
 import { useTexts } from '@/i18n'
 
 type Props = { weapon: WeaponProfile }
@@ -37,6 +38,7 @@ export function WeaponCard({ weapon }: Props) {
           {weapon.keywords.map((keyword) => (
             <li key={keyword.name}>
               <strong className="font-semibold">{keyword.name}</strong> {keyword.means}
+              {keyword.rule ? <RuleRef rule={keyword.rule} /> : null}
             </li>
           ))}
         </ul>

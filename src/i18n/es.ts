@@ -58,6 +58,7 @@ export const es: Texts = {
     thisOne: 'este caso',
     help: 'Ayúdame',
     startOver: 'Empezar esta lección de nuevo',
+    resetFailed: 'La lección no se reinició. Intenta de nuevo.',
     placeNotSaved: 'No pudimos guardar dónde vas. Puedes seguir, pero no cierres la lección todavía.',
     done: (title) => `Lección terminada: ${title}`,
     earned: (xp) => `Ganaste ${xp} XP.`,

@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { unitQuery } from '@/api/queries'
 import { Figure } from '@/components/Figure'
 import { Notice } from '@/components/Notice'
+import { RuleRef } from '@/components/RuleRef'
 import { useTexts } from '@/i18n'
 import { WeaponCard } from './WeaponCard'
 
@@ -84,6 +85,7 @@ export function UnitPage({ id }: { id: string }) {
             {data.core.map((item) => (
               <li key={item.name} className="rounded-lg border border-line bg-panel p-4">
                 <strong className="font-semibold">{item.name}</strong> {item.means}
+                {item.rule ? <RuleRef rule={item.rule} /> : null}
               </li>
             ))}
           </ul>
