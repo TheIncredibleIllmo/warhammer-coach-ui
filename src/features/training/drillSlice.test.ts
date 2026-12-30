@@ -1,4 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit'
+import { delay, HttpResponse, http } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { api } from '@/api/client'
 import { player } from '@/mocks/data'
@@ -39,6 +40,34 @@ describe('drill', () => {
     await api.savePlayer({ ...player, cardsPerSession: 5 })
     await store.dispatch(startDrill(undefined))
     expect(store.getState().drill.questions).toHaveLength(5)
+  })
+
+  it('counts a card once when it is answered twice at the same moment', async () => {
+    const store = createStore()
+    await store.dispatch(startDrill('wound'))
+
+    const answer = { cardKey: 'wound-4-8', choice: '6+' }
+    await Promise.all([store.dispatch(answerCard(answer)), store.dispatch(answerCard(answer))])
+
+    expect(store.getState().drill.outcomes).toHaveLength(1)
+    expect(store.getState().drill.outcomes[0]?.reveal.streak).toBe(1)
+  })
+
+  it.each([200, 500])('ignores a late answer (%i) from the drill before', async (status) => {
+    server.use(
+      http.post('/api/training/answers', async () => {
+        await delay(50)
+        return HttpResponse.json({ correct: true }, { status })
+      }),
+    )
+    const store = createStore()
+    await store.dispatch(startDrill('wound'))
+
+    const late = store.dispatch(answerCard({ cardKey: 'wound-4-8', choice: '6+' }))
+    await store.dispatch(startDrill('wound'))
+    await late
+
+    expect(store.getState().drill).toMatchObject({ status: 'asking', answerFailed: false, outcomes: [] })
   })
 
   it('ignores a skip while the card is still open', async () => {

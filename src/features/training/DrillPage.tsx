@@ -24,9 +24,9 @@ export function DrillPage({ skill }: { skill?: string }) {
   const start = useCallback(() => void dispatch(startDrill(skill)), [dispatch, skill])
   const pick = useCallback(
     (choice: string) => {
-      if (question && status === 'asking') dispatch(answerCard({ cardKey: question.key, choice }))
+      if (question) dispatch(answerCard({ cardKey: question.key, choice }))
     },
-    [dispatch, question, status],
+    [dispatch, question],
   )
 
   useEffect(start, [start])

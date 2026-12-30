@@ -10,7 +10,9 @@ export type DrillState = {
   index: number
   outcomes: Outcome[]
   answerFailed: boolean
+  /** The drill and the answer in progress. Replies to older ones are ignored. */
   requestId: string
+  answerId: string
 }
 
 const initialState: DrillState = {
@@ -20,6 +22,7 @@ const initialState: DrillState = {
   outcomes: [],
   answerFailed: false,
   requestId: '',
+  answerId: '',
 }
 
 export const startDrill = createAsyncThunk('drill/start', async (skill: string | undefined) => {
@@ -33,6 +36,13 @@ export const answerCard = createAsyncThunk(
     ...(await api.answer(cardKey, choice)),
     choice,
   }),
+  {
+    // Checked before anything is sent, so a double tap cannot answer a card twice.
+    condition: ({ cardKey }, { getState }) => {
+      const { status, questions, index } = (getState() as { drill: DrillState }).drill
+      return status === 'asking' && questions[index]?.key === cardKey
+    },
+  },
 )
 
 /** One running drill: loading, asking, checking, revealed, and round again until finished. */
@@ -57,17 +67,19 @@ const drillSlice = createSlice({
       .addCase(startDrill.rejected, (state, { meta }) => {
         if (state.requestId === meta.requestId) state.status = 'failed'
       })
-      .addCase(answerCard.pending, (state) => {
+      .addCase(answerCard.pending, (state, { meta }) => {
+        state.answerId = meta.requestId
         state.status = 'checking'
         state.answerFailed = false
       })
       .addCase(answerCard.fulfilled, (state, { payload, meta }) => {
         const question = state.questions[state.index]
-        if (question?.key !== meta.arg.cardKey) return
+        if (!question || state.answerId !== meta.requestId) return
         state.outcomes.push({ question, reveal: payload })
         state.status = 'revealed'
       })
-      .addCase(answerCard.rejected, (state) => {
+      .addCase(answerCard.rejected, (state, { meta }) => {
+        if (state.answerId !== meta.requestId) return
         state.status = 'asking'
         state.answerFailed = true
       }),
