@@ -98,7 +98,10 @@ export function handlers() {
     http.put('/api/army/list', async ({ request }) => {
       const { text } = (await request.json()) as { text: string }
       if (!text.includes('Points')) {
-        return HttpResponse.json({ detail: 'We could not find a Points line in that text.' }, { status: 400 })
+        return HttpResponse.json(
+          { title: 'We found no units in this text.', status: 400, errors: {} },
+          { status: 400 },
+        )
       }
       currentArmyList = savedArmyList
       currentPlan = savedPlan

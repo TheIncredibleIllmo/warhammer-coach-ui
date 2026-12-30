@@ -2,17 +2,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import axios from 'axios'
 import { useState } from 'react'
-import { api } from '@/api/client'
+import { api, type Problem } from '@/api/client'
 import { armyListQuery, armyQuery, lessonsQuery, planQuery, stratagemsQuery } from '@/api/queries'
 import { Button } from '@/components/Button'
 import { Notice } from '@/components/Notice'
 import { useTexts } from '@/i18n'
 import { ListForm } from './ListForm'
 
-function problemDetail(error: unknown): string | undefined {
-  if (!axios.isAxiosError(error)) return undefined
-  const detail = error.response?.data?.detail
-  return typeof detail === 'string' && detail.length > 0 ? detail : undefined
+/** Why the API refused the text. Nothing for any other failure, such as no connection. */
+function refusal(error: unknown): string | undefined {
+  if (!axios.isAxiosError<Problem>(error) || error.response?.status !== 400) return undefined
+  const { errors, title } = error.response.data
+  return Object.values(errors ?? {})[0]?.[0] ?? title ?? undefined
 }
 
 export function ListPage() {
@@ -56,7 +57,7 @@ export function ListPage() {
       await save.mutateAsync(text)
       return true
     } catch (error) {
-      setServerError(problemDetail(error))
+      setServerError(refusal(error))
       return false
     }
   }

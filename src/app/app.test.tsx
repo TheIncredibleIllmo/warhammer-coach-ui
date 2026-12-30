@@ -344,7 +344,7 @@ it('shows the API refusal message and keeps what was typed', async () => {
   await user.type(input, 'List without total')
   await user.click(screen.getByRole('button', { name: 'Use this list' }))
 
-  expect(await screen.findByText('We could not find a Points line in that text.')).toBeInTheDocument()
+  expect(await screen.findByText('We found no units in this text.')).toBeInTheDocument()
   expect(input).toHaveValue('List without total')
 })
 
@@ -429,14 +429,14 @@ it('clears an API refusal once the player saves a valid list', async () => {
   const input = await screen.findByLabelText('Army list text')
   await user.type(input, 'List without total')
   await user.click(screen.getByRole('button', { name: 'Use this list' }))
-  expect(await screen.findByText('We could not find a Points line in that text.')).toBeInTheDocument()
+  expect(await screen.findByText('We found no units in this text.')).toBeInTheDocument()
 
   await user.clear(input)
   await user.type(input, 'Iron Vanguard (990 Points)')
   await user.click(screen.getByRole('button', { name: 'Use this list' }))
 
   expect(await screen.findByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
-  expect(screen.queryByText('We could not find a Points line in that text.')).not.toBeInTheDocument()
+  expect(screen.queryByText('We found no units in this text.')).not.toBeInTheDocument()
 })
 
 it('shows both units when two entries share the same name', async () => {
