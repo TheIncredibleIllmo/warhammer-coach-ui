@@ -28,6 +28,7 @@ export const es: Texts = {
     failed: 'Tus lecciones no cargaron. Revisa que la API esté encendida.',
     startHere: 'Empieza aquí',
     next: 'Tu próxima lección',
+    inProgress: 'Donde te quedaste',
     allDone: 'Todas las lecciones terminadas',
     doneTitle: 'Ya sabes cómo funciona una partida',
     doneText: 'Repasa con cartas, o juega otra vez cualquier lección con otras unidades.',

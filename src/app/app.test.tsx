@@ -5,7 +5,7 @@ import { HttpResponse, http } from 'msw'
 import { expect, it } from 'vitest'
 import { practiceArmyList, practicePlan, savedArmyList, savedPlan } from '@/mocks/data'
 import { failing, handlers } from '@/mocks/handlers'
-import { army, shootLesson, walker, walkerGuide } from '@/mocks/lessons'
+import { army, lessons, shootLesson, walker, walkerGuide } from '@/mocks/lessons'
 import { server } from '@/mocks/setupTests'
 import { createApp } from './createApp'
 
@@ -621,4 +621,69 @@ it('shows the rest of a plan job when its role is unknown', async () => {
 
   await user.click(screen.getByRole('link', { name: 'Iron Walker' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Iron Walker' })).toBeInTheDocument()
+})
+
+it('continues a halfway lesson when every lesson is done', async () => {
+  server.use(
+    http.get('/api/lessons', () =>
+      HttpResponse.json(
+        lessons.map((lesson, index) => ({
+          ...lesson,
+          done: true,
+          halfway: index === 0 ? { step: 2, steps: 4 } : null,
+        })),
+      ),
+    ),
+  )
+  open('/')
+
+  const heading = await screen.findByRole('heading', { level: 1, name: 'How a turn works' })
+  const card = heading.closest('section')
+  expect(card).toHaveTextContent('Where you left off')
+  expect(card).toHaveTextContent('Step 2 of 4')
+  expect(screen.getByRole('link', { name: 'Continue lesson' })).toHaveAttribute('href', '/lesson/turn')
+  expect(screen.queryByText('All lessons done')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Practice with cards' })).not.toBeInTheDocument()
+})
+
+it('continues a halfway lesson while keeping Next on the first undone lesson', async () => {
+  server.use(
+    http.get('/api/lessons', () =>
+      HttpResponse.json(
+        lessons.map((lesson, index) => ({
+          ...lesson,
+          done: false,
+          halfway: index === 1 ? { step: 2, steps: 3 } : null,
+        })),
+      ),
+    ),
+  )
+  open('/')
+
+  const heading = await screen.findByRole('heading', { level: 1, name: 'Shooting phase' })
+  const card = heading.closest('section')
+  expect(card).toHaveTextContent('Where you left off')
+  expect(card).toHaveTextContent('Step 2 of 3')
+  expect(screen.getByRole('link', { name: 'Continue lesson' })).toHaveAttribute('href', '/lesson/shoot')
+  expect(screen.getByRole('link', { name: /How a turn works/ })).toHaveTextContent('Next')
+})
+
+it('shows the next lesson or all-done card when nothing is halfway', async () => {
+  const first = open('/')
+  expect(await screen.findByRole('heading', { level: 1, name: 'Shooting phase' })).toBeInTheDocument()
+  expect(screen.getByText('Your next lesson')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Start lesson' })).toHaveAttribute('href', '/lesson/shoot')
+  expect(screen.queryByRole('link', { name: 'Continue lesson' })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Shooting phase/ })).toHaveTextContent('Next')
+  first.unmount()
+
+  server.use(
+    http.get('/api/lessons', () =>
+      HttpResponse.json(lessons.map((lesson) => ({ ...lesson, done: true, halfway: null }))),
+    ),
+  )
+  open('/')
+  expect(await screen.findByText('All lessons done')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Practice with cards' })).toHaveAttribute('href', '/practice')
+  expect(screen.queryByRole('link', { name: 'Continue lesson' })).not.toBeInTheDocument()
 })

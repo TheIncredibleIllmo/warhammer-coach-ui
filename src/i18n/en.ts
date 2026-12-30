@@ -25,6 +25,7 @@ export const en = {
     failed: 'Your lessons did not load. Check that the API is running.',
     startHere: 'Start here',
     next: 'Your next lesson',
+    inProgress: 'Where you left off',
     allDone: 'All lessons done',
     doneTitle: 'You know how a match works',
     doneText: 'Keep it fresh with cards, or play any lesson again with other units.',
