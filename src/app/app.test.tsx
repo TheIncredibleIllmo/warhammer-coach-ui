@@ -234,7 +234,17 @@ it('shows a core ability rule only when one is provided', async () => {
     http.get('/api/army/units/:id', () =>
       HttpResponse.json({
         ...walkerGuide,
-        core: [...walkerGuide.core, { name: 'Practice ability', means: 'An invented ability.', rule: null }],
+        explained: [
+          ...walkerGuide.explained,
+          {
+            name: 'Practice ability',
+            means: 'An invented ability.',
+            rule: null,
+            text: null,
+            weapons: [],
+            example: null,
+          },
+        ],
       }),
     ),
   )

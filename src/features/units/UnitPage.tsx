@@ -3,8 +3,8 @@ import { Link } from '@tanstack/react-router'
 import { unitQuery } from '@/api/queries'
 import { Figure } from '@/components/Figure'
 import { Notice } from '@/components/Notice'
-import { RuleRef } from '@/components/RuleRef'
 import { useTexts } from '@/i18n'
+import { AbilityCard } from './AbilityCard'
 import { WeaponCard } from './WeaponCard'
 
 export function UnitPage({ id }: { id: string }) {
@@ -18,6 +18,8 @@ export function UnitPage({ id }: { id: string }) {
   const shooting = data.weapons.filter((weapon) => !weapon.melee && weapon.count > 0)
   const fighting = data.weapons.filter((weapon) => weapon.melee && weapon.count > 0)
   const other = data.weapons.filter((weapon) => weapon.count <= 0)
+  const unitAbilities = data.explained.filter((ability) => ability.weapons.length === 0)
+  const weaponAbilities = data.explained.filter((ability) => ability.weapons.length > 0)
 
   return (
     <div className="flex flex-col gap-8">
@@ -50,45 +52,30 @@ export function UnitPage({ id }: { id: string }) {
         </dl>
       </section>
 
-      {data.abilities.length > 0 || data.core.length > 0 ? (
+      {data.explained.length > 0 ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-semibold">{texts.abilities}</h2>
-          <ul className="flex flex-col gap-2">
-            {data.abilities.map((ability) => (
-              <li
-                key={ability.name}
-                className="flex flex-col gap-2 rounded-lg border border-line bg-panel p-4"
-              >
-                <h3 className="text-lg font-semibold leading-tight">{ability.name}</h3>
-                {ability.plain ? (
-                  <>
-                    <p>{ability.plain}</p>
-                    <details className="text-sm text-soft">
-                      <summary className="cursor-pointer underline underline-offset-4">
-                        {texts.printed}
-                      </summary>
-                      <p className="mt-2 whitespace-pre-line" lang="en">
-                        {ability.text}
-                      </p>
-                    </details>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-sm text-soft">{texts.noPlain}</p>
-                    <p className="whitespace-pre-line text-sm" lang="en">
-                      {ability.text}
-                    </p>
-                  </>
-                )}
-              </li>
-            ))}
-            {data.core.map((item) => (
-              <li key={item.name} className="rounded-lg border border-line bg-panel p-4">
-                <strong className="font-semibold">{item.name}</strong> {item.means}
-                {item.rule ? <RuleRef rule={item.rule} /> : null}
-              </li>
-            ))}
-          </ul>
+          {unitAbilities.length > 0 ? (
+            <ul className="flex flex-col gap-3">
+              {unitAbilities.map((ability) => (
+                <li key={ability.name}>
+                  <AbilityCard ability={ability} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {weaponAbilities.length > 0 ? (
+            <div className="flex flex-col gap-3">
+              <h3 className="text-sm font-semibold text-soft">{texts.onItsWeapons}</h3>
+              <ul className="flex flex-col gap-3">
+                {weaponAbilities.map((ability) => (
+                  <li key={ability.name}>
+                    <AbilityCard ability={ability} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </section>
       ) : null}
 
