@@ -248,6 +248,61 @@ export const walkerGuide: UnitGuide = {
     },
     { name: 'Loud Horn', text: 'Everybody hears this invented unit.', plain: null },
   ],
+  explained: [
+    {
+      name: 'Old Engine',
+      means: 'Do not count on it in round one.',
+      rule: null,
+      text: 'This invented unit starts slowly.',
+      weapons: [],
+      example: {
+        text: 'In round one it moves 4" instead of 8".',
+        dice: null,
+        bars: [
+          { label: 'Round one', value: 4, best: false },
+          { label: 'Later', value: 8, best: true },
+        ],
+        distance: null,
+      },
+    },
+    {
+      name: 'Loud Horn',
+      means: null,
+      rule: null,
+      text: 'Everybody hears this invented unit.',
+      weapons: [],
+      example: null,
+    },
+    {
+      name: 'Deadly Demise 1',
+      means: 'It may explode when it is destroyed.',
+      rule: '24.08',
+      text: null,
+      weapons: [],
+      example: {
+        text: 'It is destroyed and you roll one die.',
+        dice: [
+          { value: 6, works: true, note: 'it explodes' },
+          { value: 5, works: false, note: 'nothing happens' },
+        ],
+        bars: null,
+        distance: null,
+      },
+    },
+    {
+      name: 'RAPID FIRE 2',
+      means: 'Get close: 2 more dice per weapon within half range.',
+      rule: '24.30',
+      text: null,
+      weapons: ['Twin Cannon'],
+      example: {
+        text: 'The Twin Cannon reaches 24", so half its range is 12".',
+        dice: null,
+        bars: null,
+        distance: { mark: 12, end: 24, near: '10 dice', far: '8 dice' },
+      },
+    },
+  ],
 }
 
 type GuideSpec = {
@@ -296,6 +351,7 @@ function makeGuide(spec: GuideSpec): UnitGuide {
     swaps: [],
     core: [],
     abilities: [],
+    explained: [],
   }
 }
 
