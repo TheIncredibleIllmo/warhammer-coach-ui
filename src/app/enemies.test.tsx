@@ -1,0 +1,163 @@
+import { createMemoryHistory } from '@tanstack/react-router'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { HttpResponse, http } from 'msw'
+import { expect, it } from 'vitest'
+import { en } from '@/i18n/en'
+import { es } from '@/i18n/es'
+import { failing, handlers } from '@/mocks/handlers'
+import { practiceOpponent } from '@/mocks/opponents'
+import { server } from '@/mocks/setupTests'
+import { createApp } from './createApp'
+
+const open = (path: string) => render(createApp(createMemoryHistory({ initialEntries: [path] })))
+const card = (name: string) => screen.findByRole('article', { name })
+
+it('leads from the units to one enemy army', async () => {
+  const user = userEvent.setup()
+  open('/units')
+
+  await user.click(await screen.findByRole('link', { name: 'Know your enemy' }))
+  const army = await screen.findByRole('link', { name: /Dock Strike/ })
+  expect(army).toHaveTextContent('A crowd that wants to reach you.')
+  expect(army).toHaveTextContent('3 units')
+
+  await user.click(army)
+  expect(await screen.findByRole('heading', { level: 1, name: 'Dock Strike' })).toBeInTheDocument()
+  expect(screen.getByText(/These numbers come from a fan site/)).toBeInTheDocument()
+  expect(screen.getByText(/It leaves out cover and the special abilities of the enemy/)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'All enemy armies' })).toHaveAttribute('href', '/enemies')
+})
+
+it('shows what to watch out for and who does the most damage', async () => {
+  open('/enemies/dockers')
+  const crew = within(await card('Tide Crew'))
+
+  expect(crew.getByText('20 models, 20 wounds in total')).toBeInTheDocument()
+  expect(crew.getByText('There are many of them. Use weapons with many attacks.')).toBeInTheDocument()
+  expect(crew.getByText('Most damage on average')).toBeInTheDocument()
+  expect(
+    crew.getByText('On average, Line Squad takes 7 of its 20 wounds in one turn, by shooting.'),
+  ).toBeInTheDocument()
+  expect(crew.getByText('Its job in your plan: Hold')).toBeInTheDocument()
+  expect(crew.queryByText(/Not counted:/)).not.toBeInTheDocument()
+  expect(crew.queryByText('Also strong')).not.toBeInTheDocument()
+})
+
+it('keeps the numbers and the abilities folded', async () => {
+  const user = userEvent.setup()
+  open('/enemies/dockers')
+  const crew = within(await card('Tide Crew'))
+  expect(crew.getByText('How far the unit moves.')).not.toBeVisible()
+
+  await user.click(crew.getByText('All its numbers'))
+
+  expect(crew.getByText('How far the unit moves.')).toBeVisible()
+  expect(crew.getByText('Sea Legs')).toBeVisible()
+})
+
+it('shows the number behind a danger without opening anything', async () => {
+  open('/enemies/dockers')
+  const crane = within(await card('Harbor Crane'))
+
+  const [lit] = crane.getAllByText('10')
+  expect(lit).toBeVisible()
+})
+
+it('names a second unit and what the average leaves out', async () => {
+  open('/enemies/dockers')
+  const crane = within(await card('Harbor Crane'))
+
+  expect(crane.getByText('Also strong')).toBeInTheDocument()
+  expect(crane.getByText('Could do even more. Not counted: MELTA 2, HEAVY.')).toBeInTheDocument()
+})
+
+it('opens the lesson with both units, only when it can show the weapon', async () => {
+  const user = userEvent.setup()
+  open('/enemies/dockers')
+  const crane = within(await card('Harbor Crane'))
+  expect(
+    crane.queryByRole('link', { name: 'Try this attack: Shield Squad against Harbor Crane' }),
+  ).not.toBeInTheDocument()
+
+  const link = crane.getByRole('link', { name: 'Try this attack: Iron Walker against Harbor Crane' })
+  const url = new URL(link.getAttribute('href') ?? '', 'http://app')
+  expect(url.pathname).toBe('/lesson/shoot')
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    unit: 'iron-walker',
+    weapon: 'Twin Cannon',
+    target: 'dockers:harbor-crane',
+  })
+
+  await user.click(link)
+  expect(await screen.findByRole('region', { name: 'Enemy Harbor Crane' })).toBeInTheDocument()
+})
+
+it('says so when no damage could be worked out', async () => {
+  open('/enemies/dockers')
+  const ship = within(await card('Ghost Ship'))
+
+  expect(ship.getByText('1 model, 1 wound in total')).toBeInTheDocument()
+  expect(ship.getByText(/We could not work out/)).toBeInTheDocument()
+})
+
+it('does not promise a wound when the average is lower', () => {
+  const answer = { name: 'Line Squad', melee: false, wounds: 0, of: 12 }
+
+  expect(en.enemies.usually(answer)).toBe(
+    'On average, Line Squad takes less than 1 of its 12 wounds in one turn, by shooting.',
+  )
+  expect(es.enemies.usually(answer)).toBe(
+    'En promedio, Line Squad le quita menos de 1 de sus 12 heridas en un turno, al disparar.',
+  )
+})
+
+it('says that the practice opponent is invented, and not that it comes from a fan site', async () => {
+  server.use(http.get('/api/opponents/:id', () => HttpResponse.json(practiceOpponent)))
+  open('/enemies/practice')
+
+  expect(await screen.findByText(/This army is invented/)).toBeInTheDocument()
+  expect(screen.queryByText(/fan site/)).not.toBeInTheDocument()
+})
+
+it('loads the enemies again after a failure', async () => {
+  const user = userEvent.setup()
+  server.use(failing('/api/opponents'))
+  open('/enemies')
+  expect(await screen.findByRole('alert')).toHaveTextContent('The enemy armies did not load.')
+
+  server.resetHandlers(...handlers())
+  await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+  expect(await screen.findByRole('link', { name: /Dock Strike/ })).toBeInTheDocument()
+})
+
+it('offers enemy units in the attack lesson, apart from your own', async () => {
+  const user = userEvent.setup()
+  open('/lesson/shoot')
+  await user.click(await screen.findByText('Choose other units'))
+  const enemy = await screen.findByRole('combobox', { name: 'Enemy' })
+
+  const yours = within(enemy).getByRole('group', { name: 'Your own units' })
+  const dockers = await within(enemy).findByRole('group', { name: 'Dock Strike' })
+  expect(within(yours).queryByRole('option', { name: 'Tide Crew' })).not.toBeInTheDocument()
+  expect(within(dockers).getAllByRole('option')).toHaveLength(3)
+  expect(
+    within(screen.getByRole('combobox', { name: 'Your unit' })).queryByRole('option', { name: 'Tide Crew' }),
+  ).not.toBeInTheDocument()
+
+  await user.selectOptions(enemy, 'dockers:tide-crew')
+  await user.click(screen.getByRole('button', { name: 'Start with these' }))
+
+  expect(await screen.findByRole('region', { name: 'Enemy Tide Crew' })).toBeInTheDocument()
+})
+
+it('still lets the player choose their own units when the enemies did not load', async () => {
+  const user = userEvent.setup()
+  server.use(failing('/api/opponents'))
+  open('/lesson/shoot')
+  await user.click(await screen.findByText('Choose other units'))
+
+  const enemy = await screen.findByRole('combobox', { name: 'Enemy' })
+  expect(within(enemy).getByRole('option', { name: 'Shield Squad' })).toBeInTheDocument()
+})

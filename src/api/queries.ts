@@ -30,4 +30,7 @@ export const armyListQuery = queryOptions({ queryKey: ['armyList'], queryFn: api
 export const planQuery = queryOptions({ queryKey: ['plan'], queryFn: api.plan })
 export const battlefieldQuery = queryOptions({ queryKey: ['battlefield'], queryFn: api.battlefield })
 export const codexQuery = queryOptions({ queryKey: ['codex'], queryFn: api.codex })
+export const opponentsQuery = queryOptions({ queryKey: ['opponents'], queryFn: api.opponents })
+export const opponentQuery = (id: string) =>
+  queryOptions({ queryKey: ['opponent', id], queryFn: () => api.opponent(id) })
 export const stratagemsQuery = queryOptions({ queryKey: ['stratagems'], queryFn: api.stratagems })

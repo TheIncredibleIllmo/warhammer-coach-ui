@@ -292,6 +292,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/opponents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listOpponents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opponents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getOpponent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -314,6 +346,16 @@ export interface components {
             /** Format: double */
             damage: number;
             best: boolean;
+        };
+        Answer: {
+            unit: string;
+            name: string;
+            melee: boolean;
+            role: components["schemas"]["Role"];
+            /** Format: int32 */
+            wounds: number;
+            notCounted: string[];
+            weapon?: null | string;
         };
         AnswerCardRequest: {
             cardKey: string;
@@ -348,6 +390,8 @@ export interface components {
             weapon: string;
             target: string;
         };
+        /** @enum {unknown} */
+        Danger: "Leader" | "Big" | "FarShot" | "Fast" | "Crowd" | "Tough";
         Detachment: {
             name: string;
             yours: boolean;
@@ -363,6 +407,21 @@ export interface components {
             result: string;
             together?: boolean;
             again?: number[];
+        };
+        Enemy: {
+            id: string;
+            name: string;
+            kind: string;
+            /** Format: int32 */
+            models: number;
+            /** Format: int32 */
+            wounds: number;
+            danger: components["schemas"]["Danger"];
+            watchOut: string;
+            lit?: null | string;
+            stats: components["schemas"]["StatLine"][];
+            answers: components["schemas"]["Answer"][];
+            abilities: string[];
         };
         Enhancement: {
             explained: components["schemas"]["Explained"];
@@ -459,6 +518,13 @@ export interface components {
             steps: components["schemas"]["Step"][];
             choice?: null | components["schemas"]["Choice"];
             place: components["schemas"]["Place"];
+        };
+        GetOpponentResponse: {
+            id: string;
+            name: string;
+            plays: string;
+            isReal: boolean;
+            units: components["schemas"]["Enemy"][];
         };
         GetPlanResponse: {
             name: string;
@@ -558,6 +624,20 @@ export interface components {
             scoring: components["schemas"]["Score"][];
             example?: null | components["schemas"]["Example"];
             tables: components["schemas"]["Table"][];
+        };
+        OpponentSummary: {
+            id: string;
+            name: string;
+            plays: string;
+            isReal: boolean;
+            units: components["schemas"]["OpponentUnit"][];
+        };
+        OpponentUnit: {
+            id: string;
+            name: string;
+            kind: string;
+            /** Format: int32 */
+            models: number;
         };
         /** @enum {unknown} */
         Picture: "Deployment" | "Coherency" | "Engagement" | "Objective" | "Cover" | "Sight" | "Charge" | "Threat" | "Arrival" | "PileIn" | null;
@@ -1365,6 +1445,57 @@ export interface operations {
                 };
                 content: {
                     "image/png": components["schemas"]["Stream"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    listOpponents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpponentSummary"][];
+                };
+            };
+        };
+    };
+    getOpponent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetOpponentResponse"];
                 };
             };
             /** @description Not Found */

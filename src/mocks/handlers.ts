@@ -14,6 +14,7 @@ import {
   savedPlan,
 } from './data'
 import { army, lessons, rule, shootLesson, stratagems, turnLesson, unitGuides } from './lessons'
+import { enemyCast, opponent, opponents } from './opponents'
 
 /** Fresh handlers per call, so settings, streaks and finished lessons never leak between tests. */
 export function handlers() {
@@ -63,7 +64,8 @@ export function handlers() {
     http.get('/api/lessons/:id', ({ params, request }) => {
       const lesson = [turnLesson, shootLesson].find(({ id }) => id === params.id)
       if (!lesson) return new HttpResponse(null, { status: 404 })
-      const target = army.units.find(({ id }) => id === new URL(request.url).searchParams.get('target'))
+      const wanted = new URL(request.url).searchParams.get('target')
+      const target = [...army.units, ...enemyCast].find(({ id }) => id === wanted)
       const place = places.get(lesson.id) ?? lesson.place
       if (!target || !lesson.choice || !lesson.cast[0]) return HttpResponse.json({ ...lesson, place })
       return HttpResponse.json({
@@ -120,6 +122,10 @@ export function handlers() {
       HttpResponse.text(tableDrawing, { headers: { 'Content-Type': 'image/svg+xml' } }),
     ),
     http.get('/api/codex', () => HttpResponse.json(codex)),
+    http.get('/api/opponents', () => HttpResponse.json(opponents)),
+    http.get('/api/opponents/:id', ({ params }) =>
+      params.id === opponent.id ? HttpResponse.json(opponent) : new HttpResponse(null, { status: 404 }),
+    ),
     http.get('/api/stratagems', () => HttpResponse.json(stratagems)),
   ]
 }

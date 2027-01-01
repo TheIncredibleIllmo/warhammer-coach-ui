@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { HttpResponse, http } from 'msw'
 import { type ReactNode, useState } from 'react'
-import { expect, fn } from 'storybook/test'
+import { expect, fn, within } from 'storybook/test'
 import { usePreferences } from '@/app/preferences'
 import { army } from '@/mocks/lessons'
 import preview from '../../../.storybook/preview'
@@ -48,6 +48,11 @@ export const Open = meta.story({
     await expect(await canvas.findByRole('combobox', { name: 'Tu unidad' })).toBeVisible()
     await expect(canvas.getByRole('combobox', { name: 'Arma' })).toBeVisible()
     await expect(canvas.getByRole('combobox', { name: 'Enemigo' })).toBeVisible()
+    await expect(
+      await within(canvas.getByRole('combobox', { name: 'Enemigo' })).findByRole('group', {
+        name: 'Dock Strike',
+      }),
+    ).toBeInTheDocument()
     await expect(canvas.getByRole('button', { name: 'Empezar con estas' })).toBeDisabled()
     await expect(canvas.getByText(/Heat Beam: todavía no\./)).toBeVisible()
   },

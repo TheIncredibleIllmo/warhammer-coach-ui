@@ -87,6 +87,7 @@ export const en = {
     unit: 'Your unit',
     weapon: 'Weapon',
     enemy: 'Enemy',
+    yours: 'Your own units',
     later: (weapon: string, reason: string) => `${weapon}: not yet. ${reason}`,
     start: 'Start with these',
   },
@@ -280,6 +281,35 @@ export const en = {
     ready: 'Ready',
     watchOut: 'Watch out',
     units: 'Units that help:',
+  },
+  enemies: {
+    title: 'Know your enemy',
+    link: 'Know your enemy',
+    intro:
+      'These are typical armies you may meet. Open one to see what to watch out for, and which of your units hurts each enemy most.',
+    loading: 'Looking across the table…',
+    failed: 'The enemy armies did not load. The app’s server isn’t answering. Tap Try again.',
+    all: 'All enemy armies',
+    size: (units: number) => `${units} ${units === 1 ? 'unit' : 'units'}`,
+    invented: 'This army is invented. Real ones show up here once their datasheets are in your library.',
+    source:
+      'These numbers come from a fan site. Nobody has compared them with the printed datasheets yet. Ask your opponent to show you theirs.',
+    average:
+      'The damage is an average with everything in range. It leaves out cover and the special abilities of the enemy.',
+    facts: (models: number, wounds: number) =>
+      `${models} ${models === 1 ? 'model' : 'models'}, ${wounds} ${wounds === 1 ? 'wound' : 'wounds'} in total`,
+    watchOut: 'Watch out',
+    answer: 'Most damage on average',
+    second: 'Also strong',
+    usually: (answer: { name: string; melee: boolean; wounds: number; of: number }) =>
+      `On average, ${answer.name} takes ${answer.wounds || 'less than 1'} of its ${answer.of} ${answer.of === 1 ? 'wound' : 'wounds'} in one turn, ${answer.melee ? 'in combat' : 'by shooting'}.`,
+    job: (job: string) => `Its job in your plan: ${job}`,
+    notCounted: (names: string) => `Could do even more. Not counted: ${names}.`,
+    nobody: 'We could not work out how much your squads and vehicles hurt it.',
+    tryIt: 'Try this attack',
+    tryWith: (yours: string, enemy: string) => `Try this attack: ${yours} against ${enemy}`,
+    numbers: 'All its numbers',
+    abilities: 'Special abilities, not counted here:',
   },
   battlefield: {
     title: 'Your battlefield',

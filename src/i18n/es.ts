@@ -92,6 +92,7 @@ export const es: Texts = {
     unit: 'Tu unidad',
     weapon: 'Arma',
     enemy: 'Enemigo',
+    yours: 'Tus propias unidades',
     later: (weapon, reason) => `${weapon}: todavía no. ${reason}`,
     start: 'Empezar con estas',
   },
@@ -284,6 +285,36 @@ export const es: Texts = {
     ready: 'Lista',
     watchOut: 'Ojo',
     units: 'Unidades que ayudan:',
+  },
+  enemies: {
+    title: 'Conoce a tu enemigo',
+    link: 'Conoce a tu enemigo',
+    intro:
+      'Estos son ejércitos típicos que te puedes encontrar. Abre uno para ver con qué tener cuidado y cuál de tus unidades le hace más daño a cada enemigo.',
+    loading: 'Mirando al otro lado de la mesa…',
+    failed: 'Los ejércitos enemigos no cargaron. El servidor de la app no responde. Toca Intentar de nuevo.',
+    all: 'Todos los ejércitos enemigos',
+    size: (units: number) => `${units} ${units === 1 ? 'unidad' : 'unidades'}`,
+    invented:
+      'Este ejército es inventado. Los reales aparecen aquí cuando sus hojas de datos están en tu biblioteca.',
+    source:
+      'Estos números vienen de un sitio de fans. Nadie los ha comparado todavía con las hojas de datos impresas. Pídele a tu rival que te enseñe las suyas.',
+    average:
+      'El daño es un promedio con todo a su alcance. Deja fuera la cobertura y las habilidades especiales del enemigo.',
+    facts: (models: number, wounds: number) =>
+      `${models} ${models === 1 ? 'miniatura' : 'miniaturas'}, ${wounds} ${wounds === 1 ? 'herida' : 'heridas'} en total`,
+    watchOut: 'Ojo',
+    answer: 'Más daño en promedio',
+    second: 'También es fuerte',
+    usually: (answer: { name: string; melee: boolean; wounds: number; of: number }) =>
+      `En promedio, ${answer.name} le quita ${answer.wounds || 'menos de 1'} de sus ${answer.of} ${answer.of === 1 ? 'herida' : 'heridas'} en un turno, ${answer.melee ? 'en combate' : 'al disparar'}.`,
+    job: (job: string) => `Su tarea en tu plan: ${job}`,
+    notCounted: (names: string) => `Podría hacer todavía más. No contamos: ${names}.`,
+    nobody: 'No pudimos calcular cuánto daño le hacen tus escuadras y vehículos.',
+    tryIt: 'Prueba este ataque',
+    tryWith: (yours: string, enemy: string) => `Prueba este ataque: ${yours} contra ${enemy}`,
+    numbers: 'Todos sus números',
+    abilities: 'Habilidades especiales que no contamos aquí:',
   },
   battlefield: {
     title: 'Tu campo de batalla',

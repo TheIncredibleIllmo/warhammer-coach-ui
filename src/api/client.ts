@@ -43,6 +43,10 @@ export type Score = Schemas['Score']
 export type Codex = Schemas['GetCodexResponse']
 export type Detachment = Schemas['Detachment']
 export type PrintedStratagem = Schemas['PrintedStratagem']
+export type OpponentSummary = Schemas['OpponentSummary']
+export type Opponent = Schemas['GetOpponentResponse']
+export type Enemy = Schemas['Enemy']
+export type EnemyAnswer = Schemas['Answer']
 /** The units and the weapon of a lesson. The API picks them when they are left out. */
 export type Attack = Partial<Omit<Choice, 'melee'>>
 
@@ -91,5 +95,7 @@ export const api = {
   plan: async () => (await http.get<Plan>('/army/plan')).data,
   battlefield: async () => (await http.get<Battlefield>('/battlefield')).data,
   codex: async () => (await http.get<Codex>('/codex')).data,
+  opponents: async () => (await http.get<OpponentSummary[]>('/opponents')).data,
+  opponent: async (id: string) => (await http.get<Opponent>(`/opponents/${encodeURIComponent(id)}`)).data,
   stratagems: async () => (await http.get<StratagemAdvice[]>('/stratagems')).data,
 }
