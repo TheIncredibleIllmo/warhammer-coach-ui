@@ -233,7 +233,7 @@ export const es: Texts = {
   list: {
     title: 'Tu lista',
     intro:
-      'La lista que pegues aquí va primero, antes que la de tu carpeta de reglas, y solo se queda en esta computadora.',
+      'La lista que pegues aquí se usa antes que la de tu carpeta de reglas. Solo se guarda en esta computadora.',
     loading: 'Abriendo tu lista…',
     failed: 'Tu lista no cargó. Revisa que la API esté encendida.',
     pointsOf: (points, limit) => `${points} de ${limit} puntos`,
@@ -244,7 +244,7 @@ export const es: Texts = {
       Practice: 'Unidades inventadas',
     },
     notInUse:
-      'Conocemos muy pocas de estas unidades, así que las lecciones siguen usando el ejército de práctica hasta que sus hojas de datos estén en esta computadora.',
+      'Conocemos muy pocas de estas unidades. Hasta que sus hojas de datos estén en esta computadora, las lecciones usan el ejército de práctica.',
     units: 'Unidades',
     noDatasheet: 'Sin hoja de datos todavía',
     label: 'Texto de tu lista',
