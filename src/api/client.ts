@@ -63,6 +63,10 @@ http.interceptors.request.use((config) => {
 /** The address of a table's picture. The API only knows the names it sent. */
 export const mapUrl = (map: string) => `/api/battlefield/maps/${encodeURIComponent(map)}`
 
+/** The API answered, but does not have it. Not an outage, so trying again does not help. */
+export const isMissing = (error: unknown): boolean =>
+  axios.isAxiosError(error) && error.response?.status === 404
+
 export const api = {
   formats: async () => (await http.get<GameFormat[]>('/formats')).data,
   progress: async () => (await http.get<Progress>('/training/progress')).data,

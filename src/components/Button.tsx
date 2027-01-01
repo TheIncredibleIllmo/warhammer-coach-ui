@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import { type ButtonHTMLAttributes, useLayoutEffect, useRef } from 'react'
 
 export const buttonStyles = {
   primary: 'bg-accent text-on-accent hover:bg-bright',
@@ -10,8 +10,17 @@ const base =
 
 export const buttonClass = (look: keyof typeof buttonStyles = 'primary') => `${base} ${buttonStyles[look]}`
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & { look?: keyof typeof buttonStyles }
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
+  look?: keyof typeof buttonStyles
+  focusInPlace?: boolean
+}
 
-export function Button({ look, className = '', type = 'button', ...rest }: Props) {
-  return <button type={type} className={`${buttonClass(look)} ${className}`} {...rest} />
+export function Button({ look, className = '', type = 'button', focusInPlace, ...rest }: Props) {
+  const button = useRef<HTMLButtonElement>(null)
+
+  useLayoutEffect(() => {
+    if (focusInPlace) button.current?.focus({ preventScroll: true })
+  }, [focusInPlace])
+
+  return <button ref={button} type={type} className={`${buttonClass(look)} ${className}`} {...rest} />
 }

@@ -532,6 +532,8 @@ export interface components {
             cast: components["schemas"]["Actor"][];
             steps: components["schemas"]["Step"][];
             choice?: null | components["schemas"]["Choice"];
+            /** Format: int32 */
+            atMost?: null | number;
             place: components["schemas"]["Place"];
         };
         GetOpponentResponse: {
@@ -584,6 +586,8 @@ export interface components {
             step: number;
             /** Format: int32 */
             steps: number;
+            /** Format: int32 */
+            atMost?: null | number;
         };
         HttpValidationProblemDetails: {
             type?: null | string;

@@ -9,7 +9,7 @@ import { LessonRow } from './LessonRow'
 
 export function HomePage() {
   const lessons = useQuery(lessonsQuery)
-  const { home } = useTexts()
+  const { home, lesson: texts } = useTexts()
 
   if (lessons.isPending) return <p role="status">{home.loading}</p>
   if (lessons.isError) return <Notice message={home.failed} onRetry={() => lessons.refetch()} />
@@ -17,8 +17,9 @@ export function HomePage() {
   const done = lessons.data.filter((lesson) => lesson.done).length
   const next = lessons.data.find((lesson) => !lesson.done)
   const featured = lessons.data.find((lesson) => lesson.halfway) ?? next
+  const halfway = featured?.halfway
   const label = featured
-    ? featured.halfway
+    ? halfway
       ? home.inProgress
       : done === 0
         ? home.startHere
@@ -33,11 +34,15 @@ export function HomePage() {
         <p className="text-lg">{featured?.pitch ?? home.doneText}</p>
         {featured ? (
           <>
-            {featured.halfway ? (
-              <p className="text-soft">{home.halfway(featured.halfway.step, featured.halfway.steps)}</p>
+            {halfway ? (
+              <p className="text-soft">
+                {halfway.atMost == null
+                  ? home.halfway(halfway.step, halfway.steps)
+                  : texts.stepAtMost(halfway.step, halfway.atMost)}
+              </p>
             ) : null}
             <Link to="/lesson/$id" params={{ id: featured.id }} className={`${buttonClass()} self-start`}>
-              {featured.halfway ? home.goOn : home.start}
+              {halfway ? home.goOn : home.start}
             </Link>
           </>
         ) : (
