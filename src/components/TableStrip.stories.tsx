@@ -1,0 +1,41 @@
+import { expect } from 'storybook/test'
+import { goneStrip, movedStrip, startStrip } from '@/mocks/strips'
+import preview from '../../.storybook/preview'
+import { TableStrip } from './TableStrip'
+
+const meta = preview.meta({ component: TableStrip, args: { strip: startStrip } })
+
+export const Start = meta.story({})
+export const Moved = meta.story({ args: { strip: movedStrip } })
+export const NobodyLeft = meta.story({ args: { strip: goneStrip } })
+export const OnPhone = meta.story({
+  args: { strip: movedStrip },
+  globals: { viewport: { value: 'mobile1' } },
+})
+
+Start.test('says who stands where, and measures', async ({ canvas }) => {
+  await expect(
+    canvas.getByRole('img', {
+      name: 'The table in inches, from your side to theirs. Line Squad: 2. Near objective: 8. Iron Walker: 11. Tide Crew: 26. Middle objective: 28.',
+    }),
+  ).toBeVisible()
+  await expect(canvas.getByText('15"')).toBeVisible()
+  await expect(canvas.getByText('Your side')).toBeVisible()
+  await expect(canvas.getByText('Their side')).toBeVisible()
+  for (const name of ['Line Squad', 'Iron Walker', 'Tide Crew', 'Near objective', 'Middle objective'])
+    await expect(canvas.getByText(name)).toBeVisible()
+})
+
+Moved.test('shows where the unit stood before', async ({ canvas, canvasElement }) => {
+  await expect(canvas.getByText('7"')).toBeVisible()
+  await expect(canvasElement.querySelectorAll('[data-from]')).toHaveLength(1)
+})
+
+NobodyLeft.test(
+  'crosses out an enemy that is gone, and measures nothing',
+  async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole('img', { name: /Tide Crew: nobody left\./ })).toBeVisible()
+    await expect(canvasElement.querySelectorAll('[data-gone]')).toHaveLength(1)
+    await expect(canvas.queryByText(/^\d+"$/)).toBeNull()
+  },
+)

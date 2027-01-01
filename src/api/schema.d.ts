@@ -633,12 +633,20 @@ export interface components {
             means: string;
             enemy?: boolean;
         };
+        /** @enum {unknown} */
+        Mark: "Holder" | "Fighter" | "Enemy" | "NearObjective" | "MiddleObjective";
         Matchup: {
             opponent: string;
             mission: string;
             scoring: components["schemas"]["Score"][];
             example?: null | components["schemas"]["Example"];
             tables: components["schemas"]["Table"][];
+        };
+        Measure: {
+            from: components["schemas"]["Mark"];
+            to: components["schemas"]["Mark"];
+            /** Format: int32 */
+            inches: number;
         };
         OpponentSummary: {
             id: string;
@@ -762,6 +770,15 @@ export interface components {
             percent: number;
             lesson: string;
         };
+        Spot: {
+            mark: components["schemas"]["Mark"];
+            name: string;
+            /** Format: int32 */
+            at: number;
+            /** Format: int32 */
+            from?: null | number;
+            gone?: boolean;
+        };
         Stat: {
             label: string;
             value: string;
@@ -781,7 +798,10 @@ export interface components {
             roll?: null | components["schemas"]["DiceRoll"];
             /** Format: int32 */
             fallen?: null | number;
+            /** Format: int32 */
+            lost?: null | number;
             picture?: null | components["schemas"]["Picture"];
+            strip?: null | components["schemas"]["Strip"];
             tip?: null | string;
         };
         Stratagem: {
@@ -809,6 +829,12 @@ export interface components {
         };
         /** Format: binary */
         Stream: string;
+        Strip: {
+            /** Format: int32 */
+            length: number;
+            spots: components["schemas"]["Spot"][];
+            measure?: null | components["schemas"]["Measure"];
+        };
         Table: {
             deployment: string;
             map: string;

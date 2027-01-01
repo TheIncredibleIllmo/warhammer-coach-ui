@@ -1,6 +1,7 @@
 import { expect, fn, within } from 'storybook/test'
 import { shootLesson, turnLesson } from '@/mocks/lessons'
 import { enemyCast } from '@/mocks/opponents'
+import { movedStrip, startStrip } from '@/mocks/strips'
 import preview from '../../../.storybook/preview'
 import { LessonPlayer } from './LessonPlayer'
 
@@ -35,6 +36,56 @@ ThreeUnits.test('only the last unit is the enemy, and only it loses models', asy
   await expect(within(second).queryByText(/left/)).toBeNull()
   const enemy = canvas.getByRole('region', { name: 'Enemy Tide Crew' })
   await expect(within(enemy).getByText('18 of 20 left')).toBeVisible()
+})
+/** The enemy hit back in the last step, and your second unit lost two models. */
+export const YourLosses = meta.story({
+  args: {
+    lesson: {
+      ...shootLesson,
+      cast: ThreeUnits.input.args?.lesson?.cast ?? [],
+      steps: [
+        { ...shootLesson.steps[0], ask: null },
+        { ...shootLesson.steps[0], ask: null, roll: null, fallen: 3, lost: 2 },
+      ] as typeof shootLesson.steps,
+    },
+  },
+})
+
+YourLosses.test('crosses out your own models, only after it happened', async ({ canvas, userEvent }) => {
+  const yours = within(canvas.getByRole('region', { name: 'Your Iron Walker' }))
+  await expect(yours.queryByText(/left/)).toBeNull()
+  await userEvent.click(canvas.getByRole('button', { name: 'Roll 5 dice' }))
+  await userEvent.click(canvas.getByRole('button', { name: 'Next step' }))
+
+  await expect(yours.getByText('3 of 5 left')).toBeVisible()
+  await expect(within(canvas.getByRole('region', { name: 'Your Line Squad' })).queryByText(/left/)).toBeNull()
+})
+
+/** The first step of `shootLesson` has a question and a roll. */
+export const WithStrip = meta.story({
+  args: {
+    lesson: {
+      ...shootLesson,
+      steps: [
+        { ...turnLesson.steps[0], ask: null, roll: null, strip: startStrip },
+        { ...shootLesson.steps[0], strip: movedStrip },
+      ] as typeof shootLesson.steps,
+    },
+  },
+})
+
+WithStrip.test('moves the mark only after the answer and the roll', async ({ canvas, userEvent }) => {
+  const at = (inches: number) => canvas.queryByRole('img', { name: new RegExp(`Iron Walker: ${inches}\\.`) })
+  await expect(at(11)).toBeVisible()
+  await userEvent.click(canvas.getByRole('button', { name: 'Next step' }))
+
+  await expect(at(11)).toBeVisible()
+  await userEvent.click(canvas.getByRole('button', { name: '3+' }))
+  await expect(at(11)).toBeVisible()
+  await userEvent.click(canvas.getByRole('button', { name: 'Roll 5 dice' }))
+
+  await expect(at(19)).toBeVisible()
+  await expect(at(11)).toBeNull()
 })
 
 WithUnits.test('goes step by step: decide, roll, see who falls', async ({ canvas, userEvent, args }) => {

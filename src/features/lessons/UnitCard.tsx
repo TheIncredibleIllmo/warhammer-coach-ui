@@ -7,12 +7,14 @@ type Props = {
   enemy?: boolean
   /** Models that are out of the battle. */
   fallen?: number
+  /** On a phone, show only the count and the lit numbers: three units leave little room for the step. */
+  compact?: boolean
   /** Labels of the numbers this step is about. */
   lit?: string[]
 }
 
 /** A unit on the table: its models and the numbers of its datasheet. */
-export function UnitCard({ unit, enemy, fallen = 0, lit = [] }: Props) {
+export function UnitCard({ unit, enemy, fallen = 0, compact, lit = [] }: Props) {
   const { unit: texts } = useTexts()
   const models = Array.from({ length: unit.models }, (_, index) => ({ id: index, out: index < fallen }))
   const left = unit.models - fallen
@@ -27,7 +29,10 @@ export function UnitCard({ unit, enemy, fallen = 0, lit = [] }: Props) {
         <span>{fallen > 0 ? texts.left(left, unit.models) : texts.models(unit.models)}</span>
       </p>
       <p className="font-semibold leading-tight">{unit.name}</p>
-      <div className="flex min-h-9 flex-wrap items-end gap-1">
+      <div
+        data-testid="figures"
+        className={`flex min-h-9 flex-wrap items-end gap-1 ${compact ? 'max-sm:hidden' : ''}`}
+      >
         {models.map(({ id, out }) => (
           <span key={id} className="relative">
             <Figure
@@ -49,7 +54,7 @@ export function UnitCard({ unit, enemy, fallen = 0, lit = [] }: Props) {
         {unit.stats.map(({ label, value }) => (
           <div
             key={label}
-            className={`rounded border py-1 ${lit.includes(label) ? 'border-accent bg-raised' : 'border-transparent'}`}
+            className={`rounded border py-1 ${compact && !lit.includes(label) ? 'max-sm:hidden' : ''} ${lit.includes(label) ? 'border-accent bg-raised' : 'border-transparent'}`}
           >
             <dt className={`text-xs ${lit.includes(label) ? 'text-accent' : 'text-soft'}`}>{label}</dt>
             <dd className="font-gauge text-lg font-bold leading-tight">{value}</dd>
