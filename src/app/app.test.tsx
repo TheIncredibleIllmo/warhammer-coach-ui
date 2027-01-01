@@ -818,7 +818,8 @@ it('keeps the secondary missions when there are none for the plan, without blami
     ),
   )
   const first = open('/battlefield')
-  expect(await screen.findByText(/no missions and tables for the plan in your list/)).toBeVisible()
+  expect(await screen.findByText(/no mission and no table for the plan in your list/)).toBeVisible()
+  expect(screen.queryByText(/nothing to show/)).not.toBeInTheDocument()
   await user.click(screen.getByText('Count the Gulls'))
   expect(screen.getByText('Victory Points (VP): 2 for each, 5 at most')).toBeVisible()
   first.unmount()
