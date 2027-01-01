@@ -7,9 +7,10 @@ type Props = { dice: ExampleDie[] }
 export function ExampleDice({ dice }: Props) {
   return (
     <ul className="flex flex-wrap gap-2">
-      {dice.map((die) => (
+      {dice.map((die, place) => (
         <li
-          key={`${die.value}-${die.works}-${die.note}`}
+          // biome-ignore lint/suspicious/noArrayIndexKey: two dice can be equal, and the list never changes order
+          key={place}
           aria-label={`${die.value}: ${die.note}`}
           className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${
             die.works ? 'border-hit bg-raised' : 'border-dashed border-miss bg-panel'

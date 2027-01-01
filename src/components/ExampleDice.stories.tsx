@@ -1,4 +1,4 @@
-import { expect } from 'storybook/test'
+import { expect, spyOn } from 'storybook/test'
 import preview from '../../.storybook/preview'
 import { ExampleDice } from './ExampleDice'
 
@@ -15,6 +15,22 @@ const meta = preview.meta({
 
 export const ThreeDice = meta.story({})
 export const OneDie = meta.story({ args: { dice: [{ value: 1, works: false, note: 'miss' }] } })
+export const TwinDice = meta.story({
+  args: {
+    dice: [
+      { value: 5, works: false, note: 'miss' },
+      { value: 5, works: false, note: 'miss' },
+    ],
+  },
+  beforeEach: () => {
+    spyOn(console, 'error')
+  },
+})
+
+TwinDice.test('two equal dice are both shown, without a key warning', async ({ canvas }) => {
+  await expect(canvas.getAllByRole('listitem')).toHaveLength(2)
+  await expect(console.error).not.toHaveBeenCalled()
+})
 
 ThreeDice.test('says for each die what it does, in words and with a mark', async ({ canvas }) => {
   const items = canvas.getAllByRole('listitem')
