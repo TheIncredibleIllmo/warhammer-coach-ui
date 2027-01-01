@@ -67,7 +67,7 @@ export function LessonStep({ step, pick, rolled, onPick, onRoll }: Props) {
       ) : null}
 
       {roll && answered && !rolled ? (
-        <Button autoFocus={Boolean(ask)} onClick={onRoll} className="self-start">
+        <Button focusInPlace={Boolean(ask)} onClick={onRoll} className="self-start">
           {roll.yours ? texts.roll(roll.dice.length) : texts.rollForOpponent(roll.dice.length)}
         </Button>
       ) : null}
@@ -84,9 +84,10 @@ function LookList({ look }: { look: Look[] }) {
 
   return (
     <dl className="grid gap-2 sm:grid-cols-2">
-      {look.map(({ of, label, value, means, enemy }) => (
+      {look.map(({ of, label, value, means, enemy }, index) => (
         <div
-          key={`${enemy ? 'enemy' : 'own'}-${of}-${label}`}
+          // biome-ignore lint/suspicious/noArrayIndexKey: the entries for a step stay in the same order and can repeat
+          key={index}
           className="grid grid-cols-[4rem_1fr] content-center items-center gap-x-3 rounded-lg bg-panel p-3"
         >
           <dt className="col-start-2">

@@ -121,7 +121,7 @@ export function LessonPlayer({ lesson, saving, onMove, onFinish }: Props) {
         {settled(index) ? (
           <Button
             key={index}
-            autoFocus={Boolean(step.ask || step.roll)}
+            focusInPlace={Boolean(step.ask || step.roll)}
             disabled={saving}
             onClick={() => (last ? onFinish() : move({ ...place, step: index + 1 }))}
           >
