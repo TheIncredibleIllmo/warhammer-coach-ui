@@ -293,6 +293,14 @@ export const es: Texts = {
     watchOut: 'Ojo',
     units: 'Unidades que ayudan:',
   },
+  strip: {
+    label: (places: string) => `La mesa en pulgadas, de tu lado al de tu rival. ${places}`,
+    at: (name: string, inches: number) => `${name}: ${inches}.`,
+    gone: (name: string) => `${name}: no queda nadie.`,
+    measured: (inches: number) => `Distancia medida: ${inches} ${inches === 1 ? 'pulgada' : 'pulgadas'}.`,
+    yours: 'Tu lado',
+    theirs: 'Su lado',
+  },
   enemies: {
     title: 'Conoce a tu enemigo',
     link: 'Conoce a tu enemigo',

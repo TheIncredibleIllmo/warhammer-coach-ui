@@ -11,7 +11,7 @@ function flatten(value: unknown, path = ''): [string, string][] {
 }
 
 /** Words that are the same in both languages. */
-const same = ['.practice.goal', '.enemies.carries']
+const same = ['.practice.goal', '.enemies.carries', '.strip.at']
 
 describe('texts', () => {
   it('exist in both languages, and none was left in English', () => {
