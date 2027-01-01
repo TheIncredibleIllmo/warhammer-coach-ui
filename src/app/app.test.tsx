@@ -1,8 +1,10 @@
 import { createMemoryHistory } from '@tanstack/react-router'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
 import { expect, it } from 'vitest'
+import { battlefield, noBattlefield } from '@/mocks/battlefield'
+import { noCodex } from '@/mocks/codex'
 import { practiceArmyList, practicePlan, savedArmyList, savedPlan } from '@/mocks/data'
 import { failing, handlers } from '@/mocks/handlers'
 import { army, lessons, shootLesson, walker, walkerGuide } from '@/mocks/lessons'
@@ -718,4 +720,113 @@ it('shows the next lesson or all-done card when nothing is halfway', async () =>
   expect(await screen.findByText('All lessons done')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Practice with cards' })).toHaveAttribute('href', '/practice')
   expect(screen.queryByRole('link', { name: 'Continue lesson' })).not.toBeInTheDocument()
+})
+
+it('goes from the units page to the detachments, with your own open and the others folded', async () => {
+  const user = userEvent.setup()
+  open('/units')
+  await user.click(await screen.findByRole('link', { name: 'Your detachments' }))
+
+  const yours = await screen.findByRole('region', { name: 'Harbor Watch' })
+  expect(within(yours).getByText('In your list')).toBeVisible()
+  expect(within(yours).getByText('Your walkers can see a little farther at night.')).toBeVisible()
+  expect(within(yours).getByText('15 points')).toBeVisible()
+  expect(within(yours).getByText('Points: look in the official app')).toBeVisible()
+
+  const other = screen.getByText('Night Market').closest('details')
+  expect(other).not.toHaveAttribute('open')
+  await user.click(screen.getByText('Night Market'))
+  expect(screen.getByText('Friendly units never close.')).toBeVisible()
+  await user.click(screen.getByText('Harbor Rules'))
+  expect(screen.getByText(/Except in a storm/)).toBeVisible()
+})
+
+it('never shows a cost that could not be read as if it were certain', async () => {
+  const user = userEvent.setup()
+  open('/detachments')
+  const certain = (await screen.findByText('Practice Trick')).closest('li')
+  const unsure = screen.getByText('Foghorn').closest('li')
+  expect(certain).not.toHaveTextContent('Check your codex')
+  expect(unsure).toHaveTextContent('1 CP')
+  expect(unsure).toHaveTextContent('Check your codex')
+
+  await user.click(screen.getByText('Night Market'))
+  const unread = screen.getByText('Last Call').closest('li')
+  expect(unread).toHaveTextContent('? CP')
+  expect(unread).toHaveTextContent('Check your codex')
+})
+
+it('says so when there is no codex, and loads it again after a failure', async () => {
+  const user = userEvent.setup()
+  server.use(failing('/api/codex'))
+  open('/detachments')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Your codex did not load.')
+
+  server.use(http.get('/api/codex', () => HttpResponse.json(noCodex)))
+  await user.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(await screen.findByText(/There is no codex in your library yet/)).toBeInTheDocument()
+  expect(screen.queryByText('Other detachments in your codex')).not.toBeInTheDocument()
+  expect(screen.queryByText('Rules for the whole army')).not.toBeInTheDocument()
+})
+
+it('shows the mission, the tables and the moves once the player picks an opponent', async () => {
+  const user = userEvent.setup()
+  open('/units')
+  await user.click(await screen.findByRole('link', { name: 'Your battlefield' }))
+
+  expect(await screen.findByText(/Your list plays Guard the Pier/)).toBeInTheDocument()
+  expect(screen.getByText(/come from a fan site/)).toBeVisible()
+  expect(screen.queryByText('Quiet Night')).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Steal the Boats' }))
+  expect(screen.getByRole('button', { name: 'Steal the Boats' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('heading', { name: 'Quiet Night' })).toBeVisible()
+  expect(screen.getByRole('heading', { level: 3, name: 'How you score' })).toBeVisible()
+  expect(screen.getByRole('heading', { level: 3, name: 'The tables you can get' })).toBeVisible()
+  expect(screen.getByRole('heading', { level: 4, name: 'Table 1: Long Pier' })).toBeVisible()
+  expect(screen.getByText('Victory Points (VP): 2 for each')).toBeVisible()
+  expect(screen.getByText('You hold the lighthouse and keep two boats: 7 points.')).toBeVisible()
+
+  const first = screen.getByRole('region', { name: 'Table 1: Long Pier' })
+  expect(within(first).getByRole('img')).toHaveAttribute('src', '/api/battlefield/maps/long-pier-1')
+  expect(first).toHaveTextContent('21.9" in a straight line')
+  expect(within(first).getByText('Line Squad').closest('li')).toHaveTextContent('at least 4 moves')
+
+  // Without a known position there is no number at all.
+  const second = screen.getByRole('region', { name: 'Table 2: Foggy Bay' })
+  expect(second).not.toHaveTextContent(/straight line|move/)
+
+  await user.click(screen.getByRole('button', { name: 'Map the Coast' }))
+  expect(screen.getByRole('heading', { name: 'Hide the Lamps' })).toBeVisible()
+  expect(screen.queryByText('Quiet Night')).not.toBeInTheDocument()
+})
+
+it('says in words when a map did not load', async () => {
+  const user = userEvent.setup()
+  open('/battlefield')
+  await user.click(await screen.findByRole('button', { name: 'Map the Coast' }))
+  fireEvent.error(screen.getByRole('img'))
+  expect(screen.getByText('The map did not load.')).toBeVisible()
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
+})
+
+it('keeps the secondary missions when the plan of the list is unknown, and says when there is nothing', async () => {
+  const user = userEvent.setup()
+  server.use(
+    http.get('/api/battlefield', () =>
+      HttpResponse.json({ ...noBattlefield, secondaries: battlefield.secondaries }),
+    ),
+  )
+  const first = open('/battlefield')
+  expect(await screen.findByText(/does not name a plan we know/)).toBeVisible()
+  await user.click(screen.getByText('Count the Gulls'))
+  expect(screen.getByText('Victory Points (VP): 2 for each, 5 at most')).toBeVisible()
+  first.unmount()
+
+  server.use(http.get('/api/battlefield', () => HttpResponse.json(noBattlefield)))
+  open('/battlefield')
+  expect(await screen.findByText(/There are no missions in your library yet/)).toBeVisible()
+  expect(screen.getByRole('link', { name: 'All units' })).toHaveAttribute('href', '/units')
+  expect(screen.queryByText('Secondary missions')).not.toBeInTheDocument()
+  expect(screen.queryByText(/come from a fan site/)).not.toBeInTheDocument()
 })

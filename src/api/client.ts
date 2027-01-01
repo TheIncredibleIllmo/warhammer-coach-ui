@@ -36,6 +36,13 @@ export type PlanJob = Schemas['Job']
 export type PlanRole = Schemas['Role']
 export type PlanCheck = Schemas['Check']
 export type StratagemAdvice = Schemas['StratagemAdvice']
+export type Battlefield = Schemas['GetBattlefieldResponse']
+export type Matchup = Schemas['Matchup']
+export type BattleTable = Schemas['Table']
+export type Score = Schemas['Score']
+export type Codex = Schemas['GetCodexResponse']
+export type Detachment = Schemas['Detachment']
+export type PrintedStratagem = Schemas['PrintedStratagem']
 /** The units and the weapon of a lesson. The API picks them when they are left out. */
 export type Attack = Partial<Omit<Choice, 'melee'>>
 
@@ -46,6 +53,9 @@ http.interceptors.request.use((config) => {
   config.headers.set('Accept-Language', usePreferences.getState().language)
   return config
 })
+
+/** The address of a table's picture. The API only knows the names it sent. */
+export const mapUrl = (map: string) => `/api/battlefield/maps/${encodeURIComponent(map)}`
 
 export const api = {
   formats: async () => (await http.get<GameFormat[]>('/formats')).data,
@@ -79,5 +89,7 @@ export const api = {
     await http.delete('/army/list')
   },
   plan: async () => (await http.get<Plan>('/army/plan')).data,
+  battlefield: async () => (await http.get<Battlefield>('/battlefield')).data,
+  codex: async () => (await http.get<Codex>('/codex')).data,
   stratagems: async () => (await http.get<StratagemAdvice[]>('/stratagems')).data,
 }

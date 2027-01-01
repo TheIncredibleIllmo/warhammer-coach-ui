@@ -244,6 +244,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/codex": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCodex"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/battlefield": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBattlefield"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/battlefield/maps/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBattlefieldMap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -300,6 +348,13 @@ export interface components {
             weapon: string;
             target: string;
         };
+        Detachment: {
+            name: string;
+            yours: boolean;
+            rule: components["schemas"]["Explained"];
+            enhancements: components["schemas"]["Enhancement"][];
+            stratagems: components["schemas"]["PrintedStratagem"][];
+        };
         DiceRoll: {
             yours: boolean;
             dice: number[];
@@ -308,6 +363,11 @@ export interface components {
             result: string;
             together?: boolean;
             again?: number[];
+        };
+        Enhancement: {
+            explained: components["schemas"]["Explained"];
+            /** Format: int32 */
+            points: null | number;
         };
         Example: {
             text: string;
@@ -381,6 +441,15 @@ export interface components {
             name: string;
             isYours: boolean;
             units: components["schemas"]["UnitChoice"][];
+        };
+        GetBattlefieldResponse: {
+            disposition: null | string;
+            matchups: components["schemas"]["Matchup"][];
+            secondaries: components["schemas"]["Secondary"][];
+        };
+        GetCodexResponse: {
+            detachments: components["schemas"]["Detachment"][];
+            armyRules: components["schemas"]["Section"][];
         };
         GetLessonResponse: {
             id: string;
@@ -483,6 +552,13 @@ export interface components {
             means: string;
             enemy?: boolean;
         };
+        Matchup: {
+            opponent: string;
+            mission: string;
+            scoring: components["schemas"]["Score"][];
+            example?: null | components["schemas"]["Example"];
+            tables: components["schemas"]["Table"][];
+        };
         /** @enum {unknown} */
         Picture: "Deployment" | "Coherency" | "Engagement" | "Objective" | "Cover" | "Sight" | "Charge" | "Threat" | "Arrival" | "PileIn" | null;
         Place: {
@@ -492,6 +568,16 @@ export interface components {
             step: number;
             picks: number[];
             rolled: number[];
+        };
+        PrintedStratagem: {
+            name: string;
+            /** Format: int32 */
+            cost: null | number;
+            certain: boolean;
+            when: string;
+            target: string;
+            effect: string;
+            advice?: null | components["schemas"]["StratagemAdvice"];
         };
         ProblemDetails: {
             type?: null | string;
@@ -523,6 +609,13 @@ export interface components {
             help: string;
             lesson: string;
         };
+        Reach: {
+            unit: string;
+            /** Format: int32 */
+            move: number;
+            /** Format: int32 */
+            moves: number;
+        };
         /** @enum {unknown} */
         Role: "Lead" | "Carry" | "Hunt" | "Hold" | "Fight" | "Shoot";
         Row: {
@@ -544,6 +637,21 @@ export interface components {
             faction: string;
             /** Format: int32 */
             cardsPerSession: number;
+        };
+        Score: {
+            when: string;
+            what: string;
+            points: string;
+        };
+        Secondary: {
+            name: string;
+            means: string;
+            scoring: components["schemas"]["Score"][];
+            example?: null | components["schemas"]["Example"];
+        };
+        Section: {
+            name: string;
+            text: string;
         };
         SkillProgress: {
             id: string;
@@ -603,6 +711,15 @@ export interface components {
             stratagem: components["schemas"]["Stratagem"];
             usable: boolean;
             units: string[];
+        };
+        /** Format: binary */
+        Stream: string;
+        Table: {
+            deployment: string;
+            map: string;
+            /** Format: double */
+            homeDistance: null | number;
+            reach: components["schemas"]["Reach"][];
         };
         UnitChoice: {
             id: string;
@@ -1186,6 +1303,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StratagemAdvice"][];
+                };
+            };
+        };
+    };
+    getCodex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetCodexResponse"];
+                };
+            };
+        };
+    };
+    getBattlefield: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetBattlefieldResponse"];
+                };
+            };
+        };
+    };
+    getBattlefieldMap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": components["schemas"]["Stream"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
