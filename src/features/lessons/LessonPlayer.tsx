@@ -27,11 +27,6 @@ function litOn(unit: { of: string; enemy: boolean; stats: Actor['stats'] }, { lo
     )
 }
 
-/** The strip after its move is over: nobody shows where they came from. */
-function standing(strip: Step['strip']) {
-  return strip && { ...strip, spots: strip.spots.map((spot) => ({ ...spot, from: null })) }
-}
-
 /** One lesson, one step at a time. The player can always go back and look again. */
 export function LessonPlayer({ lesson, saving, onMove, onFinish }: Props) {
   const [place, setPlace] = useState(lesson.place)
@@ -58,7 +53,7 @@ export function LessonPlayer({ lesson, saving, onMove, onFinish }: Props) {
   const lost = soFar((s) => s.lost)
   const last = index === steps.length - 1
   const atMost = last ? null : lesson.atMost
-  const strip = step.strip && index > 0 && !settled(index) ? standing(steps[index - 1]?.strip) : step.strip
+  const strip = settled(index) ? step.strip : (step.stripBefore ?? step.strip)
 
   const pick = (choice: string) => {
     const picked = step.ask?.options.indexOf(choice) ?? -1

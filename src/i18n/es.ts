@@ -82,6 +82,7 @@ export const es: Texts = {
   dice: {
     sum: (sum, needed) => `${sum}, y necesitas ${needed} o más`,
     legend: (needed) => `✓ muestra una tirada de ${needed} o más`,
+    enemySave: '✕ es una salvación que tu rival falló. Eso es bueno para ti.',
     rolledAgain: 'Se tiraron de nuevo',
     reached: (value) => `${value}, alcanza`,
     tooLow: (value) => `${value}, no alcanza`,
@@ -168,11 +169,10 @@ export const es: Texts = {
     },
     Cover: {
       label:
-        'Disparas a dos enemigos. En esta vista desde arriba, un enemigo está al descubierto. El otro está detrás de una ruina.',
-      yours: 'Tú',
+        'Un enemigo les dispara a dos de tus miniaturas. En esta vista desde arriba, una está al descubierto. La otra está dentro de una ruina, así que tiene cobertura.',
+      theirs: 'Enemigo',
       open: 'Al descubierto',
-      cover: 'Con cobertura',
-      ruin: 'Ruina',
+      cover: 'En la ruina: cobertura',
     },
     Charge: {
       label:
@@ -207,6 +207,20 @@ export const es: Texts = {
       ruin: 'Ruina',
       seen: 'Se ve',
       blocked: 'No se ve',
+    },
+    Hidden: {
+      label:
+        'Tu miniatura está en una ruina y no ha disparado. Un anillo marca 15 pulgadas a su alrededor. El enemigo dentro del anillo puede verla. El enemigo fuera del anillo no puede.',
+      ruin: 'Ruina',
+      sees: 'Te ve',
+      blind: 'No te ve',
+    },
+    Walls: {
+      label:
+        'El muro alto de una ruina visto desde arriba. La flecha de tu infantería atraviesa el muro. La flecha de tu vehículo lo rodea.',
+      infantry: 'Infantería: atraviesa',
+      vehicle: 'Vehículo: rodea',
+      wall: 'Muro alto',
     },
   },
   units: {
@@ -274,6 +288,31 @@ export const es: Texts = {
     yes: 'Sí, dejarla',
     no: 'No, mantenerla',
     stopFailed: 'No pudimos dejar de usar esta lista. Intenta de nuevo.',
+    ideas: {
+      title: 'Ideas para tu lista',
+      intro:
+        'Algunas de tus unidades pueden llevar otras armas. Ningún arma es la mejor en todo, así que mira lo que ganas y lo que pierdes. ¿Te gusta una idea? Cambia tu lista en la app oficial, cópiala y pégala aquí abajo.',
+      spare: (points: number) =>
+        `Todavía tienes ${points} ${points === 1 ? 'punto' : 'puntos'} por gastar. Una idea con precio cabe por separado, no todas juntas.`,
+      swap: (count: number, from: string, to: string) => `Cambia ${count} × ${from} por ${to}`,
+      add: (count: number, to: string) => `Agrega ${count} × ${to}`,
+      costs: (points: number) => `Cuesta ${points} ${points === 1 ? 'punto' : 'puntos'}`,
+      free: 'No cuesta nada',
+      frees: (points: number) => `Te devuelve ${points} ${points === 1 ? 'punto' : 'puntos'}`,
+      unknown: 'Busca el precio en la app oficial',
+      careful: 'Ojo:',
+      table: 'Daño promedio de estas armas en un turno',
+      against: 'Contra',
+      now: 'Ahora',
+      after: 'Después',
+      wounds: (wounds: number) => `${wounds} heridas en total`,
+      better: 'mejor',
+      worse: 'peor',
+      same: 'igual',
+      notCounted: (names: string) =>
+        `Estos números no cuentan una habilidad: ${names}. El daño real puede ser mayor.`,
+      failed: 'Las ideas para tu lista no cargaron. Toca Intentar de nuevo.',
+    },
   },
   plan: {
     title: 'Cómo jugar tu lista',
@@ -303,6 +342,8 @@ export const es: Texts = {
     measured: (inches: number) => `Distancia medida: ${inches} ${inches === 1 ? 'pulgada' : 'pulgadas'}.`,
     yours: 'Tu lado',
     theirs: 'Su lado',
+    stoodHere: 'Dónde estaba antes de mover',
+    removed: 'retirada',
   },
   enemies: {
     title: 'Conoce a tu enemigo',

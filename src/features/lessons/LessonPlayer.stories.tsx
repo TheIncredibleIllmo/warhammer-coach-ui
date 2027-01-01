@@ -68,7 +68,11 @@ export const WithStrip = meta.story({
       ...shootLesson,
       steps: [
         { ...turnLesson.steps[0], ask: null, roll: null, strip: startStrip },
-        { ...shootLesson.steps[0], strip: movedStrip },
+        {
+          ...shootLesson.steps[0],
+          stripBefore: { ...startStrip, measure: { from: 'Holder', to: 'Enemy', inches: 24 } },
+          strip: movedStrip,
+        },
       ] as typeof shootLesson.steps,
     },
   },
@@ -77,9 +81,12 @@ export const WithStrip = meta.story({
 WithStrip.test('moves the mark only after the answer and the roll', async ({ canvas, userEvent }) => {
   const at = (inches: number) => canvas.queryByRole('img', { name: new RegExp(`Iron Walker: ${inches}\\.`) })
   await expect(at(11)).toBeVisible()
+  await expect(canvas.getByText('15"')).toBeVisible()
   await userEvent.click(canvas.getByRole('button', { name: 'Next step' }))
 
+  // The places are still the old ones, but the line already shows the distance of this step.
   await expect(at(11)).toBeVisible()
+  await expect(canvas.getByText('24"')).toBeVisible()
   await userEvent.click(canvas.getByRole('button', { name: '3+' }))
   await expect(at(11)).toBeVisible()
   await userEvent.click(canvas.getByRole('button', { name: 'Roll 5 dice' }))
