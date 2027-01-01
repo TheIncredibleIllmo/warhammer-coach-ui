@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { type Attack, api, type Place } from '@/api/client'
+import { type Attack, api, isMissing, type Place } from '@/api/client'
 import { lessonQuery, lessonsQuery, progressQuery } from '@/api/queries'
 import { Button } from '@/components/Button'
 import { Notice } from '@/components/Notice'
@@ -51,6 +51,16 @@ export function LessonPage({ id, attack }: { id: string; attack: Attack }) {
   })
 
   if (lesson.isFetching) return <p role="status">{texts.loading}</p>
+  if (lesson.isError && isMissing(lesson.error)) {
+    return (
+      <div className="flex flex-col gap-3">
+        <Notice message={texts.missing} />
+        <Link to="/" className="self-start py-2 text-soft underline underline-offset-4 hover:text-bright">
+          {texts.all}
+        </Link>
+      </div>
+    )
+  }
   if (!lesson.data) return <Notice message={texts.failed} onRetry={() => lesson.refetch()} />
 
   const { choice } = lesson.data
