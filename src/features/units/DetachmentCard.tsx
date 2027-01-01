@@ -2,7 +2,8 @@ import type { Detachment } from '@/api/client'
 import { StratagemItem } from '@/features/stratagems/StratagemItem'
 import { useTexts } from '@/i18n'
 import { AbilityCard } from './AbilityCard'
-import { PrintedStratagem } from './PrintedStratagem'
+import { PrintedDetails } from './PrintedDetails'
+import { CheckCost, PrintedCost, PrintedStratagem } from './PrintedStratagem'
 
 type Props = { detachment: Detachment }
 
@@ -38,16 +39,21 @@ export function DetachmentCard({ detachment }: Props) {
           <ul className="flex flex-col gap-3">
             {detachment.stratagems.map((stratagem) =>
               stratagem.advice ? (
-                stratagem.certain ? (
-                  <StratagemItem key={stratagem.name} advice={stratagem.advice} />
-                ) : (
-                  <li key={stratagem.name} className="flex flex-col gap-1.5">
-                    <ul>
-                      <StratagemItem advice={stratagem.advice} />
-                    </ul>
-                    <p className="text-sm text-soft">{texts.checkCost}</p>
-                  </li>
-                )
+                <li key={stratagem.name} className="flex flex-col gap-1.5">
+                  <ul>
+                    <StratagemItem advice={stratagem.advice} />
+                  </ul>
+                  <CheckCost stratagem={stratagem} />
+                  <details className="text-sm">
+                    <summary className="cursor-pointer text-soft underline underline-offset-4">
+                      {texts.printed}
+                    </summary>
+                    <div className="mt-2 flex flex-col gap-1">
+                      <PrintedCost stratagem={stratagem} />
+                      <PrintedDetails stratagem={stratagem} />
+                    </div>
+                  </details>
+                </li>
               ) : (
                 <PrintedStratagem key={stratagem.name} stratagem={stratagem} />
               ),

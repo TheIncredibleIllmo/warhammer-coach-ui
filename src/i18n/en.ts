@@ -321,6 +321,7 @@ export const en = {
     when: 'When:',
     target: 'Target:',
     effect: 'Effect:',
+    printed: 'As printed in your codex',
     others: 'Other detachments in your codex',
     othersNote: 'You do not use these now. The words are those of your codex, in English.',
     armyRules: 'Rules for the whole army',

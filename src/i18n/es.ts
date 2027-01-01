@@ -325,6 +325,7 @@ export const es: Texts = {
     when: 'Cuándo:',
     target: 'Objetivo:',
     effect: 'Efecto:',
+    printed: 'Como aparece en tu códex',
     others: 'Otros destacamentos de tu códex',
     othersNote: 'Ahora no los usas. Son las palabras de tu códex, en inglés.',
     armyRules: 'Reglas para todo el ejército',
