@@ -303,6 +303,8 @@ export const en = {
     secondariesNote: 'Extra points beside your mission. Open one to see how it scores.',
     source:
       'Missions and maps come from a fan site. They were not compared with the official cards yet, so check yours.',
+    territory:
+      'Your territory is your half of the table, and your deployment zone is only a part of it. On the map a dashed line separates the two halves.',
   },
   detachments: {
     title: 'Your detachments',

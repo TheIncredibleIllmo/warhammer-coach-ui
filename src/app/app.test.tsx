@@ -776,6 +776,7 @@ it('shows the mission, the tables and the moves once the player picks an opponen
 
   expect(await screen.findByText(/Your list plays Guard the Pier/)).toBeInTheDocument()
   expect(screen.getByText(/come from a fan site/)).toBeVisible()
+  expect(screen.getByText(/territory is your half of the table/)).toBeVisible()
   expect(screen.queryByText('Quiet Night')).not.toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: 'Steal the Boats' }))
@@ -830,4 +831,5 @@ it('keeps the secondary missions when there are none for the plan, without blami
   expect(screen.getByRole('link', { name: 'All units' })).toHaveAttribute('href', '/units')
   expect(screen.queryByText('Secondary missions')).not.toBeInTheDocument()
   expect(screen.queryByText(/come from a fan site/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/territory/)).not.toBeInTheDocument()
 })
