@@ -11,7 +11,7 @@ function flatten(value: unknown, path = ''): [string, string][] {
 }
 
 /** Words that are the same in both languages. */
-const same = ['.practice.goal']
+const same = ['.practice.goal', '.enemies.carries']
 
 describe('texts', () => {
   it('exist in both languages, and none was left in English', () => {
@@ -44,4 +44,22 @@ it.each([
   [[], 'en-US'],
 ])('picks the first language of the browser it speaks: %j', (wanted, expected) => {
   expect(pickLanguage(wanted)).toBe(expected)
+})
+
+describe('dice notation', () => {
+  const weapon = { attacks: 'D6', strength: 4, ap: 0, damage: 'D3+1' }
+
+  it('says in words what D6 and D3+1 roll, in both languages', () => {
+    const english = en.enemies.hits(weapon)
+    const spanish = es.enemies.hits(weapon)
+
+    expect(english).toContain('D6 (roll 1 dice from 1 to 6)')
+    expect(english).toContain('D3+1 (roll 1 dice from 1 to 3, then add 1)')
+    expect(spanish).toContain('D6 (tira 1 dado del 1 al 6)')
+    expect(spanish).toContain('D3+1 (tira 1 dado del 1 al 3, y suma 1)')
+  })
+
+  it('adds nothing to a fixed number', () => {
+    expect(en.enemies.hits({ ...weapon, attacks: '2', damage: '1' })).not.toContain('roll')
+  })
 })

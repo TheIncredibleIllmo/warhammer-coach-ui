@@ -1,3 +1,10 @@
+/** D6 and D3+1 in words: roll 1 dice from 1 to 6, then add the number. Nothing for a fixed damage. */
+function rollOf(damage: string) {
+  const roll = /^D(\d+)(?:\+(\d+))?$/.exec(damage)
+  if (!roll) return ''
+  return ` (roll 1 dice from 1 to ${roll[1]}${roll[2] ? `, then add ${roll[2]}` : ''})`
+}
+
 /** Every text the app itself writes. The API sends its own texts in the same language. */
 export const en = {
   app: {
@@ -281,6 +288,43 @@ export const en = {
     ready: 'Ready',
     watchOut: 'Watch out',
     units: 'Units that help:',
+  },
+  enemies: {
+    title: 'Know your enemy',
+    link: 'Know your enemy',
+    intro:
+      'These are typical armies you may meet. Open one to see what to watch out for, and which of your squads and vehicles hurts each enemy most.',
+    loading: 'Looking across the table…',
+    failed: 'The enemy armies did not load. The app’s server isn’t answering. Tap Try again.',
+    missing: 'We do not know this army. Go back and pick one from the list.',
+    all: 'All enemy armies',
+    size: (units: number) => `${units} ${units === 1 ? 'unit' : 'units'}`,
+    invented: 'This army is invented. Real ones show up here once their datasheets are in your library.',
+    source:
+      'These numbers come from a fan site. Nobody has compared them with the printed datasheets yet. Ask your opponent to show you theirs.',
+    average:
+      'The damage is an average with everything in range. It leaves out cover and the special abilities of the enemy.',
+    facts: (models: number, wounds: number) =>
+      `${models} ${models === 1 ? 'model' : 'models'}, ${wounds} ${wounds === 1 ? 'wound' : 'wounds'} in total`,
+    watchOut: 'Watch out',
+    answer: 'Most damage on average',
+    second: 'Also strong',
+    usually: (answer: { name: string; melee: boolean; wounds: number; of: number }) =>
+      `On average, ${answer.name} removes ${answer.wounds || 'less than 1'} of this enemy’s ${answer.of} ${answer.of === 1 ? 'wound' : 'wounds'} in one turn, ${answer.melee ? 'in combat' : 'when it shoots with all its guns'}.`,
+    job: (job: string) => `Its job in your plan: ${job}`,
+    notCounted: 'It can do even more: this number leaves out a special ability of its weapons.',
+    nobody: 'We could not work out how much your squads and vehicles hurt it.',
+    tryIt: (weapon: string) => `Try it with ${weapon}`,
+    tryWith: (weapon: string, yours: string, enemy: string) =>
+      `Try it with ${weapon}: ${yours} against ${enemy}`,
+    lit: { M: 'move', T: 'toughness', W: 'wounds each' } as Record<string, string>,
+    numbers: 'All its numbers and weapons',
+    weapons: 'Its weapons',
+    carries: (name: string, count: number) => (count === 1 ? name : `${count} × ${name}`),
+    reach: (range: number) => (range === 0 ? 'In combat' : `Up to ${range}" away`),
+    hits: (weapon: { attacks: string; strength: number; ap: number; damage: string }) =>
+      `${weapon.attacks}${rollOf(weapon.attacks)} ${weapon.attacks === '1' ? 'attack' : 'attacks'}, strength ${weapon.strength}, ${weapon.ap === 0 ? 'does not weaken armor' : `makes your save ${weapon.ap} worse`}, damage ${weapon.damage}${rollOf(weapon.damage)}`,
+    abilities: 'Special abilities, not counted here:',
   },
   battlefield: {
     title: 'Your battlefield',

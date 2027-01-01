@@ -1,5 +1,12 @@
 import type { Texts } from './en'
 
+/** D6 and D3+1 in words, as in en.ts. Nothing for a fixed damage. */
+function rollOf(damage: string) {
+  const roll = /^D(\d+)(?:\+(\d+))?$/.exec(damage)
+  if (!roll) return ''
+  return ` (tira 1 dado del 1 al ${roll[1]}${roll[2] ? `, y suma ${roll[2]}` : ''})`
+}
+
 /** Latin American Spanish, with "tú". Names printed in the English books stay in English. */
 export const es: Texts = {
   app: {
@@ -285,6 +292,44 @@ export const es: Texts = {
     ready: 'Lista',
     watchOut: 'Ojo',
     units: 'Unidades que ayudan:',
+  },
+  enemies: {
+    title: 'Conoce a tu enemigo',
+    link: 'Conoce a tu enemigo',
+    intro:
+      'Estos son ejércitos típicos que te puedes encontrar. Abre uno para ver con qué tener cuidado. También verás qué escuadra o vehículo tuyo le hace más daño a cada enemigo.',
+    loading: 'Mirando al otro lado de la mesa…',
+    failed: 'Los ejércitos enemigos no cargaron. El servidor de la app no responde. Toca Intentar de nuevo.',
+    missing: 'No conocemos este ejército. Vuelve y elige uno de la lista.',
+    all: 'Todos los ejércitos enemigos',
+    size: (units: number) => `${units} ${units === 1 ? 'unidad' : 'unidades'}`,
+    invented:
+      'Este ejército es inventado. Los reales aparecen aquí cuando sus hojas de datos están en tu biblioteca.',
+    source:
+      'Estos números vienen de un sitio de fans. Nadie los ha comparado todavía con las hojas de datos impresas. Pídele a tu rival que te enseñe las suyas.',
+    average:
+      'El daño es un promedio con todo a su alcance. Deja fuera la cobertura y las habilidades especiales del enemigo.',
+    facts: (models: number, wounds: number) =>
+      `${models} ${models === 1 ? 'miniatura' : 'miniaturas'}, ${wounds} ${wounds === 1 ? 'herida' : 'heridas'} en total`,
+    watchOut: 'Ojo',
+    answer: 'Más daño en promedio',
+    second: 'También es fuerte',
+    usually: (answer: { name: string; melee: boolean; wounds: number; of: number }) =>
+      `En promedio, ${answer.name} le quita ${answer.wounds || 'menos de 1'} de sus ${answer.of} ${answer.of === 1 ? 'herida' : 'heridas'} en un turno, ${answer.melee ? 'en combate' : 'al disparar con todas sus armas'}.`,
+    job: (job: string) => `Su tarea en tu plan: ${job}`,
+    notCounted: 'Puede hacer todavía más: este número no cuenta una habilidad especial de sus armas.',
+    nobody: 'No pudimos calcular cuánto daño le hacen tus escuadras y vehículos.',
+    tryIt: (weapon: string) => `Pruébalo con ${weapon}`,
+    tryWith: (weapon: string, yours: string, enemy: string) =>
+      `Pruébalo con ${weapon}: ${yours} contra ${enemy}`,
+    lit: { M: 'movimiento', T: 'resistencia', W: 'heridas cada una' } as Record<string, string>,
+    numbers: 'Todos sus números y armas',
+    weapons: 'Sus armas',
+    carries: (name: string, count: number) => (count === 1 ? name : `${count} × ${name}`),
+    reach: (range: number) => (range === 0 ? 'En combate' : `Hasta ${range}" de distancia`),
+    hits: (weapon: { attacks: string; strength: number; ap: number; damage: string }) =>
+      `${weapon.attacks}${rollOf(weapon.attacks)} ${weapon.attacks === '1' ? 'ataque' : 'ataques'}, fuerza ${weapon.strength}, ${weapon.ap === 0 ? 'no debilita la armadura' : `empeora tu salvación en ${weapon.ap}`}, daño ${weapon.damage}${rollOf(weapon.damage)}`,
+    abilities: 'Habilidades especiales que no contamos aquí:',
   },
   battlefield: {
     title: 'Tu campo de batalla',
