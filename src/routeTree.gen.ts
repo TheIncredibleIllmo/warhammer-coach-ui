@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DetachmentsRouteImport } from './routes/detachments'
 import { Route as ListRouteImport } from './routes/list'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as PlayerRouteImport } from './routes/player'
@@ -23,6 +24,11 @@ import { Route as UnitsIdRouteImport } from './routes/units.$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DetachmentsRoute = DetachmentsRouteImport.update({
+  id: '/detachments',
+  path: '/detachments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ListRoute = ListRouteImport.update({
@@ -73,6 +79,7 @@ const UnitsIdRoute = UnitsIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/detachments': typeof DetachmentsRoute
   '/list': typeof ListRoute
   '/plan': typeof PlanRoute
   '/player': typeof PlayerRoute
@@ -85,6 +92,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/detachments': typeof DetachmentsRoute
   '/list': typeof ListRoute
   '/plan': typeof PlanRoute
   '/player': typeof PlayerRoute
@@ -98,6 +106,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/detachments': typeof DetachmentsRoute
   '/list': typeof ListRoute
   '/plan': typeof PlanRoute
   '/player': typeof PlayerRoute
@@ -112,6 +121,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/detachments'
     | '/list'
     | '/plan'
     | '/player'
@@ -124,6 +134,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/detachments'
     | '/list'
     | '/plan'
     | '/player'
@@ -136,6 +147,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/detachments'
     | '/list'
     | '/plan'
     | '/player'
@@ -149,6 +161,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DetachmentsRoute: typeof DetachmentsRoute
   ListRoute: typeof ListRoute
   PlanRoute: typeof PlanRoute
   PlayerRoute: typeof PlayerRoute
@@ -167,6 +180,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/detachments': {
+      id: '/detachments'
+      path: '/detachments'
+      fullPath: '/detachments'
+      preLoaderRoute: typeof DetachmentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/list': {
@@ -237,6 +257,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DetachmentsRoute: DetachmentsRoute,
   ListRoute: ListRoute,
   PlanRoute: PlanRoute,
   PlayerRoute: PlayerRoute,

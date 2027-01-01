@@ -36,6 +36,9 @@ export type PlanJob = Schemas['Job']
 export type PlanRole = Schemas['Role']
 export type PlanCheck = Schemas['Check']
 export type StratagemAdvice = Schemas['StratagemAdvice']
+export type Codex = Schemas['GetCodexResponse']
+export type Detachment = Schemas['Detachment']
+export type PrintedStratagem = Schemas['PrintedStratagem']
 /** The units and the weapon of a lesson. The API picks them when they are left out. */
 export type Attack = Partial<Omit<Choice, 'melee'>>
 
@@ -79,5 +82,6 @@ export const api = {
     await http.delete('/army/list')
   },
   plan: async () => (await http.get<Plan>('/army/plan')).data,
+  codex: async () => (await http.get<Codex>('/codex')).data,
   stratagems: async () => (await http.get<StratagemAdvice[]>('/stratagems')).data,
 }

@@ -7,7 +7,7 @@ import { useTexts } from '@/i18n'
 
 export function UnitsPage() {
   const army = useQuery(armyQuery)
-  const { app, units: texts } = useTexts()
+  const { app, detachments, units: texts } = useTexts()
 
   if (army.isPending) return <p role="status">{texts.loading}</p>
   if (army.isError) return <Notice message={texts.failed} onRetry={() => army.refetch()} />
@@ -29,6 +29,12 @@ export function UnitsPage() {
             className="inline-flex min-h-11 items-center text-accent underline underline-offset-4 hover:text-bright"
           >
             {texts.changeList}
+          </Link>
+          <Link
+            to="/detachments"
+            className="inline-flex min-h-11 items-center text-accent underline underline-offset-4 hover:text-bright"
+          >
+            {detachments.link}
           </Link>
         </div>
         {!army.data.isYours ? <p className="max-w-prose text-soft">{texts.practice}</p> : null}

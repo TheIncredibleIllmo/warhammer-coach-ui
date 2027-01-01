@@ -1,5 +1,6 @@
 import { delay, HttpResponse, http } from 'msw'
 import type { Place } from '@/api/client'
+import { codex } from './codex'
 import {
   answers,
   formats,
@@ -113,6 +114,7 @@ export function handlers() {
       currentPlan = practicePlan
       return new HttpResponse(null, { status: 204 })
     }),
+    http.get('/api/codex', () => HttpResponse.json(codex)),
     http.get('/api/stratagems', () => HttpResponse.json(stratagems)),
   ]
 }
