@@ -39,7 +39,7 @@ Crowd.test('Shows the crowd summary and first answer', async ({ canvas }) => {
   await expect(within(card).getByText('20 models, 20 wounds in total')).toBeInTheDocument()
   await expect(within(card).getByText('Most damage on average')).toBeInTheDocument()
   await expect(
-    within(card).getByRole('link', { name: 'Try this attack: Line Squad against Tide Crew' }),
+    within(card).getByRole('link', { name: 'Try it with Long Rifle: Line Squad against Tide Crew' }),
   ).toBeInTheDocument()
 })
 
@@ -47,6 +47,15 @@ CraneWithTwoAnswers.test('Shows the lit stat and both answers', async ({ canvas 
   const card = canvas.getByRole('article', { name: 'Harbor Crane' })
   const [lit] = within(card).getAllByText('10')
   await expect(lit).toBeVisible()
+  await expect(within(card).getByText('toughness')).toBeVisible()
   await expect(within(card).getByText('Most damage on average')).toBeInTheDocument()
   await expect(within(card).getByText('Also strong')).toBeInTheDocument()
+})
+
+CraneWithTwoAnswers.test('Shows the weapons when details open', async ({ canvas, userEvent }) => {
+  const card = within(canvas.getByRole('article', { name: 'Harbor Crane' }))
+  await userEvent.click(card.getByText('All its numbers and weapons'))
+
+  const weapons = within(card.getByRole('list', { name: 'Its weapons' }))
+  await expect(weapons.getByText('Winch Gun')).toBeVisible()
 })

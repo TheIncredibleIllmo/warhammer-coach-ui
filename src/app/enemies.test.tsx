@@ -37,10 +37,12 @@ it('shows what to watch out for and who does the most damage', async () => {
   expect(crew.getByText('There are many of them. Use weapons with many attacks.')).toBeInTheDocument()
   expect(crew.getByText('Most damage on average')).toBeInTheDocument()
   expect(
-    crew.getByText('On average, Line Squad removes 7 of this enemy’s 20 wounds in one turn, by shooting.'),
+    crew.getByText(
+      'On average, Line Squad removes 7 of this enemy’s 20 wounds in one turn, when it shoots with all its guns.',
+    ),
   ).toBeInTheDocument()
-  expect(crew.getByText('Its job in your plan: Hold')).toBeInTheDocument()
-  expect(crew.queryByText(/Not counted:/)).not.toBeInTheDocument()
+  expect(crew.getByRole('link', { name: 'Its job in your plan: Hold' })).toHaveAttribute('href', '/plan')
+  expect(crew.queryByText(/It can do even more/)).not.toBeInTheDocument()
   expect(crew.queryByText('Also strong')).not.toBeInTheDocument()
 })
 
@@ -50,10 +52,31 @@ it('keeps the numbers and the abilities folded', async () => {
   const crew = within(await card('Tide Crew'))
   expect(crew.getByText('How far the unit moves.')).not.toBeVisible()
 
-  await user.click(crew.getByText('All its numbers'))
+  await user.click(crew.getByText('All its numbers and weapons'))
 
   expect(crew.getByText('How far the unit moves.')).toBeVisible()
   expect(crew.getByText('Sea Legs')).toBeVisible()
+})
+
+it('shows what the weapons of an enemy do to you', async () => {
+  const user = userEvent.setup()
+  open('/enemies/dockers')
+  const crane = within(await card('Harbor Crane'))
+  await user.click(crane.getByText('All its numbers and weapons'))
+
+  const [gun, hook] = within(crane.getByRole('list', { name: 'Its weapons' })).getAllByRole('listitem')
+  expect(gun).toHaveTextContent('Winch Gun')
+  expect(gun).toHaveTextContent('Up to 36" away')
+  expect(gun).toHaveTextContent('D6 attacks, strength 9, makes your save 2 worse, damage D3+1')
+  expect(hook).toHaveTextContent('In combat')
+
+  const crew = within(await card('Tide Crew'))
+  await user.click(crew.getByText('All its numbers and weapons'))
+  expect(crew.getByText('20 × Boat Hook')).toBeVisible()
+  expect(crew.getByText('2 attacks, strength 3, does not weaken armor, damage 1')).toBeVisible()
+
+  const ship = within(await card('Ghost Ship'))
+  expect(ship.queryByRole('list', { name: 'Its weapons' })).not.toBeInTheDocument()
 })
 
 it('shows the number behind a danger without opening anything', async () => {
@@ -62,6 +85,7 @@ it('shows the number behind a danger without opening anything', async () => {
 
   const [lit] = crane.getAllByText('10')
   expect(lit).toBeVisible()
+  expect(crane.getByText('toughness')).toBeVisible()
 })
 
 it('names a second unit and what the average leaves out', async () => {
@@ -69,18 +93,17 @@ it('names a second unit and what the average leaves out', async () => {
   const crane = within(await card('Harbor Crane'))
 
   expect(crane.getByText('Also strong')).toBeInTheDocument()
-  expect(crane.getByText('Could do even more. Not counted: MELTA 2, HEAVY.')).toBeInTheDocument()
+  expect(crane.getByText(/^It can do even more/)).toBeInTheDocument()
+  expect(crane.queryByText(/MELTA/)).not.toBeInTheDocument()
 })
 
 it('opens the lesson with both units, only when it can show the weapon', async () => {
   const user = userEvent.setup()
   open('/enemies/dockers')
   const crane = within(await card('Harbor Crane'))
-  expect(
-    crane.queryByRole('link', { name: 'Try this attack: Shield Squad against Harbor Crane' }),
-  ).not.toBeInTheDocument()
+  expect(crane.queryByRole('link', { name: /Shield Squad against Harbor Crane/ })).not.toBeInTheDocument()
 
-  const link = crane.getByRole('link', { name: 'Try this attack: Iron Walker against Harbor Crane' })
+  const link = crane.getByRole('link', { name: 'Try it with Twin Cannon: Iron Walker against Harbor Crane' })
   const url = new URL(link.getAttribute('href') ?? '', 'http://app')
   expect(url.pathname).toBe('/lesson/shoot')
   expect(Object.fromEntries(url.searchParams)).toEqual({
@@ -105,10 +128,10 @@ it('does not promise a wound when the average is lower', () => {
   const answer = { name: 'Line Squad', melee: false, wounds: 0, of: 12 }
 
   expect(en.enemies.usually(answer)).toBe(
-    'On average, Line Squad removes less than 1 of this enemy’s 12 wounds in one turn, by shooting.',
+    'On average, Line Squad removes less than 1 of this enemy’s 12 wounds in one turn, when it shoots with all its guns.',
   )
   expect(es.enemies.usually(answer)).toBe(
-    'En promedio, Line Squad le quita menos de 1 de sus 12 heridas en un turno, al disparar.',
+    'En promedio, Line Squad le quita menos de 1 de sus 12 heridas en un turno, al disparar con todas sus armas.',
   )
 })
 

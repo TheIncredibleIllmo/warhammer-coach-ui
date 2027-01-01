@@ -8,6 +8,10 @@ import { UnitCard } from './UnitCard'
 
 type Props = { lesson: Lesson; saving?: boolean; onMove: (place: Place) => void; onFinish: () => void }
 
+/** On a phone your two units share a row, and the enemy gets its own. */
+const threeUnits =
+  'grid grid-cols-2 gap-3 sm:grid-cols-3 [&>:last-child]:col-span-2 sm:[&>:last-child]:col-span-1'
+
 /** Which numbers on a unit card this step talks about. */
 function litOn(unit: { of: string; enemy: boolean; stats: Actor['stats'] }, { look = [] }: Step) {
   return unit.stats
@@ -68,16 +72,20 @@ export function LessonPlayer({ lesson, saving, onMove, onFinish }: Props) {
       </div>
 
       {cast.length > 0 ? (
-        <div className="flex gap-3">
-          {cast.map((unit, side) => (
-            <UnitCard
-              key={`${side === 0 ? 'you' : 'enemy'}-${unit.id}`}
-              unit={unit}
-              enemy={side > 0}
-              fallen={side === cast.length - 1 ? fallen : 0}
-              lit={litOn({ of: unit.name, enemy: side > 0, stats: unit.stats }, step)}
-            />
-          ))}
+        <div className={cast.length > 2 ? threeUnits : 'flex gap-3'}>
+          {cast.map((unit, at) => {
+            // Yours come first. The enemy is the last one, and only it loses models.
+            const enemy = at > 0 && at === cast.length - 1
+            return (
+              <UnitCard
+                key={`${enemy ? 'enemy' : 'you'}-${unit.id}`}
+                unit={unit}
+                enemy={enemy}
+                fallen={enemy || cast.length === 1 ? fallen : 0}
+                lit={litOn({ of: unit.name, enemy, stats: unit.stats }, step)}
+              />
+            )
+          })}
         </div>
       ) : null}
 

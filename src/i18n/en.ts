@@ -286,7 +286,7 @@ export const en = {
     title: 'Know your enemy',
     link: 'Know your enemy',
     intro:
-      'These are typical armies you may meet. Open one to see what to watch out for, and which of your units hurts each enemy most.',
+      'These are typical armies you may meet. Open one to see what to watch out for, and which of your squads and vehicles hurts each enemy most.',
     loading: 'Looking across the table…',
     failed: 'The enemy armies did not load. The app’s server isn’t answering. Tap Try again.',
     all: 'All enemy armies',
@@ -302,13 +302,20 @@ export const en = {
     answer: 'Most damage on average',
     second: 'Also strong',
     usually: (answer: { name: string; melee: boolean; wounds: number; of: number }) =>
-      `On average, ${answer.name} removes ${answer.wounds || 'less than 1'} of this enemy’s ${answer.of} ${answer.of === 1 ? 'wound' : 'wounds'} in one turn, ${answer.melee ? 'in combat' : 'by shooting'}.`,
+      `On average, ${answer.name} removes ${answer.wounds || 'less than 1'} of this enemy’s ${answer.of} ${answer.of === 1 ? 'wound' : 'wounds'} in one turn, ${answer.melee ? 'in combat' : 'when it shoots with all its guns'}.`,
     job: (job: string) => `Its job in your plan: ${job}`,
-    notCounted: (names: string) => `Could do even more. Not counted: ${names}.`,
+    notCounted: 'It can do even more: this number leaves out a special ability of its weapons.',
     nobody: 'We could not work out how much your squads and vehicles hurt it.',
-    tryIt: 'Try this attack',
-    tryWith: (yours: string, enemy: string) => `Try this attack: ${yours} against ${enemy}`,
-    numbers: 'All its numbers',
+    tryIt: (weapon: string) => `Try it with ${weapon}`,
+    tryWith: (weapon: string, yours: string, enemy: string) =>
+      `Try it with ${weapon}: ${yours} against ${enemy}`,
+    lit: { M: 'move', T: 'toughness', W: 'wounds each' } as Record<string, string>,
+    numbers: 'All its numbers and weapons',
+    weapons: 'Its weapons',
+    carries: (name: string, count: number) => (count === 1 ? name : `${count} × ${name}`),
+    reach: (range: number) => (range === 0 ? 'In combat' : `Up to ${range}" away`),
+    hits: (weapon: { attacks: string; strength: number; ap: number; damage: string }) =>
+      `${weapon.attacks} ${weapon.attacks === '1' ? 'attack' : 'attacks'}, strength ${weapon.strength}, ${weapon.ap === 0 ? 'does not weaken armor' : `makes your save ${weapon.ap} worse`}, damage ${weapon.damage}`,
     abilities: 'Special abilities, not counted here:',
   },
   battlefield: {

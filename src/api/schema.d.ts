@@ -421,7 +421,22 @@ export interface components {
             lit?: null | string;
             stats: components["schemas"]["StatLine"][];
             answers: components["schemas"]["Answer"][];
+            weapons: components["schemas"]["EnemyWeapon"][];
             abilities: string[];
+        };
+        EnemyWeapon: {
+            name: string;
+            melee: boolean;
+            /** Format: int32 */
+            count: number;
+            /** Format: int32 */
+            range: number;
+            attacks: string;
+            /** Format: int32 */
+            strength: number;
+            /** Format: int32 */
+            ap: number;
+            damage: string;
         };
         Enhancement: {
             explained: components["schemas"]["Explained"];

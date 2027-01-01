@@ -39,7 +39,7 @@ function Picker({ army, choice, onStart }: Props & { army: Army }) {
 
   return (
     <div className="mt-3 flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1.25fr)]">
         <Select
           label={picker.unit}
           value={draft.unit}

@@ -15,23 +15,24 @@ function AnswerBlock({ answer, enemy, label }: { answer: EnemyAnswer; enemy: Ene
         {texts.usually({ name: answer.name, melee: answer.melee, wounds: answer.wounds, of: enemy.wounds })}
       </p>
       {Object.hasOwn(plan.roles, answer.role) && Object.hasOwn(roleShapes, answer.role) ? (
-        <span className="inline-flex items-center gap-1.5 text-sm text-soft">
+        <Link
+          to="/plan"
+          className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-soft underline underline-offset-4 hover:text-bright"
+        >
           <RoleIcon role={answer.role} />
           {texts.job(plan.roles[answer.role])}
-        </span>
+        </Link>
       ) : null}
-      {answer.notCounted.length > 0 ? (
-        <p className="text-sm text-soft">{texts.notCounted(answer.notCounted.join(', '))}</p>
-      ) : null}
-      {answer.weapon !== null ? (
+      {answer.notCounted.length > 0 ? <p className="text-sm text-soft">{texts.notCounted}</p> : null}
+      {typeof answer.weapon === 'string' ? (
         <Link
           to="/lesson/$id"
           params={{ id: answer.melee ? 'fight' : 'shoot' }}
           search={{ unit: answer.unit, weapon: answer.weapon, target: enemy.id }}
-          aria-label={texts.tryWith(answer.name, enemy.name)}
+          aria-label={texts.tryWith(answer.weapon, answer.name, enemy.name)}
           className="inline-flex min-h-11 items-center self-start text-accent underline underline-offset-4 hover:text-bright"
         >
-          {texts.tryIt}
+          {texts.tryIt(answer.weapon)}
         </Link>
       ) : null}
     </div>
@@ -69,6 +70,9 @@ export function EnemyCard({ enemy }: { enemy: Enemy }) {
             <span className="font-gauge text-xl font-semibold leading-tight text-bright">
               {litStat.value}
             </span>
+            {Object.hasOwn(texts.lit, litStat.label) ? (
+              <span className="text-xs text-soft">{texts.lit[litStat.label]}</span>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -99,6 +103,23 @@ export function EnemyCard({ enemy }: { enemy: Enemy }) {
             </div>
           ))}
         </dl>
+        {enemy.weapons.length > 0 ? (
+          <div className="mt-3 flex flex-col gap-1">
+            <h3 className="text-sm font-semibold text-soft">{texts.weapons}</h3>
+            <ul aria-label={texts.weapons} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {enemy.weapons.map((weapon) => (
+                <li
+                  key={`${weapon.name}-${weapon.range}`}
+                  className="rounded-lg border border-line bg-panel p-3"
+                >
+                  <p className="font-bold text-bright">{texts.carries(weapon.name, weapon.count)}</p>
+                  <p className="text-sm text-soft">{texts.reach(weapon.range)}</p>
+                  <p className="text-sm text-soft">{texts.hits(weapon)}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {enemy.abilities.length > 0 ? (
           <div className="mt-3 flex flex-col gap-1">
             <p className="text-sm font-semibold text-soft">{texts.abilities}</p>

@@ -1,5 +1,6 @@
 import { expect, fn, within } from 'storybook/test'
 import { shootLesson, turnLesson } from '@/mocks/lessons'
+import { enemyCast } from '@/mocks/opponents'
 import preview from '../../../.storybook/preview'
 import { LessonPlayer } from './LessonPlayer'
 
@@ -12,6 +13,28 @@ export const WithUnits = meta.story({})
 export const TextOnly = meta.story({ args: { lesson: turnLesson } })
 export const HalfWay = meta.story({
   args: { lesson: { ...shootLesson, place: { seed: 1, step: 1, picks: [1], rolled: [0] } } },
+})
+/** A whole turn has two units of yours and one enemy. */
+export const ThreeUnits = meta.story({
+  args: {
+    lesson: {
+      ...shootLesson,
+      cast: [
+        ...shootLesson.cast.slice(0, 1),
+        { ...shootLesson.cast[0], id: 'iron-walker', name: 'Iron Walker' },
+        ...enemyCast.slice(0, 1),
+      ] as typeof shootLesson.cast,
+      place: { seed: 1, step: 1, picks: [1, 1], rolled: [0] },
+    },
+  },
+})
+
+ThreeUnits.test('only the last unit is the enemy, and only it loses models', async ({ canvas }) => {
+  await expect(canvas.getByRole('region', { name: 'Your Line Squad' })).toBeVisible()
+  const second = canvas.getByRole('region', { name: 'Your Iron Walker' })
+  await expect(within(second).queryByText(/left/)).toBeNull()
+  const enemy = canvas.getByRole('region', { name: 'Enemy Tide Crew' })
+  await expect(within(enemy).getByText('18 of 20 left')).toBeVisible()
 })
 
 WithUnits.test('goes step by step: decide, roll, see who falls', async ({ canvas, userEvent, args }) => {

@@ -47,6 +47,7 @@ export type OpponentSummary = Schemas['OpponentSummary']
 export type Opponent = Schemas['GetOpponentResponse']
 export type Enemy = Schemas['Enemy']
 export type EnemyAnswer = Schemas['Answer']
+export type EnemyWeapon = Schemas['EnemyWeapon']
 /** The units and the weapon of a lesson. The API picks them when they are left out. */
 export type Attack = Partial<Omit<Choice, 'melee'>>
 
