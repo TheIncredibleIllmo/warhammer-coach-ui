@@ -15,9 +15,9 @@ export function TableCard({ table, number }: Props) {
       aria-labelledby={headingId}
       className="flex flex-col gap-3 rounded-lg border border-line bg-panel p-4"
     >
-      <h3 id={headingId} className="text-lg font-semibold leading-tight">
+      <h4 id={headingId} className="text-lg font-semibold leading-tight">
         {texts.table(number, deployment)}
-      </h3>
+      </h4>
       {mapFailed ? (
         <p className="text-sm text-soft">{texts.noMap}</p>
       ) : (

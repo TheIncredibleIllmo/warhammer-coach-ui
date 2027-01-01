@@ -712,6 +712,8 @@ export interface components {
             usable: boolean;
             units: string[];
         };
+        /** Format: binary */
+        Stream: string;
         Table: {
             deployment: string;
             map: string;
@@ -1356,6 +1358,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": components["schemas"]["Stream"];
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {

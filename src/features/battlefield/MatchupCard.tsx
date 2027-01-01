@@ -18,7 +18,7 @@ export function MatchupCard({ matchup }: Props) {
         <p className="text-sm font-semibold text-soft">{texts.mission}</p>
         <h2 className="text-2xl font-semibold leading-tight">{mission}</h2>
       </header>
-      <p className="text-xl font-semibold">{texts.scoring}</p>
+      <h3 className="text-xl font-semibold">{texts.scoring}</h3>
       <ScoreList scoring={scoring} />
 
       {example ? (
@@ -31,7 +31,7 @@ export function MatchupCard({ matchup }: Props) {
         </div>
       ) : null}
 
-      {tables.length > 0 ? <p className="text-xl font-semibold">{texts.tables}</p> : null}
+      {tables.length > 0 ? <h3 className="text-xl font-semibold">{texts.tables}</h3> : null}
       {tables.map((table, index) => (
         <TableCard key={table.map} table={table} number={index + 1} />
       ))}

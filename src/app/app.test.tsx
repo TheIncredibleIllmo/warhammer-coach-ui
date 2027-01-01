@@ -781,6 +781,9 @@ it('shows the mission, the tables and the moves once the player picks an opponen
   await user.click(screen.getByRole('button', { name: 'Steal the Boats' }))
   expect(screen.getByRole('button', { name: 'Steal the Boats' })).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByRole('heading', { name: 'Quiet Night' })).toBeVisible()
+  expect(screen.getByRole('heading', { level: 3, name: 'How you score' })).toBeVisible()
+  expect(screen.getByRole('heading', { level: 3, name: 'The tables you can get' })).toBeVisible()
+  expect(screen.getByRole('heading', { level: 4, name: 'Table 1: Long Pier' })).toBeVisible()
   expect(screen.getByText('Victory Points (VP): 2 for each')).toBeVisible()
   expect(screen.getByText('You hold the lighthouse and keep two boats: 7 points.')).toBeVisible()
 
