@@ -310,6 +310,18 @@ it('starts the lesson again with other units', async () => {
   expect(screen.getByRole('button', { name: '3+' })).toBeEnabled()
 })
 
+it('starts the lesson again against a unit of an enemy army', async () => {
+  const user = userEvent.setup()
+  open('/lesson/shoot')
+
+  await user.click(await screen.findByText('Choose other units'))
+  await screen.findByRole('option', { name: 'Tide Crew' })
+  await user.selectOptions(screen.getByLabelText('Enemy'), 'Tide Crew')
+  await user.click(screen.getByRole('button', { name: 'Start with these' }))
+
+  expect(await screen.findByRole('region', { name: 'Enemy Tide Crew' })).toBeInTheDocument()
+})
+
 it('explains a card on request and links its lesson', async () => {
   const user = userEvent.setup()
   open('/train?skill=wound')
