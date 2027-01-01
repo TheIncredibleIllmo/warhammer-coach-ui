@@ -52,7 +52,7 @@ export const OnlyText = meta.story({
 Asking.test(
   'opens help, marks no row, hides roll and reports the pick',
   async ({ canvas, userEvent, args }) => {
-    const help = 'Look for BS on the card of the weapon. That number is what each die must show.'
+    const help = 'Look for BS on the card of the weapon. That number is what each dice must show.'
     await expect(canvas.getByText(help)).not.toBeVisible()
     await userEvent.click(canvas.getByText('Help me'))
     await expect(canvas.getByText(help)).toBeVisible()

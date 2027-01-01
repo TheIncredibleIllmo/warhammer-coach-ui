@@ -22,6 +22,12 @@ describe('texts', () => {
     expect(english.filter(([path, text]) => spanish.get(path) === text && !same.includes(path))).toEqual([])
   })
 
+  it('say dice, also for one, and never die', () => {
+    expect(flatten(en).filter(([, text]) => /\bdie\b/i.test(text))).toEqual([])
+    expect(en.lesson.roll(1)).toBe('Roll 1 dice')
+    expect(en.lesson.rollForOpponent(1)).toBe('Roll for your opponent: 1 dice')
+  })
+
   it('use every value they get in both languages', () => {
     const spanish = new Map(flatten(es))
     const numbers = (text = '') => text.match(/\d+/g)?.sort()
