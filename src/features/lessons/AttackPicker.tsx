@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import type { Army, Attack, Choice } from '@/api/client'
-import { armyQuery } from '@/api/queries'
+import { armyQuery, opponentsQuery } from '@/api/queries'
 import { Button } from '@/components/Button'
 import { inputClass } from '@/components/Field'
 import { Notice } from '@/components/Notice'
@@ -25,6 +25,7 @@ export function AttackPicker({ choice, onStart }: Props) {
 }
 
 function Picker({ army, choice, onStart }: Props & { army: Army }) {
+  const { data: opponents = [] } = useQuery(opponentsQuery)
   const { picker } = useTexts()
   const [draft, setDraft] = useState(choice)
   const weaponsOf = (id: string) =>
@@ -32,10 +33,13 @@ function Picker({ army, choice, onStart }: Props & { army: Army }) {
   const ready = (id: string) => weaponsOf(id).filter((weapon) => !weapon.later)
   const later = weaponsOf(draft.unit).filter((weapon) => weapon.later)
   const same = (['unit', 'weapon', 'target'] as const).every((key) => draft[key] === choice[key])
+  const hasTarget =
+    army.units.some((unit) => unit.id === draft.target) ||
+    opponents.some((opponent) => opponent.units.some((unit) => unit.id === draft.target))
 
   return (
     <div className="mt-3 flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1.25fr)]">
         <Select
           label={picker.unit}
           value={draft.unit}
@@ -63,10 +67,22 @@ function Picker({ army, choice, onStart }: Props & { army: Army }) {
           value={draft.target}
           onChange={(target) => setDraft({ ...draft, target })}
         >
-          {army.units.map((unit) => (
-            <option key={unit.id} value={unit.id}>
-              {unit.name}
-            </option>
+          {hasTarget ? null : <option value={draft.target} hidden />}
+          <optgroup label={picker.yours}>
+            {army.units.map((unit) => (
+              <option key={unit.id} value={unit.id}>
+                {unit.name}
+              </option>
+            ))}
+          </optgroup>
+          {opponents.map((opponent) => (
+            <optgroup key={opponent.id} label={opponent.name}>
+              {opponent.units.map((unit) => (
+                <option key={unit.id} value={unit.id}>
+                  {unit.name}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </Select>
       </div>

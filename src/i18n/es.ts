@@ -92,6 +92,7 @@ export const es: Texts = {
     unit: 'Tu unidad',
     weapon: 'Arma',
     enemy: 'Enemigo',
+    yours: 'Tus propias unidades',
     later: (weapon, reason) => `${weapon}: todavía no. ${reason}`,
     start: 'Empezar con estas',
   },
