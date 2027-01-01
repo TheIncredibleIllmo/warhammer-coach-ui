@@ -214,6 +214,7 @@ export const en = {
     againstAll: 'All of them together, once, against typical targets.',
     againstOne: 'One of them, once, against typical targets.',
     best: 'Best against this',
+    bestMark: '✓ Best',
     notCounted: (names: string) => `Not counted here: ${names}. In a match it can do more.`,
     swaps: 'What you can swap',
     abilities: 'What its abilities do',

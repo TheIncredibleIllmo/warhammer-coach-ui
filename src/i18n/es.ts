@@ -219,6 +219,7 @@ export const es: Texts = {
     againstAll: 'Todas juntas, una vez, contra blancos típicos.',
     againstOne: 'Una sola, una vez, contra blancos típicos.',
     best: 'Mejor contra este',
+    bestMark: '✓ Mejor',
     notCounted: (names) => `Aquí no se cuenta: ${names}. En una partida puede hacer más.`,
     swaps: 'Qué puedes cambiar',
     abilities: 'Qué hacen sus habilidades',
