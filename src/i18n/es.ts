@@ -287,7 +287,7 @@ export const es: Texts = {
     failed: 'El campo de batalla no cargó. Revisa que la API esté encendida.',
     plays: (plan: string) => `Tu lista juega ${plan}. ¿Qué juega tu rival?`,
     pick: 'Pregúntale antes de la partida: está en su lista. Los dos planes juntos deciden tu misión.',
-    unknown: 'No hay misiones ni mesas para el plan de tu lista, así que no hay nada que mostrar aquí.',
+    unknown: 'No hay misión ni mesa para el plan de tu lista. Abajo puedes ver las misiones secundarias.',
     empty: 'Todavía no hay misiones en tu biblioteca, así que aquí no hay nada que mostrar.',
     mission: 'Tu misión',
     scoring: 'Cómo ganas puntos',

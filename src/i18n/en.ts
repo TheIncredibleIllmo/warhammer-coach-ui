@@ -283,7 +283,8 @@ export const en = {
     failed: 'The battlefield did not load. Check that the API is running.',
     plays: (plan: string) => `Your list plays ${plan}. What does your opponent play?`,
     pick: 'Ask before the match: it is on their list. Together both plans decide your mission.',
-    unknown: 'There are no missions and tables for the plan in your list, so there is nothing to show here.',
+    unknown:
+      'There is no mission and no table for the plan in your list. You can still read the secondary missions below.',
     empty: 'There are no missions in your library yet, so there is nothing to show here.',
     mission: 'Your mission',
     scoring: 'How you score',
