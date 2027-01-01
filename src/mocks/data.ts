@@ -1,4 +1,13 @@
-import type { AnswerResult, ArmyList, GameFormat, Plan, Player, Progress, Question } from '@/api/client'
+import type {
+  AnswerResult,
+  ArmyList,
+  GameFormat,
+  Plan,
+  Player,
+  Progress,
+  Question,
+  Swaps,
+} from '@/api/client'
 
 export const player: Player = { callsign: 'Recruit', faction: 'custodes', cardsPerSession: 10 }
 
@@ -27,6 +36,47 @@ export const savedArmyList: ArmyList = {
     { name: 'Vanguard Walker', points: 240, id: 'vanguard-walker' },
     { name: 'Line Squad', points: 180, id: 'line-squad' },
     { name: 'Ridge Riders', points: 150, id: null },
+  ],
+}
+
+/** The practice army gets no ideas: its units are invented. */
+export const noSwaps: Swaps = { spare: null, swaps: [] }
+
+export const savedSwaps: Swaps = {
+  spare: 10,
+  swaps: [
+    {
+      unitId: 'line-squad',
+      unit: 'Line Squad',
+      from: 'Long Rifle',
+      to: 'Rail Lance',
+      count: 1,
+      points: 10,
+      changes: [
+        { target: 'a crowd of light soldiers', before: 1.5, after: 0.9, of: 10 },
+        { target: 'an armored squad', before: 0.6, after: 1.4, of: 10 },
+        { target: 'a big vehicle', before: 0.1, after: 2.8, of: 12 },
+      ],
+      why: 'Better against an armored squad and a big vehicle. Worse against a crowd of light soldiers.',
+      careful: [],
+      notCounted: ['RAPID FIRE 1'],
+    },
+    {
+      unitId: 'vanguard-walker',
+      unit: 'Vanguard Walker',
+      from: null,
+      to: 'Shoulder Rocket',
+      count: 1,
+      points: null,
+      changes: [
+        { target: 'a crowd of light soldiers', before: 0, after: 0, of: 10 },
+        { target: 'an armored squad', before: 0, after: 1.1, of: 10 },
+        { target: 'a big vehicle', before: 0, after: 2.2, of: 12 },
+      ],
+      why: 'Better against an armored squad and a big vehicle.',
+      careful: ['You can fire the Shoulder Rocket only once in the whole battle.'],
+      notCounted: [],
+    },
   ],
 }
 

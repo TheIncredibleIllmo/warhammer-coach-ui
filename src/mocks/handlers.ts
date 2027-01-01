@@ -5,6 +5,7 @@ import { codex } from './codex'
 import {
   answers,
   formats,
+  noSwaps,
   player,
   practiceArmyList,
   practicePlan,
@@ -12,6 +13,7 @@ import {
   questions,
   savedArmyList,
   savedPlan,
+  savedSwaps,
 } from './data'
 import { army, lessons, rule, shootLesson, stratagems, turnLesson, unitGuides } from './lessons'
 import { enemyCast, opponent, opponents } from './opponents'
@@ -106,6 +108,9 @@ export function handlers() {
     http.get('/api/army', () => HttpResponse.json(army)),
     http.get('/api/army/list', () => HttpResponse.json(currentArmyList)),
     http.get('/api/army/plan', () => HttpResponse.json(currentPlan)),
+    http.get('/api/army/swaps', () =>
+      HttpResponse.json(currentArmyList === savedArmyList ? savedSwaps : noSwaps),
+    ),
     http.put('/api/army/list', async ({ request }) => {
       const { text } = (await request.json()) as { text: string }
       if (!text.includes('Points')) {
