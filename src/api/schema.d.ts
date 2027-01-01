@@ -309,6 +309,40 @@ export interface components {
             together?: boolean;
             again?: number[];
         };
+        Example: {
+            text: string;
+            dice?: null | components["schemas"]["ExampleDie"][];
+            bars?: null | components["schemas"]["ExampleBar"][];
+            distance?: null | components["schemas"]["ExampleDistance"];
+        };
+        ExampleBar: {
+            label: string;
+            /** Format: double */
+            value: number;
+            best: boolean;
+        };
+        ExampleDie: {
+            /** Format: int32 */
+            value: number;
+            works: boolean;
+            note: string;
+        };
+        ExampleDistance: {
+            /** Format: double */
+            mark: number;
+            /** Format: double */
+            end: number;
+            near: string;
+            far: string;
+        };
+        Explained: {
+            name: string;
+            means: null | string;
+            rule?: null | string;
+            text?: null | string;
+            weapons: string[];
+            example?: null | components["schemas"]["Example"];
+        };
         Fact: {
             label: string;
             value: string;
@@ -393,6 +427,7 @@ export interface components {
             swaps: string[];
             core: components["schemas"]["Keyword"][];
             abilities: components["schemas"]["Ability"][];
+            explained: components["schemas"]["Explained"][];
         };
         Halfway: {
             /** Format: int32 */
