@@ -28,7 +28,7 @@ export const OnPhone = meta.story({
 Start.test('says who stands where, and measures', async ({ canvas }) => {
   await expect(
     canvas.getByRole('img', {
-      name: 'The table in inches, from your side to theirs. Line Squad: 2. Near objective: 8. Iron Walker: 11. Tide Crew: 26. Middle objective: 28.',
+      name: 'The table in inches, from your side to theirs. Line Squad: 2. Near objective: 8. Iron Walker: 11. Tide Crew: 26. Middle objective: 28. Distance measured: 15 inches.',
     }),
   ).toBeVisible()
   await expect(canvas.getByText('15"')).toBeVisible()
