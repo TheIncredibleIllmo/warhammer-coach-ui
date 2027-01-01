@@ -810,7 +810,7 @@ it('says in words when a map did not load', async () => {
   expect(screen.queryByRole('img')).not.toBeInTheDocument()
 })
 
-it('keeps the secondary missions when the plan of the list is unknown, and says when there is nothing', async () => {
+it('keeps the secondary missions when there are none for the plan, without blaming the list', async () => {
   const user = userEvent.setup()
   server.use(
     http.get('/api/battlefield', () =>
@@ -818,7 +818,7 @@ it('keeps the secondary missions when the plan of the list is unknown, and says 
     ),
   )
   const first = open('/battlefield')
-  expect(await screen.findByText(/does not name a plan we know/)).toBeVisible()
+  expect(await screen.findByText(/no missions and tables for the plan in your list/)).toBeVisible()
   await user.click(screen.getByText('Count the Gulls'))
   expect(screen.getByText('Victory Points (VP): 2 for each, 5 at most')).toBeVisible()
   first.unmount()
