@@ -18,6 +18,8 @@ import { Route as PlayerRouteImport } from './routes/player'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as StratagemsRouteImport } from './routes/stratagems'
 import { Route as TrainRouteImport } from './routes/train'
+import { Route as EnemiesIndexRouteImport } from './routes/enemies.index'
+import { Route as EnemiesIdRouteImport } from './routes/enemies.$id'
 import { Route as LessonIdRouteImport } from './routes/lesson.$id'
 import { Route as UnitsIndexRouteImport } from './routes/units.index'
 import { Route as UnitsIdRouteImport } from './routes/units.$id'
@@ -67,6 +69,16 @@ const TrainRoute = TrainRouteImport.update({
   path: '/train',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnemiesIndexRoute = EnemiesIndexRouteImport.update({
+  id: '/enemies/',
+  path: '/enemies/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnemiesIdRoute = EnemiesIdRouteImport.update({
+  id: '/enemies/$id',
+  path: '/enemies/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LessonIdRoute = LessonIdRouteImport.update({
   id: '/lesson/$id',
   path: '/lesson/$id',
@@ -93,8 +105,10 @@ export interface FileRoutesByFullPath {
   '/practice': typeof PracticeRoute
   '/stratagems': typeof StratagemsRoute
   '/train': typeof TrainRoute
+  '/enemies/$id': typeof EnemiesIdRoute
   '/lesson/$id': typeof LessonIdRoute
   '/units/$id': typeof UnitsIdRoute
+  '/enemies/': typeof EnemiesIndexRoute
   '/units/': typeof UnitsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -107,8 +121,10 @@ export interface FileRoutesByTo {
   '/practice': typeof PracticeRoute
   '/stratagems': typeof StratagemsRoute
   '/train': typeof TrainRoute
+  '/enemies/$id': typeof EnemiesIdRoute
   '/lesson/$id': typeof LessonIdRoute
   '/units/$id': typeof UnitsIdRoute
+  '/enemies': typeof EnemiesIndexRoute
   '/units': typeof UnitsIndexRoute
 }
 export interface FileRoutesById {
@@ -122,8 +138,10 @@ export interface FileRoutesById {
   '/practice': typeof PracticeRoute
   '/stratagems': typeof StratagemsRoute
   '/train': typeof TrainRoute
+  '/enemies/$id': typeof EnemiesIdRoute
   '/lesson/$id': typeof LessonIdRoute
   '/units/$id': typeof UnitsIdRoute
+  '/enemies/': typeof EnemiesIndexRoute
   '/units/': typeof UnitsIndexRoute
 }
 export interface FileRouteTypes {
@@ -138,8 +156,10 @@ export interface FileRouteTypes {
     | '/practice'
     | '/stratagems'
     | '/train'
+    | '/enemies/$id'
     | '/lesson/$id'
     | '/units/$id'
+    | '/enemies/'
     | '/units/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -152,8 +172,10 @@ export interface FileRouteTypes {
     | '/practice'
     | '/stratagems'
     | '/train'
+    | '/enemies/$id'
     | '/lesson/$id'
     | '/units/$id'
+    | '/enemies'
     | '/units'
   id:
     | '__root__'
@@ -166,8 +188,10 @@ export interface FileRouteTypes {
     | '/practice'
     | '/stratagems'
     | '/train'
+    | '/enemies/$id'
     | '/lesson/$id'
     | '/units/$id'
+    | '/enemies/'
     | '/units/'
   fileRoutesById: FileRoutesById
 }
@@ -181,8 +205,10 @@ export interface RootRouteChildren {
   PracticeRoute: typeof PracticeRoute
   StratagemsRoute: typeof StratagemsRoute
   TrainRoute: typeof TrainRoute
+  EnemiesIdRoute: typeof EnemiesIdRoute
   LessonIdRoute: typeof LessonIdRoute
   UnitsIdRoute: typeof UnitsIdRoute
+  EnemiesIndexRoute: typeof EnemiesIndexRoute
   UnitsIndexRoute: typeof UnitsIndexRoute
 }
 
@@ -251,6 +277,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrainRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/enemies/': {
+      id: '/enemies/'
+      path: '/enemies'
+      fullPath: '/enemies/'
+      preLoaderRoute: typeof EnemiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/enemies/$id': {
+      id: '/enemies/$id'
+      path: '/enemies/$id'
+      fullPath: '/enemies/$id'
+      preLoaderRoute: typeof EnemiesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lesson/$id': {
       id: '/lesson/$id'
       path: '/lesson/$id'
@@ -285,8 +325,10 @@ const rootRouteChildren: RootRouteChildren = {
   PracticeRoute: PracticeRoute,
   StratagemsRoute: StratagemsRoute,
   TrainRoute: TrainRoute,
+  EnemiesIdRoute: EnemiesIdRoute,
   LessonIdRoute: LessonIdRoute,
   UnitsIdRoute: UnitsIdRoute,
+  EnemiesIndexRoute: EnemiesIndexRoute,
   UnitsIndexRoute: UnitsIndexRoute,
 }
 export const routeTree = rootRouteImport
