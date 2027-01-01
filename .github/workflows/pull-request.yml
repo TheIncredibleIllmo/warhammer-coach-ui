@@ -77,6 +77,7 @@ jobs:
             1. Read the title and description (`gh pr view`) and the whole diff (`gh pr diff`).
             2. For every file listed in .review/files.txt, open it (a deleted one: read its diff) and read enough around
                the change to judge it: callers, types, tests, and the AGENTS.md that applies to its folder.
+               Generated files, mocks, stories, tests and translations count too: none is too dull to open.
             3. Look for: wrong results and logic errors, unhandled failure and edge cases, security and privacy problems
                (this repository is public), broken rules from AGENTS.md, its Code Review Rules first, behaviour without a
                test, and docs that the change makes wrong.
@@ -88,6 +89,9 @@ jobs:
             what goes wrong and when, and give the fix. .review/comments.jsonl holds the comments already on this pull
             request: do not repeat one. Each inline comment blocks the merge until it is resolved, so put low ones in
             minor_notes instead.
+
+            Before you answer, compare the files you opened with .review/files.txt, and open each one that is missing now.
+            Never list a file that you did not open.
 
             Then answer with: files_reviewed (every path in .review/files.txt that you looked at, exactly as written there),
             findings_posted (the number of inline comments you posted in this run), summary (two to four plain sentences on
