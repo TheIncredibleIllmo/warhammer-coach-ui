@@ -296,6 +296,7 @@ export const en = {
     label: (places: string) => `The table in inches, from your side to theirs. ${places}`,
     at: (name: string, inches: number) => `${name}: ${inches}.`,
     gone: (name: string) => `${name}: nobody left.`,
+    measured: (inches: number) => `Distance measured: ${inches} ${inches === 1 ? 'inch' : 'inches'}.`,
     yours: 'Your side',
     theirs: 'Their side',
   },

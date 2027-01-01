@@ -40,6 +40,8 @@ export function TableStrip({ strip }: { strip: Strip }) {
     .sort((a, b) => a.at - b.at)
     .map(({ name, at, gone }) => (gone ? texts.gone(name) : texts.at(name, at)))
     .join(' ')
+  // The drawing is one picture to a screen reader: the number on the ruler has to be in its name.
+  const measured = measure ? ` ${texts.measured(measure.inches)}` : ''
 
   const ticks: number[] = []
   for (let inches = 6; inches < length; inches += 6) ticks.push(inches)
@@ -54,7 +56,12 @@ export function TableStrip({ strip }: { strip: Strip }) {
         <span>{texts.theirs}</span>
       </div>
 
-      <svg viewBox={`0 0 ${width} 104`} role="img" aria-label={texts.label(places)} className="w-full">
+      <svg
+        viewBox={`0 0 ${width} 104`}
+        role="img"
+        aria-label={`${texts.label(places)}${measured}`}
+        className="w-full"
+      >
         <path d={`M${margin} ${base}H${width - margin}`} className="stroke-soft" />
         {ticks.map((inches) => (
           <path key={inches} d={`M${place(inches)} ${base - 4}v8`} className="stroke-soft/60" />
