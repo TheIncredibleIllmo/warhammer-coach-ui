@@ -57,6 +57,7 @@ export function LessonPlayer({ lesson, saving, onMove, onFinish }: Props) {
   const fallen = soFar((s) => s.fallen)
   const lost = soFar((s) => s.lost)
   const last = index === steps.length - 1
+  const atMost = last ? null : lesson.atMost
   const strip = step.strip && index > 0 && !settled(index) ? standing(steps[index - 1]?.strip) : step.strip
 
   const pick = (choice: string) => {
@@ -76,9 +77,9 @@ export function LessonPlayer({ lesson, saving, onMove, onFinish }: Props) {
       <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-4 text-soft">
           <h1>{lesson.title}</h1>
-          <p>{texts.step(index + 1, steps.length)}</p>
+          <p>{atMost == null ? texts.step(index + 1, steps.length) : texts.stepAtMost(index + 1, atMost)}</p>
         </div>
-        <ProgressBar value={index + 1} goal={steps.length} label={texts.steps} />
+        <ProgressBar value={index + 1} goal={atMost ?? steps.length} label={texts.steps} />
       </div>
 
       {cast.length > 0 ? (

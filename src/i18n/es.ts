@@ -57,6 +57,7 @@ export const es: Texts = {
     notSaved: 'Tu lección no se guardó. Presiona Terminar lección otra vez.',
     all: 'Todas las lecciones',
     step: (step, all) => `Paso ${step} de ${all}`,
+    stepAtMost: (step, most) => `Paso ${step} de ${most} como máximo`,
     steps: 'Pasos',
     back: 'Atrás',
     nextStep: 'Siguiente paso',

@@ -53,6 +53,7 @@ export const en = {
     notSaved: 'Your lesson was not saved. Press Finish lesson again.',
     all: 'All lessons',
     step: (step: number, all: number) => `Step ${step} of ${all}`,
+    stepAtMost: (step: number, most: number) => `Step ${step} of at most ${most}`,
     steps: 'Steps',
     back: 'Back',
     nextStep: 'Next step',

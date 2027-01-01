@@ -5,9 +5,12 @@ import { useTexts } from '@/i18n'
 type Props = { lesson: LessonSummary; number: number; next: boolean }
 
 export function LessonRow({ lesson, number, next }: Props) {
-  const { home } = useTexts()
-  const status = lesson.halfway
-    ? home.halfway(lesson.halfway.step, lesson.halfway.steps)
+  const { home, lesson: texts } = useTexts()
+  const { halfway } = lesson
+  const status = halfway
+    ? halfway.atMost == null
+      ? home.halfway(halfway.step, halfway.steps)
+      : texts.stepAtMost(halfway.step, halfway.atMost)
     : lesson.done
       ? home.rowDone
       : next
