@@ -307,7 +307,7 @@ export const en = {
       'This estimate leaves out terrain and extra distance from advancing. Going around ruins takes longer.',
     secondaries: 'Secondary missions',
     secondariesNote:
-      'Secondary missions can earn you extra points. Open a mission to see how to score. Fixed: you choose two before the battle and keep them. Tactical: you draw two at the start of your Command phase. Your home objective is the one on your side of the table.',
+      'Secondary missions can earn you extra points. Open a mission to see how to score. Fixed and Tactical are two ways to play these missions, with different points. Your mission deck explains both. Your home objective is the one on your side of the table.',
     source:
       'The missions and maps come from a fan site. We compared the mission names with printed cards, but not the points. Check your own cards before you play.',
     territory:

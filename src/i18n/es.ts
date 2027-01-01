@@ -311,7 +311,7 @@ export const es: Texts = {
       'Este cálculo deja fuera el terreno y la distancia extra al avanzar. Tardas más si rodeas las ruinas.',
     secondaries: 'Misiones secundarias',
     secondariesNote:
-      'Las misiones secundarias te pueden dar puntos extra. Abre una misión para ver cómo ganar esos puntos. Fijas: eliges dos antes de la batalla y te quedas con ellas. Tácticas: sacas dos al inicio de tu fase de Mando. Tu objetivo propio es el que está de tu lado de la mesa.',
+      'Las misiones secundarias te pueden dar puntos extra. Abre una misión para ver cómo ganar esos puntos. Fija y Táctica son dos formas de jugar estas misiones, con puntos distintos. Tu mazo de misiones explica las dos. Tu objetivo propio es el que está de tu lado de la mesa.',
     source:
       'Las misiones y los mapas vienen de un sitio de fans. Comparamos los nombres de las misiones con cartas impresas, pero no los puntos. Revisa tus cartas antes de jugar.',
     territory:
