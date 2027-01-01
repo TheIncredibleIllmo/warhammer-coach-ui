@@ -1,4 +1,11 @@
 /** Every text the app itself writes. The API sends its own texts in the same language. */
+/** D6 and D3+1 in words: roll 1 dice from 1 to 6, then add the number. Nothing for a fixed damage. */
+function rollOf(damage: string) {
+  const roll = /^D(\d+)(?:\+(\d+))?$/.exec(damage)
+  if (!roll) return ''
+  return ` (roll 1 dice from 1 to ${roll[1]}${roll[2] ? `, then add ${roll[2]}` : ''})`
+}
+
 export const en = {
   app: {
     name: 'Road to 1000',
@@ -322,7 +329,7 @@ export const en = {
     carries: (name: string, count: number) => (count === 1 ? name : `${count} × ${name}`),
     reach: (range: number) => (range === 0 ? 'In combat' : `Up to ${range}" away`),
     hits: (weapon: { attacks: string; strength: number; ap: number; damage: string }) =>
-      `${weapon.attacks} ${weapon.attacks === '1' ? 'attack' : 'attacks'}, strength ${weapon.strength}, ${weapon.ap === 0 ? 'does not weaken armor' : `makes your save ${weapon.ap} worse`}, damage ${weapon.damage}`,
+      `${weapon.attacks} ${weapon.attacks === '1' ? 'attack' : 'attacks'}, strength ${weapon.strength}, ${weapon.ap === 0 ? 'does not weaken armor' : `makes your save ${weapon.ap} worse`}, damage ${weapon.damage}${rollOf(weapon.damage)}`,
     abilities: 'Special abilities, not counted here:',
   },
   battlefield: {

@@ -114,6 +114,8 @@ it('opens the lesson with both units, only when it can show the weapon', async (
 
   await user.click(link)
   expect(await screen.findByRole('region', { name: 'Enemy Harbor Crane' })).toBeInTheDocument()
+  expect(await screen.findByRole('region', { name: 'Your Iron Walker' })).toBeInTheDocument()
+  expect((await screen.findAllByText('Twin Cannon')).length).toBeGreaterThan(0)
 })
 
 it('says so when no damage could be worked out', async () => {

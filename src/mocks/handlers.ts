@@ -64,15 +64,21 @@ export function handlers() {
     http.get('/api/lessons/:id', ({ params, request }) => {
       const lesson = [turnLesson, shootLesson].find(({ id }) => id === params.id)
       if (!lesson) return new HttpResponse(null, { status: 404 })
-      const wanted = new URL(request.url).searchParams.get('target')
-      const target = [...army.units, ...enemyCast].find(({ id }) => id === wanted)
+      const query = new URL(request.url).searchParams
+      const target = [...army.units, ...enemyCast].find(({ id }) => id === query.get('target'))
+      const attacker = army.units.find(({ id }) => id === query.get('unit')) ?? lesson.cast[0]
       const place = places.get(lesson.id) ?? lesson.place
-      if (!target || !lesson.choice || !lesson.cast[0]) return HttpResponse.json({ ...lesson, place })
+      if (!target || !lesson.choice || !attacker) return HttpResponse.json({ ...lesson, place })
       return HttpResponse.json({
         ...lesson,
         place,
-        cast: [lesson.cast[0], target],
-        choice: { ...lesson.choice, target: target.id },
+        cast: [attacker, target],
+        choice: {
+          ...lesson.choice,
+          unit: attacker.id,
+          weapon: query.get('weapon') ?? lesson.choice.weapon,
+          target: target.id,
+        },
       })
     }),
     http.post('/api/lessons/:id/finish', ({ params }) => {

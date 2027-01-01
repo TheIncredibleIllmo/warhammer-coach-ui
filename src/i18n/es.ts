@@ -1,5 +1,12 @@
 import type { Texts } from './en'
 
+/** D6 and D3+1 in words: tira 1 dados del 1 al 6, y suma el número. Nada para un daño fijo. */
+function rollOf(damage: string) {
+  const roll = /^D(\d+)(?:\+(\d+))?$/.exec(damage)
+  if (!roll) return ''
+  return ` (tira 1 dados del 1 al ${roll[1]}${roll[2] ? `, y suma ${roll[2]}` : ''})`
+}
+
 /** Latin American Spanish, with "tú". Names printed in the English books stay in English. */
 export const es: Texts = {
   app: {
@@ -327,7 +334,7 @@ export const es: Texts = {
     carries: (name: string, count: number) => (count === 1 ? name : `${count} × ${name}`),
     reach: (range: number) => (range === 0 ? 'En combate' : `Hasta ${range}" de distancia`),
     hits: (weapon: { attacks: string; strength: number; ap: number; damage: string }) =>
-      `${weapon.attacks} ${weapon.attacks === '1' ? 'ataque' : 'ataques'}, fuerza ${weapon.strength}, ${weapon.ap === 0 ? 'no debilita la armadura' : `empeora tu salvación en ${weapon.ap}`}, daño ${weapon.damage}`,
+      `${weapon.attacks} ${weapon.attacks === '1' ? 'ataque' : 'ataques'}, fuerza ${weapon.strength}, ${weapon.ap === 0 ? 'no debilita la armadura' : `empeora tu salvación en ${weapon.ap}`}, daño ${weapon.damage}${rollOf(weapon.damage)}`,
     abilities: 'Habilidades especiales que no contamos aquí:',
   },
   battlefield: {
