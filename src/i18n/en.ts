@@ -215,6 +215,8 @@ export const en = {
     againstOne: 'One of them, once, against typical targets.',
     best: 'Best against this',
     bestMark: '✓ Best',
+    distanceName: (line: { mark: number; end: number; near: string; far: string }) =>
+      `0" to ${line.mark}": ${line.near}. ${line.mark}" to ${line.end}": ${line.far}.`,
     notCounted: (names: string) => `Not counted here: ${names}. In a match it can do more.`,
     swaps: 'What you can swap',
     abilities: 'What its abilities do',

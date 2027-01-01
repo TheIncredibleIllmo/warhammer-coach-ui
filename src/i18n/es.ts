@@ -220,6 +220,7 @@ export const es: Texts = {
     againstOne: 'Una sola, una vez, contra blancos típicos.',
     best: 'Mejor contra este',
     bestMark: '✓ Mejor',
+    distanceName: (line) => `0" a ${line.mark}": ${line.near}. ${line.mark}" a ${line.end}": ${line.far}.`,
     notCounted: (names) => `Aquí no se cuenta: ${names}. En una partida puede hacer más.`,
     swaps: 'Qué puedes cambiar',
     abilities: 'Qué hacen sus habilidades',

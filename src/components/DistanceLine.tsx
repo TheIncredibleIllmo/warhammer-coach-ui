@@ -1,6 +1,9 @@
+import { useTexts } from '@/i18n'
+
 type Props = { mark: number; end: number; near: string; far: string }
 
 export function DistanceLine({ mark, end, near, far }: Props) {
+  const { units: texts } = useTexts()
   const nearPct = end > 0 ? Math.min(Math.max((mark / end) * 100, 0), 100) : 0
   const ticks: number[] = []
   for (let d = 6; d < end; d += 6) {
@@ -9,7 +12,7 @@ export function DistanceLine({ mark, end, near, far }: Props) {
 
   return (
     <fieldset
-      aria-label={`0" to ${mark}": ${near}. ${mark}" to ${end}": ${far}.`}
+      aria-label={texts.distanceName({ mark, end, near, far })}
       className="w-full rounded-lg border border-line bg-panel px-4 py-3 font-body"
     >
       <div className="relative h-5 font-gauge text-sm leading-none">

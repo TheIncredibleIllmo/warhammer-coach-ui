@@ -1,4 +1,5 @@
 import { expect } from 'storybook/test'
+import { usePreferences } from '@/app/preferences'
 import preview from '../../.storybook/preview'
 import { DistanceLine } from './DistanceLine'
 
@@ -9,6 +10,17 @@ const meta = preview.meta({
 
 export const HalfRange = meta.story({})
 export const TooClose = meta.story({ args: { mark: 8, end: 24, near: 'Not here', far: 'May land here' } })
+export const HalfRangeSpanish = meta.story({
+  args: { near: '4 dados cada uno', far: '2 dados cada uno' },
+  beforeEach: () => {
+    usePreferences.setState({ language: 'es-419' })
+  },
+})
+
+HalfRangeSpanish.test('names both sides in Spanish, not English', async ({ canvas }) => {
+  const line = canvas.getByRole('group', { name: '0" a 12": 4 dados cada uno. 12" a 24": 2 dados cada uno.' })
+  await expect(line).toHaveTextContent('4 dados cada uno')
+})
 
 HalfRange.test('has both distances and what happens on each side, in words', async ({ canvas }) => {
   const line = canvas.getByRole('group', { name: '0" to 12": 4 dice each. 12" to 24": 2 dice each.' })
