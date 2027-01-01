@@ -306,6 +306,8 @@ export const es: Texts = {
     secondariesNote: 'Puntos extra además de tu misión. Abre una para ver cómo da puntos.',
     source:
       'Las misiones y los mapas vienen de un sitio de fans. Todavía no se compararon con las cartas oficiales, así que revisa las tuyas.',
+    territory:
+      'Tu territorio es tu mitad de la mesa, y tu zona de despliegue es solo una parte de él. En el mapa, una línea punteada separa las dos mitades.',
   },
   detachments: {
     title: 'Tus destacamentos',

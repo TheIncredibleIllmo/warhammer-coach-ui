@@ -44,6 +44,7 @@ export function BattlefieldPage() {
         </Link>
         <h1 className="text-3xl font-semibold leading-tight">{texts.title}</h1>
         <p className="max-w-prose text-sm text-soft">{texts.source}</p>
+        <p className="max-w-prose">{texts.territory}</p>
       </section>
 
       {matchups.length > 0 ? (
