@@ -37,7 +37,7 @@ it('shows what to watch out for and who does the most damage', async () => {
   expect(crew.getByText('There are many of them. Use weapons with many attacks.')).toBeInTheDocument()
   expect(crew.getByText('Most damage on average')).toBeInTheDocument()
   expect(
-    crew.getByText('On average, Line Squad takes 7 of its 20 wounds in one turn, by shooting.'),
+    crew.getByText('On average, Line Squad removes 7 of this enemy’s 20 wounds in one turn, by shooting.'),
   ).toBeInTheDocument()
   expect(crew.getByText('Its job in your plan: Hold')).toBeInTheDocument()
   expect(crew.queryByText(/Not counted:/)).not.toBeInTheDocument()
@@ -105,7 +105,7 @@ it('does not promise a wound when the average is lower', () => {
   const answer = { name: 'Line Squad', melee: false, wounds: 0, of: 12 }
 
   expect(en.enemies.usually(answer)).toBe(
-    'On average, Line Squad takes less than 1 of its 12 wounds in one turn, by shooting.',
+    'On average, Line Squad removes less than 1 of this enemy’s 12 wounds in one turn, by shooting.',
   )
   expect(es.enemies.usually(answer)).toBe(
     'En promedio, Line Squad le quita menos de 1 de sus 12 heridas en un turno, al disparar.',

@@ -302,7 +302,7 @@ export const en = {
     answer: 'Most damage on average',
     second: 'Also strong',
     usually: (answer: { name: string; melee: boolean; wounds: number; of: number }) =>
-      `On average, ${answer.name} takes ${answer.wounds || 'less than 1'} of its ${answer.of} ${answer.of === 1 ? 'wound' : 'wounds'} in one turn, ${answer.melee ? 'in combat' : 'by shooting'}.`,
+      `On average, ${answer.name} removes ${answer.wounds || 'less than 1'} of this enemy’s ${answer.of} ${answer.of === 1 ? 'wound' : 'wounds'} in one turn, ${answer.melee ? 'in combat' : 'by shooting'}.`,
     job: (job: string) => `Its job in your plan: ${job}`,
     notCounted: (names: string) => `Could do even more. Not counted: ${names}.`,
     nobody: 'We could not work out how much your squads and vehicles hurt it.',
