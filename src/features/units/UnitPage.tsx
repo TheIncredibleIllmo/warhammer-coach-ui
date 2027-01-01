@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { isMissing } from '@/api/client'
 import { unitQuery } from '@/api/queries'
 import { Figure } from '@/components/Figure'
+import { Missing } from '@/components/Missing'
 import { Notice } from '@/components/Notice'
 import { useTexts } from '@/i18n'
 import { AbilityCard } from './AbilityCard'
@@ -15,17 +16,7 @@ export function UnitPage({ id }: { id: string }) {
   if (unit.isPending) return <p role="status">{texts.unitLoading}</p>
   if (unit.isError) {
     if (!isMissing(unit.error)) return <Notice message={texts.unitFailed} onRetry={() => unit.refetch()} />
-    return (
-      <div className="flex flex-col gap-3">
-        <Notice message={texts.unitMissing} />
-        <Link
-          to="/units"
-          className="self-start py-2 text-soft underline underline-offset-4 hover:text-bright"
-        >
-          {texts.all}
-        </Link>
-      </div>
-    )
+    return <Missing message={texts.unitMissing} to="/units" back={texts.all} />
   }
 
   const data = unit.data

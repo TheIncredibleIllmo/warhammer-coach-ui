@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { type Attack, api, isMissing, type Place } from '@/api/client'
 import { lessonQuery, lessonsQuery, progressQuery } from '@/api/queries'
 import { Button } from '@/components/Button'
+import { Missing } from '@/components/Missing'
 import { Notice } from '@/components/Notice'
 import { useTexts } from '@/i18n'
 import { AttackPicker } from './AttackPicker'
@@ -52,14 +53,7 @@ export function LessonPage({ id, attack }: { id: string; attack: Attack }) {
 
   if (lesson.isFetching) return <p role="status">{texts.loading}</p>
   if (lesson.isError && isMissing(lesson.error)) {
-    return (
-      <div className="flex flex-col gap-3">
-        <Notice message={texts.missing} />
-        <Link to="/" className="self-start py-2 text-soft underline underline-offset-4 hover:text-bright">
-          {texts.all}
-        </Link>
-      </div>
-    )
+    return <Missing message={texts.missing} to="/" back={texts.all} />
   }
   if (!lesson.data) return <Notice message={texts.failed} onRetry={() => lesson.refetch()} />
 

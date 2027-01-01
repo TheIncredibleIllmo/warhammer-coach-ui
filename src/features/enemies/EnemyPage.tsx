@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { isMissing } from '@/api/client'
 import { opponentQuery } from '@/api/queries'
+import { Missing } from '@/components/Missing'
 import { Notice } from '@/components/Notice'
 import { useTexts } from '@/i18n'
 import { EnemyCard } from './EnemyCard'
@@ -15,17 +16,7 @@ export function EnemyPage({ id }: { id: string }) {
     // An unknown army is not an outage, so it does not offer to try again.
     if (!isMissing(opponent.error))
       return <Notice message={texts.failed} onRetry={() => opponent.refetch()} />
-    return (
-      <div className="flex flex-col gap-3">
-        <Notice message={texts.missing} />
-        <Link
-          to="/enemies"
-          className="self-start py-2 text-soft underline underline-offset-4 hover:text-bright"
-        >
-          {texts.all}
-        </Link>
-      </div>
-    )
+    return <Missing message={texts.missing} to="/enemies" back={texts.all} />
   }
 
   const data = opponent.data
