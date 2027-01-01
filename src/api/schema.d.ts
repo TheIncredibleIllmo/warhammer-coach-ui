@@ -292,6 +292,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/opponents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listOpponents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opponents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getOpponent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -314,6 +346,16 @@ export interface components {
             /** Format: double */
             damage: number;
             best: boolean;
+        };
+        Answer: {
+            unit: string;
+            name: string;
+            melee: boolean;
+            role: components["schemas"]["Role"];
+            /** Format: int32 */
+            wounds: number;
+            notCounted: string[];
+            weapon?: null | string;
         };
         AnswerCardRequest: {
             cardKey: string;
@@ -348,6 +390,8 @@ export interface components {
             weapon: string;
             target: string;
         };
+        /** @enum {unknown} */
+        Danger: "Leader" | "Big" | "FarShot" | "Fast" | "Crowd" | "Tough";
         Detachment: {
             name: string;
             yours: boolean;
@@ -363,6 +407,36 @@ export interface components {
             result: string;
             together?: boolean;
             again?: number[];
+        };
+        Enemy: {
+            id: string;
+            name: string;
+            kind: string;
+            /** Format: int32 */
+            models: number;
+            /** Format: int32 */
+            wounds: number;
+            danger: components["schemas"]["Danger"];
+            watchOut: string;
+            lit?: null | string;
+            stats: components["schemas"]["StatLine"][];
+            answers: components["schemas"]["Answer"][];
+            weapons: components["schemas"]["EnemyWeapon"][];
+            abilities: string[];
+        };
+        EnemyWeapon: {
+            name: string;
+            melee: boolean;
+            /** Format: int32 */
+            count: number;
+            /** Format: int32 */
+            range: number;
+            attacks: string;
+            /** Format: int32 */
+            strength: number;
+            /** Format: int32 */
+            ap: number;
+            damage: string;
         };
         Enhancement: {
             explained: components["schemas"]["Explained"];
@@ -460,6 +534,13 @@ export interface components {
             choice?: null | components["schemas"]["Choice"];
             place: components["schemas"]["Place"];
         };
+        GetOpponentResponse: {
+            id: string;
+            name: string;
+            plays: string;
+            isReal: boolean;
+            units: components["schemas"]["Enemy"][];
+        };
         GetPlanResponse: {
             name: string;
             isYours: boolean;
@@ -552,12 +633,34 @@ export interface components {
             means: string;
             enemy?: boolean;
         };
+        /** @enum {unknown} */
+        Mark: "Holder" | "Fighter" | "Enemy" | "NearObjective" | "MiddleObjective";
         Matchup: {
             opponent: string;
             mission: string;
             scoring: components["schemas"]["Score"][];
             example?: null | components["schemas"]["Example"];
             tables: components["schemas"]["Table"][];
+        };
+        Measure: {
+            from: components["schemas"]["Mark"];
+            to: components["schemas"]["Mark"];
+            /** Format: int32 */
+            inches: number;
+        };
+        OpponentSummary: {
+            id: string;
+            name: string;
+            plays: string;
+            isReal: boolean;
+            units: components["schemas"]["OpponentUnit"][];
+        };
+        OpponentUnit: {
+            id: string;
+            name: string;
+            kind: string;
+            /** Format: int32 */
+            models: number;
         };
         /** @enum {unknown} */
         Picture: "Deployment" | "Coherency" | "Engagement" | "Objective" | "Cover" | "Sight" | "Charge" | "Threat" | "Arrival" | "PileIn" | null;
@@ -667,6 +770,15 @@ export interface components {
             percent: number;
             lesson: string;
         };
+        Spot: {
+            mark: components["schemas"]["Mark"];
+            name: string;
+            /** Format: int32 */
+            at: number;
+            /** Format: int32 */
+            from?: null | number;
+            gone?: boolean;
+        };
         Stat: {
             label: string;
             value: string;
@@ -686,7 +798,10 @@ export interface components {
             roll?: null | components["schemas"]["DiceRoll"];
             /** Format: int32 */
             fallen?: null | number;
+            /** Format: int32 */
+            lost?: null | number;
             picture?: null | components["schemas"]["Picture"];
+            strip?: null | components["schemas"]["Strip"];
             tip?: null | string;
         };
         Stratagem: {
@@ -714,6 +829,12 @@ export interface components {
         };
         /** Format: binary */
         Stream: string;
+        Strip: {
+            /** Format: int32 */
+            length: number;
+            spots: components["schemas"]["Spot"][];
+            measure?: null | components["schemas"]["Measure"];
+        };
         Table: {
             deployment: string;
             map: string;
@@ -1365,6 +1486,57 @@ export interface operations {
                 };
                 content: {
                     "image/png": components["schemas"]["Stream"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    listOpponents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpponentSummary"][];
+                };
+            };
+        };
+    };
+    getOpponent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetOpponentResponse"];
                 };
             };
             /** @description Not Found */

@@ -87,6 +87,7 @@ export const en = {
     unit: 'Your unit',
     weapon: 'Weapon',
     enemy: 'Enemy',
+    yours: 'Your own units',
     later: (weapon: string, reason: string) => `${weapon}: not yet. ${reason}`,
     start: 'Start with these',
   },
