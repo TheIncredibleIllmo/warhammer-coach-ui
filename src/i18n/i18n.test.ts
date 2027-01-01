@@ -55,8 +55,8 @@ describe('dice notation', () => {
 
     expect(english).toContain('D6 (roll 1 dice from 1 to 6)')
     expect(english).toContain('D3+1 (roll 1 dice from 1 to 3, then add 1)')
-    expect(spanish).toContain('D6 (tira 1 dados del 1 al 6)')
-    expect(spanish).toContain('D3+1 (tira 1 dados del 1 al 3, y suma 1)')
+    expect(spanish).toContain('D6 (tira 1 dado del 1 al 6)')
+    expect(spanish).toContain('D3+1 (tira 1 dado del 1 al 3, y suma 1)')
   })
 
   it('adds nothing to a fixed number', () => {

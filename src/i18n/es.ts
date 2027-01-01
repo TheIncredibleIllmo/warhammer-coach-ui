@@ -1,10 +1,10 @@
 import type { Texts } from './en'
 
-/** D6 and D3+1 in words: tira 1 dados del 1 al 6, y suma el número. Nada para un daño fijo. */
+/** D6 and D3+1 in words, as in en.ts. Nothing for a fixed damage. */
 function rollOf(damage: string) {
   const roll = /^D(\d+)(?:\+(\d+))?$/.exec(damage)
   if (!roll) return ''
-  return ` (tira 1 dados del 1 al ${roll[1]}${roll[2] ? `, y suma ${roll[2]}` : ''})`
+  return ` (tira 1 dado del 1 al ${roll[1]}${roll[2] ? `, y suma ${roll[2]}` : ''})`
 }
 
 /** Latin American Spanish, with "tú". Names printed in the English books stay in English. */
