@@ -1,5 +1,6 @@
 import { delay, HttpResponse, http } from 'msw'
 import type { Place } from '@/api/client'
+import { battlefield, tableDrawing } from './battlefield'
 import { codex } from './codex'
 import {
   answers,
@@ -114,6 +115,10 @@ export function handlers() {
       currentPlan = practicePlan
       return new HttpResponse(null, { status: 204 })
     }),
+    http.get('/api/battlefield', () => HttpResponse.json(battlefield)),
+    http.get('/api/battlefield/maps/:id', () =>
+      HttpResponse.text(tableDrawing, { headers: { 'Content-Type': 'image/svg+xml' } }),
+    ),
     http.get('/api/codex', () => HttpResponse.json(codex)),
     http.get('/api/stratagems', () => HttpResponse.json(stratagems)),
   ]
