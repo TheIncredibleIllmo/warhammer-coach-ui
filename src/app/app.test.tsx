@@ -19,7 +19,7 @@ it('plays a drill from the practice page to the debrief', async () => {
 
   await user.click(await screen.findByRole('link', { name: /Wound rolls/ }))
   await user.click(await screen.findByRole('button', { name: '4+' }))
-  expect(await screen.findByText('Not this time. It is 6+')).toBeInTheDocument()
+  expect(await screen.findByText('Not this time. The correct answer is 6+')).toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: 'Next card' }))
   // The answered card slides out first, with its buttons disabled.
@@ -135,7 +135,7 @@ it('saves the place for the units on stage, and says when it could not', async (
 
   server.use(failing('/api/lessons/:id/place'))
   await user.click(screen.getByRole('button', { name: 'Roll 5 dice' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('We could not save where you are.')
+  expect(await screen.findByRole('alert')).toHaveTextContent('The app couldn’t save your place.')
   expect(screen.getByRole('button', { name: 'Next step' })).toBeEnabled()
 
   server.resetHandlers(...handlers())
@@ -391,7 +391,7 @@ it('stops using a saved list only after the second yes', async () => {
   expect(await screen.findByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: 'Stop using this list' }))
-  expect(screen.getByText('Really stop?')).toBeInTheDocument()
+  expect(screen.getByText('Stop using this list?')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'No, keep it' }))
   expect(screen.getByRole('heading', { level: 2, name: 'Iron Vanguard' })).toBeInTheDocument()
 
@@ -408,7 +408,7 @@ it('explains a failed army list load and shows the page on retry', async () => {
   open('/list')
 
   expect(await screen.findByRole('alert')).toHaveTextContent(
-    'Your list did not load. Check that the API is running.',
+    'Your list did not load. The app’s server isn’t answering. Tap Try again.',
   )
   const retry = screen.getByRole('button', { name: 'Try again' })
 
@@ -547,7 +547,7 @@ it('explains a failed plan load and shows the page on retry', async () => {
   open('/plan')
 
   expect(await screen.findByRole('alert')).toHaveTextContent(
-    'Your plan did not load. Check that the API is running.',
+    'Your plan did not load. The app’s server isn’t answering. Tap Try again.',
   )
   const retry = screen.getByRole('button', { name: 'Try again' })
 
@@ -617,7 +617,7 @@ it('shows the rest of a lesson step when its picture is unknown', async () => {
 
   expect(await screen.findByRole('heading', { level: 2, name: 'Roll 1 of 3: to hit' })).toBeInTheDocument()
   expect(
-    screen.getByText('Do you hit at all? Every die that shows this number or more is a hit.'),
+    screen.getByText('Do you hit at all? Every dice that shows this number or more is a hit.'),
   ).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 3, name: 'Which dice hit?' })).toBeInTheDocument()
   expect(screen.queryByRole('img')).not.toBeInTheDocument()
@@ -764,7 +764,7 @@ it('says so when there is no codex, and loads it again after a failure', async (
 
   server.use(http.get('/api/codex', () => HttpResponse.json(noCodex)))
   await user.click(screen.getByRole('button', { name: 'Try again' }))
-  expect(await screen.findByText(/There is no codex in your library yet/)).toBeInTheDocument()
+  expect(await screen.findByText(/Your library has no codex yet/)).toBeInTheDocument()
   expect(screen.queryByText('Other detachments in your codex')).not.toBeInTheDocument()
   expect(screen.queryByText('Rules for the whole army')).not.toBeInTheDocument()
 })
@@ -774,7 +774,7 @@ it('shows the mission, the tables and the moves once the player picks an opponen
   open('/units')
   await user.click(await screen.findByRole('link', { name: 'Your battlefield' }))
 
-  expect(await screen.findByText(/Your list plays Guard the Pier/)).toBeInTheDocument()
+  expect(await screen.findByText(/Your battle plan is Guard the Pier/)).toBeInTheDocument()
   expect(screen.getByText(/come from a fan site/)).toBeVisible()
   expect(screen.getByText(/territory is your half of the table/)).toBeVisible()
   expect(screen.queryByText('Quiet Night')).not.toBeInTheDocument()
@@ -819,15 +819,15 @@ it('keeps the secondary missions when there are none for the plan, without blami
     ),
   )
   const first = open('/battlefield')
-  expect(await screen.findByText(/no mission and no table for the plan in your list/)).toBeVisible()
-  expect(screen.queryByText(/nothing to show/)).not.toBeInTheDocument()
+  expect(await screen.findByText(/no mission or table for your battle plan/)).toBeVisible()
+  expect(screen.queryByText(/Your library has no missions yet/)).not.toBeInTheDocument()
   await user.click(screen.getByText('Count the Gulls'))
   expect(screen.getByText('Victory Points (VP): 2 for each, 5 at most')).toBeVisible()
   first.unmount()
 
   server.use(http.get('/api/battlefield', () => HttpResponse.json(noBattlefield)))
   open('/battlefield')
-  expect(await screen.findByText(/There are no missions in your library yet/)).toBeVisible()
+  expect(await screen.findByText(/Your library has no missions yet/)).toBeVisible()
   expect(screen.getByRole('link', { name: 'All units' })).toHaveAttribute('href', '/units')
   expect(screen.queryByText('Secondary missions')).not.toBeInTheDocument()
   expect(screen.queryByText(/come from a fan site/)).not.toBeInTheDocument()

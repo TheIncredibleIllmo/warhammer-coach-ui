@@ -21,17 +21,18 @@ export const es: Texts = {
     read: 'Leer la regla',
     loading: 'Abriendo tu reglamento…',
     failed: 'No pudimos abrir esta sección. Búscala en tu reglamento.',
-    onlyEnglish: 'Estas son las palabras de tu reglamento, en inglés.',
+    onlyEnglish: 'Esta sección está en inglés, tal como aparece en tu reglamento.',
   },
   home: {
     loading: 'Abriendo tus lecciones…',
-    failed: 'Tus lecciones no cargaron. Revisa que la API esté encendida.',
+    failed: 'Tus lecciones no cargaron. El servidor de la app no responde. Toca Intentar de nuevo.',
     startHere: 'Empieza aquí',
     next: 'Tu próxima lección',
     inProgress: 'Donde te quedaste',
     allDone: 'Todas las lecciones terminadas',
     doneTitle: 'Ya sabes cómo funciona una partida',
-    doneText: 'Repasa con cartas, o juega otra vez cualquier lección con otras unidades.',
+    doneText:
+      'Repasa las reglas con cartas. También puedes volver a jugar cualquier lección con otras unidades.',
     start: 'Empezar lección',
     goOn: 'Continuar lección',
     halfway: (step, all) => `Paso ${step} de ${all}`,
@@ -44,7 +45,7 @@ export const es: Texts = {
   },
   lesson: {
     loading: 'Preparando la mesa…',
-    failed: 'Esta lección no cargó. Revisa que la API esté encendida.',
+    failed: 'Esta lección no cargó. El servidor de la app no responde. Toca Intentar de nuevo.',
     notSaved: 'Tu lección no se guardó. Presiona Terminar lección otra vez.',
     all: 'Todas las lecciones',
     step: (step, all) => `Paso ${step} de ${all}`,
@@ -60,7 +61,8 @@ export const es: Texts = {
     help: 'Ayúdame',
     startOver: 'Empezar esta lección de nuevo',
     resetFailed: 'La lección no se reinició. Intenta de nuevo.',
-    placeNotSaved: 'No pudimos guardar dónde vas. Puedes seguir, pero no cierres la lección todavía.',
+    placeNotSaved:
+      'La app no pudo guardar el paso en el que vas. Puedes seguir. Por ahora, deja abierta la lección.',
     done: (title) => `Lección terminada: ${title}`,
     earned: (xp) => `Ganaste ${xp} XP.`,
     earnedAgain: (xp) => `Ganaste ${xp} XP por repetirla.`,
@@ -70,7 +72,7 @@ export const es: Texts = {
   },
   dice: {
     sum: (sum, needed) => `${sum}, y necesitas ${needed} o más`,
-    legend: (needed) => `✓ muestra ${needed} o más`,
+    legend: (needed) => `✓ muestra una tirada de ${needed} o más`,
     rolledAgain: 'Se tiraron de nuevo',
     reached: (value) => `${value}, alcanza`,
     tooLow: (value) => `${value}, no alcanza`,
@@ -86,7 +88,7 @@ export const es: Texts = {
   picker: {
     title: 'Elegir otras unidades',
     loading: 'Abriendo tu ejército…',
-    failed: 'Tu ejército no cargó. Revisa que la API esté encendida.',
+    failed: 'Tu ejército no cargó. El servidor de la app no responde. Toca Intentar de nuevo.',
     unit: 'Tu unidad',
     weapon: 'Arma',
     enemy: 'Enemigo',
@@ -95,9 +97,9 @@ export const es: Texts = {
   },
   practice: {
     loading: 'Contando tus puntos…',
-    failed: 'Tu progreso no cargó. Revisa que la API esté encendida.',
+    failed: 'Tu progreso no cargó. El servidor de la app no responde. Toca Intentar de nuevo.',
     intro:
-      'Las cartas cortas te ayudan a recordar las reglas. Las que fallas vuelven antes, y cada regla que dominas suma puntos a tu ejército.',
+      'Repasa las reglas con cartas cortas. Las cartas que contestas mal vuelven a salir antes. Cada regla que dominas suma puntos a tu ejército. XP significa puntos de experiencia.',
     goal: (points) => `de ${points} puntos`,
     points: 'Puntos de ejército',
     streak: (streak, best, xp) => `Racha ${streak}, la mejor ${best}, ${xp} XP`,
@@ -111,14 +113,14 @@ export const es: Texts = {
   },
   drill: {
     loading: 'Mezclando las cartas…',
-    failed: 'Las cartas no cargaron. Revisa que la API esté encendida.',
+    failed: 'Las cartas no cargaron. El servidor de la app no responde. Toca Intentar de nuevo.',
     card: (card, all) => `Carta ${card} de ${all}`,
     skipAhead: 'Avanzar solo cuando acierto',
     help: 'Ayuda',
     openLesson: 'Abrir la lección',
     notSaved: 'Esa respuesta no se guardó. Elígela otra vez.',
     right: (streak) => `Correcto. Racha ${streak}`,
-    wrong: (answer) => `Esta vez no. Es ${answer}`,
+    wrong: (answer) => `Esta vez no. La respuesta correcta es ${answer}`,
     seeSteps: 'Verlo paso a paso',
     next: 'Siguiente carta',
     results: 'Ver resultados',
@@ -131,7 +133,7 @@ export const es: Texts = {
   picture: {
     Deployment: {
       label:
-        'La mesa vista desde arriba. Tu zona de despliegue está abajo, la del enemigo arriba, y los objetivos quedan en medio.',
+        'La mesa vista desde arriba. Abajo está tu zona de despliegue, donde colocas tus unidades al inicio. Arriba está la zona enemiga. Los objetivos quedan entre las dos zonas.',
       yours: 'Tu zona',
       theirs: 'Zona enemiga',
       objective: 'Objetivo',
@@ -143,33 +145,35 @@ export const es: Texts = {
     },
     Engagement: {
       label:
-        'Dos miniaturas vistas desde arriba. La enemiga está dentro del círculo de la tuya, así que combaten.',
+        'Dos miniaturas vistas desde arriba. La miniatura enemiga está dentro del círculo que rodea a la tuya. A esa distancia, las miniaturas combaten.',
       yours: 'Tú',
       theirs: 'Enemigo',
       ring: 'Cerca para combatir',
     },
     Objective: {
-      label: 'Un objetivo visto desde arriba. Las miniaturas dentro de su área cuentan, la de afuera no.',
+      label:
+        'Un objetivo visto desde arriba. Para controlar el objetivo, solo cuentan las miniaturas dentro del área marcada.',
       counts: 'Cuenta',
       not: 'No cuenta',
     },
     Cover: {
       label:
-        'Disparas a dos enemigos vistos desde arriba. Uno está al descubierto y el otro detrás de una ruina.',
+        'Disparas a dos enemigos. En esta vista desde arriba, un enemigo está al descubierto. El otro está detrás de una ruina.',
       yours: 'Tú',
       open: 'Al descubierto',
       cover: 'Con cobertura',
       ruin: 'Ruina',
     },
     Charge: {
-      label: 'Tu unidad, una unidad enemiga y la distancia entre ellas, que dos dados deben alcanzar.',
+      label:
+        'Para alcanzar a la unidad enemiga, la suma de los dos dados debe llegar a la distancia marcada.',
       yours: 'Tú',
       theirs: 'Enemigo',
       distance: 'Dos dados deben alcanzar esto',
     },
     Threat: {
       label:
-        'Un enemigo a la izquierda con el alcance de su movimiento y su carga como una flecha. Una de tus miniaturas está al alcance y otra más allá.',
+        'La flecha muestra hasta dónde llega el enemigo de la izquierda si se mueve y carga. Puede alcanzar a una de tus miniaturas. Tu otra miniatura está más lejos.',
       move: 'Su movimiento',
       charge: 'Su carga',
       inReach: 'Al alcance',
@@ -177,18 +181,18 @@ export const es: Texts = {
     },
     Arrival: {
       label:
-        'Un enemigo visto desde arriba con un círculo punteado a su alrededor. Tu miniatura dentro del círculo está demasiado cerca para entrar; la de afuera puede entrar ahí.',
+        'Un círculo punteado rodea al enemigo. Tu miniatura dentro del círculo está demasiado cerca para entrar. La que está afuera sí puede entrar ahí.',
       tooClose: 'Demasiado cerca',
       mayLand: 'Puede entrar aquí',
     },
     PileIn: {
       label:
-        'Dos de tus miniaturas ya están junto a un enemigo. Otras dos detrás tienen flechas cortas hacia el enemigo, hasta 3 pulgadas más cerca.',
+        'Dos de tus miniaturas ya están junto al enemigo. Las flechas muestran que las dos de atrás pueden acercarse hasta 3 pulgadas más al enemigo.',
       note: 'Hasta 3" más cerca',
     },
     Sight: {
       label:
-        'Un enemigo a la izquierda y dos de tus miniaturas a la derecha, con una ruina en el medio. Una línea continua hacia la miniatura de arriba pasa por encima de la ruina, así que se ve. Una línea punteada hacia la miniatura de abajo se detiene en la ruina, así que no se ve.',
+        'Una ruina separa al enemigo de la izquierda de tus dos miniaturas a la derecha. La línea continua pasa por arriba de la ruina. El enemigo ve tu miniatura de arriba. La línea punteada se detiene en la ruina. El enemigo no ve tu miniatura de abajo.',
       theirs: 'Enemigo',
       ruin: 'Ruina',
       seen: 'Se ve',
@@ -197,8 +201,9 @@ export const es: Texts = {
   },
   units: {
     loading: 'Abriendo tu ejército…',
-    failed: 'Tu ejército no cargó. Revisa que la API esté encendida.',
-    intro: 'Qué lleva cada unidad, qué significan los números y contra qué sirve.',
+    failed: 'Tu ejército no cargó. El servidor de la app no responde. Toca Intentar de nuevo.',
+    intro:
+      'La hoja de datos es la ficha de una unidad. Abre una unidad para ver qué lleva y qué significan sus números. También verás contra qué enemigos sirve.',
     howToPlay: 'Cómo jugar esta lista',
     changeList: 'Cambiar tu lista',
     practice:
@@ -206,7 +211,7 @@ export const es: Texts = {
     models: (count) => `${count} ${count === 1 ? 'miniatura' : 'miniaturas'}`,
     all: 'Todas las unidades',
     unitLoading: 'Leyendo la hoja de datos…',
-    unitFailed: 'Esta unidad no cargó. Revisa que la API esté encendida.',
+    unitFailed: 'Esta unidad no cargó. El servidor de la app no responde. Toca Intentar de nuevo.',
     stats: 'Sus números',
     shooting: 'Armas para disparar',
     fighting: 'Armas para combatir',
@@ -216,26 +221,26 @@ export const es: Texts = {
     numbers: 'Qué significan los números',
     keywords: 'Qué puede hacer',
     against: 'Daño promedio',
-    againstAll: 'Todas juntas, una vez, contra blancos típicos.',
-    againstOne: 'Una sola, una vez, contra blancos típicos.',
+    againstAll: 'Daño promedio contra blancos comunes si usas todas estas armas una vez.',
+    againstOne: 'Daño promedio contra blancos comunes si usas esta arma una vez.',
     best: 'Mejor contra este',
     bestMark: '✓ Mejor',
     distanceName: (line) => `0" a ${line.mark}": ${line.near}. ${line.mark}" a ${line.end}": ${line.far}.`,
-    notCounted: (names) => `Aquí no se cuenta: ${names}. En una partida puede hacer más.`,
+    notCounted: (names) => `Este cálculo no incluye ${names}. En una partida, el arma puede hacer más daño.`,
     swaps: 'Qué puedes cambiar',
     abilities: 'Qué hacen sus habilidades',
     onItsWeapons: 'En sus armas',
     onWeapons: (names) => `En: ${names}`,
     example: 'Ejemplo',
     printed: 'Como está impreso en la hoja de datos',
-    noPlain: 'Todavía no tenemos una versión simple, así que aquí está como se imprimió.',
+    noPlain: 'Abajo puedes leer el texto de la hoja de datos. Todavía no hay una explicación sencilla.',
   },
   list: {
     title: 'Tu lista',
     intro:
-      'La lista que pegues aquí se usa antes que la de tu carpeta de reglas. Solo se guarda en esta computadora.',
+      'Pega aquí tu lista de ejército para usarla en lugar de la que tienes en tu carpeta de reglas. La app guarda la lista que pegaste solo en esta computadora.',
     loading: 'Abriendo tu lista…',
-    failed: 'Tu lista no cargó. Revisa que la API esté encendida.',
+    failed: 'Tu lista no cargó. El servidor de la app no responde. Toca Intentar de nuevo.',
     pointsOf: (points, limit) => `${points} de ${limit} puntos`,
     points: (points) => `${points} puntos`,
     source: {
@@ -244,26 +249,26 @@ export const es: Texts = {
       Practice: 'Unidades inventadas',
     },
     notInUse:
-      'Conocemos muy pocas de estas unidades. Hasta que sus hojas de datos estén en esta computadora, las lecciones usan el ejército de práctica.',
+      'A la app le faltan hojas de datos de las unidades de tu lista. Ahí vienen los números, las armas y las habilidades de cada unidad. Hasta que tengas esas hojas en esta computadora, harás las lecciones con el ejército de práctica.',
     units: 'Unidades',
     noDatasheet: 'Sin hoja de datos todavía',
     label: 'Texto de tu lista',
-    help: 'En la app oficial: abre la lista, compártela o expórtala como texto, cópiala y pégala aquí.',
+    help: 'Abre tu lista en la app oficial. Comparte o exporta la lista como texto. Copia ese texto y pégalo aquí.',
     submit: 'Usar esta lista',
     missing: 'Pega tu lista de ejército primero.',
     tooLong: 'Usa 20,000 caracteres o menos.',
     notSaved: 'Tu lista no se guardó. Intenta de nuevo.',
     stop: 'Dejar de usar esta lista',
-    confirmStop: '¿Seguro que quieres dejarla?',
+    confirmStop: '¿Dejar de usar esta lista?',
     yes: 'Sí, dejarla',
     no: 'No, mantenerla',
     stopFailed: 'No pudimos dejar de usar esta lista. Intenta de nuevo.',
   },
   plan: {
     title: 'Cómo jugar tu lista',
-    intro: 'Cada unidad tiene una función principal.',
+    intro: 'Cada unidad tiene una tarea principal.',
     loading: 'Leyendo tu plan…',
-    failed: 'Tu plan no cargó. Revisa que la API esté encendida.',
+    failed: 'Tu plan no cargó. El servidor de la app no responde. Toca Intentar de nuevo.',
     practice: 'Este es el ejército de práctica.',
     changeList: 'Usar tu propia lista',
     jobsTitle: 'Para qué sirve cada unidad',
@@ -284,11 +289,12 @@ export const es: Texts = {
     title: 'Tu campo de batalla',
     link: 'Tu campo de batalla',
     loading: 'Preparando la mesa…',
-    failed: 'El campo de batalla no cargó. Revisa que la API esté encendida.',
-    plays: (plan: string) => `Tu lista juega ${plan}. ¿Qué juega tu rival?`,
-    pick: 'Pregúntale antes de la partida: está en su lista. Los dos planes juntos deciden tu misión.',
-    unknown: 'No hay misión ni mesa para el plan de tu lista. Abajo puedes ver las misiones secundarias.',
-    empty: 'Todavía no hay misiones en tu biblioteca, así que aquí no hay nada que mostrar.',
+    failed: 'El campo de batalla no cargó. El servidor de la app no responde. Toca Intentar de nuevo.',
+    plays: (plan: string) => `Tu plan de batalla es ${plan}. ¿Cuál es el de tu rival?`,
+    pick: 'Antes de la partida, pregúntale a tu rival qué plan de batalla trae en su lista. Los dos planes determinan la misión.',
+    unknown:
+      'No hay misión ni mesa para tu plan de batalla. Aun así, puedes abrir las misiones secundarias de abajo.',
+    empty: 'Tu biblioteca todavía no tiene misiones.',
     mission: 'Tu misión',
     scoring: 'Cómo ganas puntos',
     points: (points: string) => `Puntos de Victoria (VP): ${points}`,
@@ -301,22 +307,24 @@ export const es: Texts = {
     far: (inches: number) => `De tu objetivo propio al centro de la mesa: ${inches}" en línea recta.`,
     moves: (count: number) => (count === 1 ? 'al menos 1 movimiento' : `al menos ${count} movimientos`),
     speed: (inches: number) => `mueve ${inches}"`,
-    straight: 'No cuenta el terreno, ni avanzar. Alrededor de las ruinas se tarda más.',
+    straight:
+      'Este cálculo deja fuera el terreno y la distancia extra al avanzar. Tardas más si rodeas las ruinas.',
     secondaries: 'Misiones secundarias',
-    secondariesNote: 'Puntos extra además de tu misión. Abre una para ver cómo da puntos.',
+    secondariesNote:
+      'Las misiones secundarias te pueden dar puntos extra. Abre una misión para ver cómo ganar esos puntos. Fijas: eliges dos antes de la batalla y te quedas con ellas. Tácticas: sacas dos al inicio de tu fase de Mando. Tu objetivo propio es el que está de tu lado de la mesa.',
     source:
-      'Las misiones y los mapas vienen de un sitio de fans. Todavía no se compararon con las cartas oficiales, así que revisa las tuyas.',
+      'Las misiones y los mapas vienen de un sitio de fans. Comparamos los nombres de las misiones con cartas impresas, pero no los puntos. Revisa tus cartas antes de jugar.',
     territory:
-      'Tu territorio es tu mitad de la mesa, y tu zona de despliegue es solo una parte de él. En el mapa, una línea punteada separa las dos mitades.',
+      'Tu territorio es tu mitad de la mesa. Tu zona de despliegue es la parte donde colocas tus unidades al inicio. Una línea punteada divide el mapa en dos mitades.',
   },
   detachments: {
     title: 'Tus destacamentos',
     link: 'Tus destacamentos',
     loading: 'Abriendo tu códex…',
-    failed: 'Tu códex no cargó. Revisa que la API esté encendida.',
+    failed: 'Tu códex no cargó. El servidor de la app no responde. Toca Intentar de nuevo.',
     intro:
-      'Un destacamento es el estilo con el que juega tu ejército. Te da una regla, mejoras para tus personajes y sus propias estratagemas.',
-    empty: 'Todavía no hay un códex en tu biblioteca, así que aquí no hay nada que mostrar.',
+      'Un destacamento le da a tu ejército una forma de jugar. Cada destacamento te da una regla, mejoras para tus personajes y sus propias estratagemas.',
+    empty: 'Tu biblioteca todavía no tiene un códex. El códex es el reglamento de tu ejército.',
     inList: 'En tu lista',
     rule: 'Su regla',
     enhancements: 'Mejoras: cada una para un personaje',
@@ -329,14 +337,15 @@ export const es: Texts = {
     effect: 'Efecto:',
     printed: 'Como aparece en tu códex',
     others: 'Otros destacamentos de tu códex',
-    othersNote: 'Ahora no los usas. Son las palabras de tu códex, en inglés.',
+    othersNote:
+      'Estos destacamentos no están en tu lista actual. Puedes leerlos en inglés, tal como vienen en tu códex.',
     armyRules: 'Reglas para todo el ejército',
   },
   stratagems: {
     loading: 'Ordenando los trucos…',
-    failed: 'Las estratagemas no cargaron. Revisa que la API esté encendida.',
+    failed: 'Las estratagemas no cargaron. El servidor de la app no responde. Toca Intentar de nuevo.',
     intro:
-      'Trucos especiales que pagas con Puntos de Mando (CP). Tres bastan para tus primeras partidas. Abre una para ver cuándo usarla.',
+      'Gastas Puntos de Mando (CP) para usar estas tácticas especiales. Tres bastan para tus primeras partidas. Abre una estratagema para ver cuándo usarla.',
     levels: ['Empieza con estas', 'Aprende estas después', 'Para más adelante'],
     when: 'Cuándo usarla',
     moment: 'Buen momento:',
@@ -346,7 +355,7 @@ export const es: Texts = {
   },
   settings: {
     loading: 'Buscando tus ajustes…',
-    failed: 'Tus ajustes no cargaron. Revisa que la API esté encendida.',
+    failed: 'Tus ajustes no cargaron. El servidor de la app no responde. Toca Intentar de nuevo.',
     language: 'Idioma',
     callsign: 'Apodo',
     faction: 'Facción',
@@ -358,10 +367,11 @@ export const es: Texts = {
     callsignLong: 'Usa 30 caracteres o menos.',
     factionMissing: 'Elige una facción.',
     cardsNumber: 'Escribe un número de 5 a 30.',
-    cardsFew: 'Entrena al menos 5 cartas.',
-    cardsMany: 'Entrena 30 cartas o menos.',
+    cardsFew: 'Elige al menos 5 cartas por sesión.',
+    cardsMany: 'Elige 30 cartas o menos por sesión.',
     size: 'Tamaño de partida',
-    sizesFailed: 'Los tamaños de partida no cargaron. Revisa que la API esté encendida.',
+    sizesFailed:
+      'Los tamaños de partida no cargaron. El servidor de la app no responde. Toca Intentar de nuevo.',
     points: (points) => (points > 0 ? `${points} puntos` : 'Ejércitos en caja'),
     now: 'Entrenas este',
     later: 'Más adelante',

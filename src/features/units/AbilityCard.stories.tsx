@@ -33,7 +33,7 @@ Dice.test('shows the ability, its dice example, and marks plus words', async ({ 
   await expect(canvas.getByRole('heading', { level: 3, name: 'Deadly Demise 1' })).toBeInTheDocument()
   await expect(canvas.getByText('It may explode when it is destroyed.')).toBeInTheDocument()
   await expect(canvas.getByText('Example')).toBeInTheDocument()
-  await expect(canvas.getByText('It is destroyed and you roll one die.')).toBeInTheDocument()
+  await expect(canvas.getByText('It is destroyed and you roll one dice.')).toBeInTheDocument()
   await expect(canvas.getByText(/Core rules, section 24.08/)).toBeInTheDocument()
 
   const items = canvas.getAllByRole('listitem')
@@ -82,7 +82,7 @@ NoPlainWords.test(
   async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 3, name: 'Loud Horn' })).toBeInTheDocument()
     await expect(
-      canvas.getByText('We have no simple version yet, so here it is as printed.'),
+      canvas.getByText('You can read the datasheet text below. There’s no plain-language explanation yet.'),
     ).toBeInTheDocument()
     await expect(canvas.getByText('Everybody hears this invented unit.')).toBeVisible()
     await expect(canvas.queryByText('As printed on the datasheet')).not.toBeInTheDocument()

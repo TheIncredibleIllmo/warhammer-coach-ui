@@ -130,10 +130,10 @@ export const shootLesson: Lesson = {
   steps: [
     {
       title: 'Roll 1 of 3: to hit',
-      text: 'Do you hit at all? Every die that shows this number or more is a hit.',
+      text: 'Do you hit at all? Every dice that shows this number or more is a hit.',
       rule: '05.01',
       look: [
-        { of: 'Long Rifle', label: 'Ballistic Skill (BS)', value: '3+', means: 'the lowest die that hits' },
+        { of: 'Long Rifle', label: 'Ballistic Skill (BS)', value: '3+', means: 'the lowest dice that hits' },
       ],
       table: [
         { when: 'A 3 or more', result: 'Hits', applies: true },
@@ -144,7 +144,7 @@ export const shootLesson: Lesson = {
         options: ['2+', '3+', '4+', '5+', '6+'],
         answer: '3+',
         why: 'The Ballistic Skill (BS) is 3+, so 3 or more hits.',
-        help: 'Look for BS on the card of the weapon. That number is what each die must show.',
+        help: 'Look for BS on the card of the weapon. That number is what each dice must show.',
       },
       roll: {
         yours: true,
@@ -228,7 +228,7 @@ export const walkerGuide: UnitGuide = {
       name: 'Practice Ray',
       count: 0,
       melee: false,
-      inWords: 'One of them, 1 die. A 3 or more hits, up to 48" away.',
+      inWords: 'One of them, 1 dice. A 3 or more hits, up to 48" away.',
       stats: [{ label: 'A', value: '1', means: 'dice for each weapon' }],
       keywords: [{ name: 'LETHAL HITS', means: 'A 6 to hit may wound by itself.', rule: '24.23' }],
       against: [
@@ -280,7 +280,7 @@ export const walkerGuide: UnitGuide = {
       text: null,
       weapons: [],
       example: {
-        text: 'It is destroyed and you roll one die.',
+        text: 'It is destroyed and you roll one dice.',
         dice: [
           { value: 6, works: true, note: 'it explodes' },
           { value: 5, works: false, note: 'nothing happens' },
@@ -474,7 +474,7 @@ export const stratagems: StratagemAdvice[] = [
       when: 'Either turn, any phase',
       level: 1,
       rule: '15.02',
-      does: 'Roll one die again. For a charge, both dice.',
+      does: 'Roll one dice again. For a charge, both dice.',
       moment: 'Your best unit rolls too low for its charge',
       tip: 'Save it for a roll that really matters.',
     },
