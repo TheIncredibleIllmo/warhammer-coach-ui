@@ -20,6 +20,9 @@ export function DiceTray({ roll }: { roll: DiceRoll }) {
     <div role="status" className="flex flex-col gap-3 rounded-lg bg-panel p-4">
       <Dice dice={dice} target={together ? undefined : needed} />
       <p className="text-soft empty:hidden">{summary()}</p>
+      {!roll.yours && needed !== undefined && dice.some((value) => value < needed) ? (
+        <p className="text-soft">{texts.enemySave}</p>
+      ) : null}
       {again.length > 0 ? (
         <>
           <p className="text-soft">{texts.rolledAgain}</p>

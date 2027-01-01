@@ -84,19 +84,20 @@ export function TableSketch({ picture }: Props) {
         ) : null}
         {picture === 'Cover' ? (
           <>
-            <path d="M40 90 275 48M40 90l235 40" className="fill-none stroke-soft" />
-            <path d="M180 104v42h38" strokeWidth="6" className="fill-none stroke-line" />
-            <Model x={40} y={90} />
-            <Model x={275} y={48} enemy />
-            <Model x={275} y={130} enemy />
-            <text x="255" y="25" textAnchor="middle">
+            <rect x="205" y="88" width="100" height="58" className="fill-raised stroke-line" />
+            <path d="M299 94v46h-62" strokeWidth="6" className="fill-none stroke-soft" />
+            <path d="M40 90 255 42M40 90l215 25" className="fill-none stroke-soft" />
+            <Model x={40} y={90} enemy />
+            <Model x={255} y={42} />
+            <Model x={255} y={115} />
+            <text x="40" y="118" textAnchor="middle">
+              {texts.Cover.theirs}
+            </text>
+            <text x="255" y="24" textAnchor="middle">
               {texts.Cover.open}
             </text>
-            <text x="248" y="162" textAnchor="middle">
+            <text x="249" y="165" textAnchor="middle">
               {texts.Cover.cover}
-            </text>
-            <text x="165" y="165" textAnchor="middle">
-              {texts.Cover.ruin}
             </text>
           </>
         ) : null}
@@ -109,8 +110,8 @@ export function TableSketch({ picture }: Props) {
             <Model x={285} y={90} enemy />
             <Model x={285} y={120} enemy />
             <path d="M70 90h180M77 83l-7 7 7 7M243 83l7 7-7 7" className="fill-none stroke-accent" />
-            <Die x={134} pips="M6 6h.01M12 12h.01M18 18h.01" />
-            <Die x={162} pips="M7 7h.01M17 7h.01M7 17h.01M17 17h.01" />
+            <Die x={134} />
+            <Die x={162} />
             <text x="160" y="157" textAnchor="middle">
               {texts.Charge.distance}
             </text>
@@ -201,17 +202,69 @@ export function TableSketch({ picture }: Props) {
             </text>
           </>
         ) : null}
+        {picture === 'Hidden' ? (
+          <>
+            <circle cx="151" cy="88" r="64" strokeDasharray="5 4" className="fill-none stroke-accent" />
+            <rect x="137" y="15" width="28" height="17" rx="3" className="fill-panel" />
+            <text x="151" y="28" textAnchor="middle">
+              15&quot;
+            </text>
+            <rect x="124" y="75" width="66" height="58" className="fill-raised stroke-line" />
+            <path d="M132 83v41h49" strokeWidth="6" className="fill-none stroke-soft" />
+            <Model x={151} y={88} />
+            <Model x={106} y={90} enemy />
+            <Model x={261} y={88} enemy />
+            <text x="158" y="114" textAnchor="middle">
+              {texts.Hidden.ruin}
+            </text>
+            <text x="139" y="65" textAnchor="middle">
+              ✓ {texts.Hidden.sees}
+            </text>
+            <text x="267" y="124" textAnchor="middle">
+              ✕ {texts.Hidden.blind}
+            </text>
+          </>
+        ) : null}
+        {picture === 'Walls' ? (
+          <>
+            <path d="M160 28v93" strokeWidth="6" className="fill-none stroke-soft" />
+            <Model x={43} y={56} />
+            <rect x="26" y="90" width="34" height="20" rx="5" className="fill-bright" />
+            <path
+              d="M58 56h215m-7-7 7 7-7 7M68 100h32q16 0 23 17t23 17h127m-7-7 7 7-7 7"
+              className="fill-none stroke-accent"
+            />
+            <text x="26" y="42">
+              {texts.Walls.infantry}
+            </text>
+            <text x="26" y="82">
+              {texts.Walls.vehicle}
+            </text>
+            <text x="171" y="121">
+              {texts.Walls.wall}
+            </text>
+          </>
+        ) : null}
       </g>
     </svg>
   )
 }
 
-/** `DieFace` fills the space around it inside another drawing. Here a die is only a square with dots. */
-function Die({ x, pips }: { x: number; pips: string }) {
+/** `DieFace` fills the space around it inside another drawing. Here a die is only a square with a question mark. */
+function Die({ x }: { x: number }) {
   return (
     <g transform={`translate(${x} 48)`}>
       <rect width="24" height="24" rx="5" className="fill-raised stroke-soft" />
-      <path d={pips} strokeWidth="4" strokeLinecap="round" className="stroke-bright" />
+      <text
+        x="12"
+        y="12"
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize="16"
+        className="fill-bright font-bold"
+      >
+        ?
+      </text>
     </g>
   )
 }

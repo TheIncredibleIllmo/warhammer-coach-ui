@@ -212,6 +212,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/army/swaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSwaps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rules/{section}": {
         parameters: {
             query?: never;
@@ -377,6 +393,15 @@ export interface components {
             answer: string;
             why: string;
             help?: null | string;
+        };
+        Change: {
+            target: string;
+            /** Format: double */
+            before: number;
+            /** Format: double */
+            after: number;
+            /** Format: int32 */
+            of: number;
         };
         Check: {
             question: string;
@@ -568,6 +593,11 @@ export interface components {
             bestStreak: number;
             skills: components["schemas"]["SkillProgress"][];
         };
+        GetSwapsResponse: {
+            /** Format: int32 */
+            spare: null | number;
+            swaps: components["schemas"]["Swap"][];
+        };
         GetUnitResponse: {
             id: string;
             name: string;
@@ -667,7 +697,7 @@ export interface components {
             models: number;
         };
         /** @enum {unknown} */
-        Picture: "Deployment" | "Coherency" | "Engagement" | "Objective" | "Cover" | "Sight" | "Charge" | "Threat" | "Arrival" | "PileIn" | null;
+        Picture: "Deployment" | "Coherency" | "Engagement" | "Objective" | "Cover" | "Sight" | "Hidden" | "Walls" | "Charge" | "Threat" | "Arrival" | "PileIn" | null;
         Place: {
             /** Format: int32 */
             seed: number;
@@ -806,6 +836,7 @@ export interface components {
             lost?: null | number;
             picture?: null | components["schemas"]["Picture"];
             strip?: null | components["schemas"]["Strip"];
+            stripBefore?: null | components["schemas"]["Strip"];
             tip?: null | string;
         };
         Stratagem: {
@@ -838,6 +869,20 @@ export interface components {
             length: number;
             spots: components["schemas"]["Spot"][];
             measure?: null | components["schemas"]["Measure"];
+        };
+        Swap: {
+            unitId: string;
+            unit: string;
+            from: null | string;
+            to: string;
+            /** Format: int32 */
+            count: number;
+            /** Format: int32 */
+            points?: null | number;
+            changes: components["schemas"]["Change"][];
+            why: string;
+            careful: string[];
+            notCounted: string[];
         };
         Table: {
             deployment: string;
@@ -1377,6 +1422,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GetPlanResponse"];
+                };
+            };
+        };
+    };
+    getSwaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetSwapsResponse"];
                 };
             };
         };

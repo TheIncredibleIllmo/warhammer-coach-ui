@@ -77,6 +77,7 @@ export const en = {
   dice: {
     sum: (sum: string, needed: number) => `${sum}, and you need ${needed} or more`,
     legend: (needed: number) => `✓ shows a roll of ${needed} or more`,
+    enemySave: '✕ is a save your opponent missed. That is good for you.',
     rolledAgain: 'Rolled again',
     reached: (value: number) => `${value}, reached`,
     tooLow: (value: number) => `${value}, too low`,
@@ -163,11 +164,10 @@ export const en = {
     },
     Cover: {
       label:
-        'You shoot at two enemies. In this view from above, one enemy is in the open. The other is behind a ruin.',
-      yours: 'You',
+        'An enemy shoots at two of your models. In this view from above, one stands in the open. The other stands inside a ruin, so it has cover.',
+      theirs: 'Enemy',
       open: 'In the open',
-      cover: 'In cover',
-      ruin: 'Ruin',
+      cover: 'In the ruin: cover',
     },
     Charge: {
       label: 'To reach the enemy unit, the total on two dice must be at least the distance shown.',
@@ -201,6 +201,20 @@ export const en = {
       ruin: 'Ruin',
       seen: 'Seen',
       blocked: 'Not seen',
+    },
+    Hidden: {
+      label:
+        'Your model stands in a ruin and has not shot. A ring shows 15 inches around it. The enemy inside the ring can see your model. The enemy outside the ring cannot.',
+      ruin: 'Ruin',
+      sees: 'Sees you',
+      blind: 'Cannot see you',
+    },
+    Walls: {
+      label:
+        'A high ruin wall from above. The arrow of your infantry goes straight through the wall. The arrow of your vehicle goes around it.',
+      infantry: 'Infantry: through',
+      vehicle: 'Vehicle: around',
+      wall: 'High wall',
     },
   },
   units: {
@@ -270,6 +284,31 @@ export const en = {
     yes: 'Yes, stop',
     no: 'No, keep it',
     stopFailed: 'We could not stop using this list. Try again.',
+    ideas: {
+      title: 'Ideas for your list',
+      intro:
+        'Some of your units may carry other weapons. No weapon is best at everything, so look at what you gain and what you lose. Like an idea? Change your list in the official app, copy it and paste it below.',
+      spare: (points: number) =>
+        `You still have ${points} ${points === 1 ? 'point' : 'points'} to spend. An idea with a price fits on its own, not all of them together.`,
+      swap: (count: number, from: string, to: string) => `Change ${count} × ${from} to ${to}`,
+      add: (count: number, to: string) => `Add ${count} × ${to}`,
+      costs: (points: number) => `Costs ${points} ${points === 1 ? 'point' : 'points'}`,
+      free: 'Costs nothing',
+      frees: (points: number) => `Gives you back ${points} ${points === 1 ? 'point' : 'points'}`,
+      unknown: 'Look up the price in the official app',
+      careful: 'Careful:',
+      table: 'Average damage of these weapons in one turn',
+      against: 'Against',
+      now: 'Now',
+      after: 'After',
+      wounds: (wounds: number) => `${wounds} wounds in total`,
+      better: 'better',
+      worse: 'worse',
+      same: 'same',
+      notCounted: (names: string) =>
+        `These numbers leave out an ability: ${names}. The real damage can be higher.`,
+      failed: 'The ideas for your list did not load. Tap Try again.',
+    },
   },
   plan: {
     title: 'How to play your list',
@@ -299,6 +338,8 @@ export const en = {
     measured: (inches: number) => `Distance measured: ${inches} ${inches === 1 ? 'inch' : 'inches'}.`,
     yours: 'Your side',
     theirs: 'Their side',
+    stoodHere: 'Where it stood before the move',
+    removed: 'removed',
   },
   enemies: {
     title: 'Know your enemy',
