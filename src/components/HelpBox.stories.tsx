@@ -10,9 +10,9 @@ const meta = preview.meta({
   },
 })
 
-export const Help = meta.story({ args: { help: 'Look at the number on the die.' } })
+export const Help = meta.story({ args: { help: 'Look at the number on the dice.' } })
 
 Help.test('opens the help', async ({ canvas, userEvent }) => {
   await userEvent.click(canvas.getByText('Help me'))
-  await expect(canvas.getByText('Look at the number on the die.')).toBeVisible()
+  await expect(canvas.getByText('Look at the number on the dice.')).toBeVisible()
 })
