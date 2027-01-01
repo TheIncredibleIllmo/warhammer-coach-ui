@@ -202,6 +202,20 @@ export const en = {
       seen: 'Seen',
       blocked: 'Not seen',
     },
+    Hidden: {
+      label:
+        'Your model stands in a ruin and has not shot. A ring shows 15 inches around it. The enemy inside the ring can see your model. The enemy outside the ring cannot.',
+      ruin: 'Ruin',
+      sees: 'Sees you',
+      blind: 'Cannot see you',
+    },
+    Walls: {
+      label:
+        'A high ruin wall from above. The arrow of your infantry goes straight through the wall. The arrow of your vehicle goes around it.',
+      infantry: 'Infantry: through',
+      vehicle: 'Vehicle: around',
+      wall: 'High wall',
+    },
   },
   units: {
     loading: 'Opening your army…',
@@ -270,6 +284,30 @@ export const en = {
     yes: 'Yes, stop',
     no: 'No, keep it',
     stopFailed: 'We could not stop using this list. Try again.',
+    ideas: {
+      title: 'Ideas for your list',
+      intro:
+        'Some of your units may carry other weapons. No weapon is best at everything, so look at what you gain and what you lose.',
+      spare: (points: number) =>
+        `You still have ${points} ${points === 1 ? 'point' : 'points'} to spend. Each idea fits on its own, not all of them together.`,
+      swap: (count: number, from: string, to: string) => `Change ${count} × ${from} to ${to}`,
+      add: (count: number, to: string) => `Add ${count} × ${to}`,
+      costs: (points: number) => `Costs ${points} ${points === 1 ? 'point' : 'points'}`,
+      free: 'Costs nothing',
+      frees: (points: number) => `Gives you back ${points} ${points === 1 ? 'point' : 'points'}`,
+      unknown: 'Look up the price in the official app',
+      careful: 'Careful:',
+      table: 'Average damage of these weapons in one turn',
+      against: 'Against',
+      now: 'Now',
+      after: 'After',
+      wounds: (wounds: number) => `${wounds} wounds in total`,
+      better: 'better',
+      worse: 'worse',
+      same: 'same',
+      notCounted: (names: string) => `These numbers leave out: ${names}.`,
+      failed: 'The ideas for your list did not load. Tap Try again.',
+    },
   },
   plan: {
     title: 'How to play your list',
@@ -299,6 +337,8 @@ export const en = {
     measured: (inches: number) => `Distance measured: ${inches} ${inches === 1 ? 'inch' : 'inches'}.`,
     yours: 'Your side',
     theirs: 'Their side',
+    stoodHere: 'Where it stood before the move',
+    removed: 'removed',
   },
   enemies: {
     title: 'Know your enemy',

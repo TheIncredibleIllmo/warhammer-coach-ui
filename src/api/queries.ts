@@ -28,6 +28,7 @@ export const unitQuery = (id: string) => queryOptions({ queryKey: ['unit', id], 
 export const armyQuery = queryOptions({ queryKey: ['army'], queryFn: api.army })
 export const armyListQuery = queryOptions({ queryKey: ['armyList'], queryFn: api.armyList })
 export const planQuery = queryOptions({ queryKey: ['plan'], queryFn: api.plan })
+export const swapsQuery = queryOptions({ queryKey: ['swaps'], queryFn: api.swaps })
 export const battlefieldQuery = queryOptions({ queryKey: ['battlefield'], queryFn: api.battlefield })
 export const codexQuery = queryOptions({ queryKey: ['codex'], queryFn: api.codex })
 export const opponentsQuery = queryOptions({ queryKey: ['opponents'], queryFn: api.opponents })

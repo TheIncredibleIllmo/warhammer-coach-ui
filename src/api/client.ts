@@ -32,6 +32,8 @@ export type Problem = Schemas['HttpValidationProblemDetails']
 export type ArmyList = Schemas['GetArmyListResponse']
 export type ListSource = Schemas['ListSource']
 export type Plan = Schemas['GetPlanResponse']
+export type Swaps = Schemas['GetSwapsResponse']
+export type Swap = Schemas['Swap']
 export type PlanJob = Schemas['Job']
 export type PlanRole = Schemas['Role']
 export type PlanCheck = Schemas['Check']
@@ -99,6 +101,7 @@ export const api = {
     await http.delete('/army/list')
   },
   plan: async () => (await http.get<Plan>('/army/plan')).data,
+  swaps: async () => (await http.get<Swaps>('/army/swaps')).data,
   battlefield: async () => (await http.get<Battlefield>('/battlefield')).data,
   codex: async () => (await http.get<Codex>('/codex')).data,
   opponents: async () => (await http.get<OpponentSummary[]>('/opponents')).data,

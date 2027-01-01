@@ -3,11 +3,12 @@ import { Link } from '@tanstack/react-router'
 import axios from 'axios'
 import { useState } from 'react'
 import { api, type Problem } from '@/api/client'
-import { armyListQuery, armyQuery, lessonsQuery, planQuery, stratagemsQuery } from '@/api/queries'
+import { armyListQuery, armyQuery, lessonsQuery, planQuery, stratagemsQuery, swapsQuery } from '@/api/queries'
 import { Button } from '@/components/Button'
 import { Notice } from '@/components/Notice'
 import { useTexts } from '@/i18n'
 import { ListForm } from './ListForm'
+import { SwapIdeas } from './SwapIdeas'
 
 /** Why the API refused the text. Nothing for any other failure, such as no connection. */
 function refusal(error: unknown): string | undefined {
@@ -18,6 +19,7 @@ function refusal(error: unknown): string | undefined {
 
 export function ListPage() {
   const armyList = useQuery(armyListQuery)
+  const swaps = useQuery(swapsQuery)
   const { list: texts } = useTexts()
   const queryClient = useQueryClient()
   const [serverError, setServerError] = useState<string>()
@@ -25,6 +27,7 @@ export function ListPage() {
 
   const refresh = () =>
     Promise.all([
+      queryClient.invalidateQueries(swapsQuery),
       queryClient.invalidateQueries(armyListQuery),
       queryClient.invalidateQueries(armyQuery),
       queryClient.invalidateQueries({ queryKey: ['unit'] }),
@@ -132,6 +135,9 @@ export function ListPage() {
           ))}
         </ul>
       </section>
+
+      {swaps.isError ? <Notice message={texts.ideas.failed} onRetry={() => swaps.refetch()} /> : null}
+      {swaps.isSuccess ? <SwapIdeas ideas={swaps.data} /> : null}
 
       <section className="flex flex-col gap-3">
         <ListForm onSave={handleSave} serverError={serverError} />

@@ -48,6 +48,7 @@ export function TableStrip({ strip }: { strip: Strip }) {
 
   const start = find(measure?.from)
   const end = find(measure?.to)
+  const moved = spots.find((spot) => typeof spot.from === 'number')
 
   return (
     <div className="w-full rounded-lg border border-line bg-panel px-4 py-3 font-body">
@@ -88,25 +89,46 @@ export function TableStrip({ strip }: { strip: Strip }) {
             style={moveTo(center(mark, at))}
             className="transition-transform duration-400 motion-reduce:transition-none"
           >
-            <g className={gone ? 'opacity-40' : undefined}>
-              <Shape mark={mark} />
-            </g>
-            {gone ? <path d="M-6-6 6 6M6-6-6 6" strokeWidth="2" className="stroke-miss" /> : null}
+            <SpotShape mark={mark} gone={gone} />
           </g>
         ))}
       </svg>
 
       <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        {spots.map(({ mark, name }) => (
+        {spots.map(({ mark, name, gone }) => (
           <li key={mark} className="flex items-center gap-1.5">
             <svg viewBox="-8 -8 16 16" width="14" height="14" aria-hidden="true" className="shrink-0">
-              <Shape mark={mark} />
+              <SpotShape mark={mark} gone={gone} />
             </svg>
-            {name}
+            <span>
+              {name}
+              {gone ? <span className="text-soft"> {texts.removed}</span> : null}
+            </span>
           </li>
         ))}
+        {moved ? (
+          <li data-legend="from" className="flex items-center gap-1.5">
+            <svg viewBox="-8 -8 16 16" width="14" height="14" aria-hidden="true" className="shrink-0">
+              <g className="opacity-40">
+                <Shape mark={moved.mark} />
+              </g>
+            </svg>
+            {texts.stoodHere}
+          </li>
+        ) : null}
       </ul>
     </div>
+  )
+}
+
+function SpotShape({ mark, gone }: { mark: Mark; gone?: boolean }) {
+  return (
+    <>
+      <g className={gone ? 'opacity-40' : undefined}>
+        <Shape mark={mark} />
+      </g>
+      {gone ? <path d="M-6-6 6 6M6-6-6 6" strokeWidth="2" className="stroke-miss" /> : null}
+    </>
   )
 }
 
@@ -119,6 +141,14 @@ function Shape({ mark }: { mark: Mark }) {
       return <rect x={-half} y={-half} width={2 * half} height={2 * half} className="fill-bright" />
     case 'Enemy':
       return <circle r={half} strokeDasharray="3 2" className="fill-panel stroke-soft" />
+    case 'MiddleObjective':
+      return (
+        <path
+          data-shape="middle"
+          d="M0-6 6 0 0 6-6 0zM0-3 3 0 0 3-3 0z"
+          className="fill-none stroke-accent"
+        />
+      )
     default:
       return <path d="M0-6 6 0 0 6-6 0z" className="fill-none stroke-accent" />
   }

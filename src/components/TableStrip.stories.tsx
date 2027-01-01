@@ -51,3 +51,19 @@ NobodyLeft.test(
     await expect(canvas.queryByText(/^\d+"$/)).toBeNull()
   },
 )
+
+Start.test('the two objectives look different', async ({ canvas, canvasElement }) => {
+  // Once in the drawing, once in the list.
+  await expect(canvasElement.querySelectorAll('[data-shape="middle"]')).toHaveLength(2)
+  await expect(canvas.queryByText('Where it stood before the move')).toBeNull()
+  await expect(canvas.queryByText('removed')).toBeNull()
+})
+
+Moved.test('the list explains the faint mark', async ({ canvas, canvasElement }) => {
+  await expect(canvas.getByText('Where it stood before the move')).toBeVisible()
+  await expect(canvasElement.querySelectorAll('[data-legend="from"]')).toHaveLength(1)
+})
+
+NobodyLeft.test('the list says who was removed', async ({ canvas }) => {
+  await expect(canvas.getByText('removed').closest('li')).toHaveTextContent('Tide Crew')
+})
