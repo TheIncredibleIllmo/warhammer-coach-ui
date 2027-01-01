@@ -82,6 +82,7 @@ export const es: Texts = {
   dice: {
     sum: (sum, needed) => `${sum}, y necesitas ${needed} o más`,
     legend: (needed) => `✓ muestra una tirada de ${needed} o más`,
+    enemySave: '✕ es una salvación que tu rival falló. Eso es bueno para ti.',
     rolledAgain: 'Se tiraron de nuevo',
     reached: (value) => `${value}, alcanza`,
     tooLow: (value) => `${value}, no alcanza`,
@@ -168,11 +169,10 @@ export const es: Texts = {
     },
     Cover: {
       label:
-        'Disparas a dos enemigos. En esta vista desde arriba, un enemigo está al descubierto. El otro está detrás de una ruina.',
-      yours: 'Tú',
+        'Un enemigo les dispara a dos de tus miniaturas. En esta vista desde arriba, una está al descubierto. La otra está dentro de una ruina, así que tiene cobertura.',
+      theirs: 'Enemigo',
       open: 'Al descubierto',
-      cover: 'Con cobertura',
-      ruin: 'Ruina',
+      cover: 'En la ruina: cobertura',
     },
     Charge: {
       label:
@@ -291,9 +291,9 @@ export const es: Texts = {
     ideas: {
       title: 'Ideas para tu lista',
       intro:
-        'Algunas de tus unidades pueden llevar otras armas. Ningún arma es la mejor en todo, así que mira lo que ganas y lo que pierdes.',
+        'Algunas de tus unidades pueden llevar otras armas. Ningún arma es la mejor en todo, así que mira lo que ganas y lo que pierdes. ¿Te gusta una idea? Cambia tu lista en la app oficial, cópiala y pégala aquí abajo.',
       spare: (points: number) =>
-        `Todavía tienes ${points} ${points === 1 ? 'punto' : 'puntos'} por gastar. Cada idea cabe por separado, no todas juntas.`,
+        `Todavía tienes ${points} ${points === 1 ? 'punto' : 'puntos'} por gastar. Una idea con precio cabe por separado, no todas juntas.`,
       swap: (count: number, from: string, to: string) => `Cambia ${count} × ${from} por ${to}`,
       add: (count: number, to: string) => `Agrega ${count} × ${to}`,
       costs: (points: number) => `Cuesta ${points} ${points === 1 ? 'punto' : 'puntos'}`,
@@ -309,7 +309,8 @@ export const es: Texts = {
       better: 'mejor',
       worse: 'peor',
       same: 'igual',
-      notCounted: (names: string) => `Estos números no cuentan: ${names}.`,
+      notCounted: (names: string) =>
+        `Estos números no cuentan una habilidad: ${names}. El daño real puede ser mayor.`,
       failed: 'Las ideas para tu lista no cargaron. Toca Intentar de nuevo.',
     },
   },

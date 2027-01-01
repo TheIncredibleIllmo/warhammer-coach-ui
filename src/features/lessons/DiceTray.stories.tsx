@@ -55,3 +55,17 @@ EachDie.test('says what each die did', async ({ canvas }) => {
 AddedUp.test('adds the dice up', async ({ canvas }) => {
   await expect(canvas.getByText('5 + 1 = 6, and you need 7 or more')).toBeVisible()
 })
+
+export const EnemySaves = meta.story({
+  args: { roll: { yours: false, dice: [1, 3, 4], target: 4, result: '1 stopped, 2 got through.' } },
+})
+EnemySaves.test('says that a missed save is good for the player', async ({ canvas }) => {
+  await expect(canvas.getByText(/save your opponent missed/)).toBeVisible()
+})
+EnemySaves.test(
+  'says nothing about missed saves when there are none',
+  { args: { roll: { yours: false, dice: [4, 6], target: 4, result: '2 stopped, 0 got through.' } } },
+  async ({ canvas }) => {
+    await expect(canvas.queryByText(/save your opponent missed/)).toBeNull()
+  },
+)

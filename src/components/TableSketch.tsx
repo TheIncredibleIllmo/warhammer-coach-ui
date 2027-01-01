@@ -84,19 +84,20 @@ export function TableSketch({ picture }: Props) {
         ) : null}
         {picture === 'Cover' ? (
           <>
-            <path d="M40 90 275 48M40 90l235 40" className="fill-none stroke-soft" />
-            <path d="M180 104v42h38" strokeWidth="6" className="fill-none stroke-line" />
-            <Model x={40} y={90} />
-            <Model x={275} y={48} enemy />
-            <Model x={275} y={130} enemy />
-            <text x="255" y="25" textAnchor="middle">
+            <rect x="205" y="88" width="100" height="58" className="fill-raised stroke-line" />
+            <path d="M299 94v46h-62" strokeWidth="6" className="fill-none stroke-soft" />
+            <path d="M40 90 255 42M40 90l215 25" className="fill-none stroke-soft" />
+            <Model x={40} y={90} enemy />
+            <Model x={255} y={42} />
+            <Model x={255} y={115} />
+            <text x="40" y="118" textAnchor="middle">
+              {texts.Cover.theirs}
+            </text>
+            <text x="255" y="24" textAnchor="middle">
               {texts.Cover.open}
             </text>
-            <text x="248" y="162" textAnchor="middle">
+            <text x="249" y="165" textAnchor="middle">
               {texts.Cover.cover}
-            </text>
-            <text x="165" y="165" textAnchor="middle">
-              {texts.Cover.ruin}
             </text>
           </>
         ) : null}
@@ -209,7 +210,7 @@ export function TableSketch({ picture }: Props) {
               15&quot;
             </text>
             <rect x="124" y="75" width="66" height="58" className="fill-raised stroke-line" />
-            <path d="M132 83v41h49" strokeWidth="6" className="fill-none stroke-line" />
+            <path d="M132 83v41h49" strokeWidth="6" className="fill-none stroke-soft" />
             <Model x={151} y={88} />
             <Model x={106} y={90} enemy />
             <Model x={261} y={88} enemy />
@@ -219,14 +220,14 @@ export function TableSketch({ picture }: Props) {
             <text x="139" y="65" textAnchor="middle">
               ✓ {texts.Hidden.sees}
             </text>
-            <text x="261" y="124" textAnchor="middle">
+            <text x="267" y="124" textAnchor="middle">
               ✕ {texts.Hidden.blind}
             </text>
           </>
         ) : null}
         {picture === 'Walls' ? (
           <>
-            <path d="M160 28v93" strokeWidth="6" className="fill-none stroke-line" />
+            <path d="M160 28v93" strokeWidth="6" className="fill-none stroke-soft" />
             <Model x={43} y={56} />
             <rect x="26" y="90" width="34" height="20" rx="5" className="fill-bright" />
             <path

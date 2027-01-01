@@ -67,3 +67,17 @@ Moved.test('the list explains the faint mark', async ({ canvas, canvasElement })
 NobodyLeft.test('the list says who was removed', async ({ canvas }) => {
   await expect(canvas.getByText('removed').closest('li')).toHaveTextContent('Tide Crew')
 })
+
+Moved.test(
+  'a unit on an objective stands right above it, one in front of it does not',
+  async ({ canvasElement }) => {
+    const x = (mark: string) =>
+      Number(
+        /translate\(([\d.]+)px/.exec(
+          canvasElement.querySelector<SVGGElement>(`[data-mark="${mark}"]`)?.style.transform ?? '',
+        )?.[1],
+      )
+    await expect(x('Holder')).toBe(x('NearObjective'))
+    await expect(x('Enemy')).toBeLessThan(x('MiddleObjective') - 12)
+  },
+)

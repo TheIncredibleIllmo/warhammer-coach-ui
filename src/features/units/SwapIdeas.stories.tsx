@@ -29,14 +29,16 @@ export const None = meta.story({ args: { ideas: noSwaps } })
 Ideas.test('says what to change, what it costs and why', async ({ canvas }) => {
   await expect(canvas.getByRole('heading', { level: 2, name: 'Ideas for your list' })).toBeVisible()
   await expect(
-    canvas.getByText(/^You still have 10 points to spend\. Each idea fits on its own/),
+    canvas.getByText(/^You still have 10 points to spend\. An idea with a price fits on its own/),
   ).toBeVisible()
 
   const lance = within(canvas.getByRole('article', { name: 'Line Squad' }))
   await expect(lance.getByText('Change 1 × Long Rifle to Rail Lance')).toBeVisible()
   await expect(lance.getByText('Costs 10 points')).toBeVisible()
   await expect(lance.getByText(/^Better against an armored squad/)).toBeVisible()
-  await expect(lance.getByText('These numbers leave out: RAPID FIRE 1.')).toBeVisible()
+  await expect(
+    lance.getByText('These numbers leave out an ability: RAPID FIRE 1. The real damage can be higher.'),
+  ).toBeVisible()
 
   const rocket = within(canvas.getByRole('article', { name: 'Vanguard Walker' }))
   await expect(rocket.getByText('Add 1 × Shoulder Rocket')).toBeVisible()

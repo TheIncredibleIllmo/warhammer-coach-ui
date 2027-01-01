@@ -77,6 +77,7 @@ export const en = {
   dice: {
     sum: (sum: string, needed: number) => `${sum}, and you need ${needed} or more`,
     legend: (needed: number) => `✓ shows a roll of ${needed} or more`,
+    enemySave: '✕ is a save your opponent missed. That is good for you.',
     rolledAgain: 'Rolled again',
     reached: (value: number) => `${value}, reached`,
     tooLow: (value: number) => `${value}, too low`,
@@ -163,11 +164,10 @@ export const en = {
     },
     Cover: {
       label:
-        'You shoot at two enemies. In this view from above, one enemy is in the open. The other is behind a ruin.',
-      yours: 'You',
+        'An enemy shoots at two of your models. In this view from above, one stands in the open. The other stands inside a ruin, so it has cover.',
+      theirs: 'Enemy',
       open: 'In the open',
-      cover: 'In cover',
-      ruin: 'Ruin',
+      cover: 'In the ruin: cover',
     },
     Charge: {
       label: 'To reach the enemy unit, the total on two dice must be at least the distance shown.',
@@ -287,9 +287,9 @@ export const en = {
     ideas: {
       title: 'Ideas for your list',
       intro:
-        'Some of your units may carry other weapons. No weapon is best at everything, so look at what you gain and what you lose.',
+        'Some of your units may carry other weapons. No weapon is best at everything, so look at what you gain and what you lose. Like an idea? Change your list in the official app, copy it and paste it below.',
       spare: (points: number) =>
-        `You still have ${points} ${points === 1 ? 'point' : 'points'} to spend. Each idea fits on its own, not all of them together.`,
+        `You still have ${points} ${points === 1 ? 'point' : 'points'} to spend. An idea with a price fits on its own, not all of them together.`,
       swap: (count: number, from: string, to: string) => `Change ${count} × ${from} to ${to}`,
       add: (count: number, to: string) => `Add ${count} × ${to}`,
       costs: (points: number) => `Costs ${points} ${points === 1 ? 'point' : 'points'}`,
@@ -305,7 +305,8 @@ export const en = {
       better: 'better',
       worse: 'worse',
       same: 'same',
-      notCounted: (names: string) => `These numbers leave out: ${names}.`,
+      notCounted: (names: string) =>
+        `These numbers leave out an ability: ${names}. The real damage can be higher.`,
       failed: 'The ideas for your list did not load. Tap Try again.',
     },
   },

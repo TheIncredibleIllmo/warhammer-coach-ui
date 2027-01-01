@@ -29,10 +29,11 @@ export function TableStrip({ strip }: { strip: Strip }) {
   const place = (inches: number) => margin + (inches / length) * (width - 2 * margin)
   const enemyAt = find('Enemy')?.at ?? length
 
-  /** A place is the edge of a unit that faces the other side, so units in contact touch and do not overlap. */
+  /** A place is the edge of a unit that faces the other side, so units in contact touch. On an objective a unit stands in the middle of it. */
   const center = (mark: Mark, at: number): Point => {
     const y = rows[mark]
-    if (y === base) return { x: place(at), y }
+    const onObjective = spots.some((spot) => rows[spot.mark] === base && spot.at === at)
+    if (y === base || onObjective) return { x: place(at), y }
     return { x: place(at) + (mark === 'Enemy' || at > enemyAt ? half : -half), y }
   }
 
@@ -85,6 +86,7 @@ export function TableStrip({ strip }: { strip: Strip }) {
         {spots.map(({ mark, at, gone }) => (
           <g
             key={mark}
+            data-mark={mark}
             data-gone={gone ? '' : undefined}
             style={moveTo(center(mark, at))}
             className="transition-transform duration-400 motion-reduce:transition-none"
