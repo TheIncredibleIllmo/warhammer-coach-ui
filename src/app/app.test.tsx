@@ -257,6 +257,28 @@ it('shows a core ability rule only when one is provided', async () => {
   )
 })
 
+it('lists weapon abilities apart from the abilities of the unit', async () => {
+  open('/units/iron-walker')
+
+  const heading = await screen.findByRole('heading', { name: 'On its weapons' })
+  const onWeapons = heading.parentElement
+  expect(onWeapons).toHaveTextContent('RAPID FIRE 2')
+  // getByRole fails on two matches: the ability is listed in one group only.
+  expect(screen.getByRole('heading', { name: 'RAPID FIRE 2' })).toBeInTheDocument()
+  expect(onWeapons).not.toHaveTextContent('Old Engine')
+  expect(screen.getByRole('heading', { name: 'Old Engine' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'What its abilities do' })).toBeInTheDocument()
+})
+
+it('leaves the abilities out when the unit has none', async () => {
+  server.use(http.get('/api/army/units/:id', () => HttpResponse.json({ ...walkerGuide, explained: [] })))
+  open('/units/iron-walker')
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'Iron Walker' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'What its abilities do' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'On its weapons' })).not.toBeInTheDocument()
+})
+
 it('finds a unit and explains its weapons', async () => {
   const user = userEvent.setup()
   open('/')
