@@ -69,3 +69,14 @@ EnemySaves.test(
     await expect(canvas.queryByText(/save your opponent missed/)).toBeNull()
   },
 )
+EnemySaves.test(
+  'says nothing when every save rolled again was made',
+  {
+    args: {
+      roll: { yours: false, dice: [1, 5], again: [6], target: 4, result: '2 stopped, 0 got through.' },
+    },
+  },
+  async ({ canvas }) => {
+    await expect(canvas.queryByText(/save your opponent missed/)).toBeNull()
+  },
+)
