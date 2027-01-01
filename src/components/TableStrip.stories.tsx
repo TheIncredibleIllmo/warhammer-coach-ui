@@ -8,6 +8,18 @@ const meta = preview.meta({ component: TableStrip, args: { strip: startStrip } }
 export const Start = meta.story({})
 export const Moved = meta.story({ args: { strip: movedStrip } })
 export const NobodyLeft = meta.story({ args: { strip: goneStrip } })
+export const MovedBack = meta.story({
+  args: {
+    strip: {
+      ...startStrip,
+      measure: null,
+      spots: startStrip.spots.map((spot) => (spot.mark === 'Holder' ? { ...spot, from: 9 } : spot)),
+    },
+  },
+})
+MovedBack.test('points the arrow the way the unit went', async ({ canvasElement }) => {
+  await expect(canvasElement.querySelector('[data-arrow="left"]')).not.toBeNull()
+})
 export const OnPhone = meta.story({
   args: { strip: movedStrip },
   globals: { viewport: { value: 'mobile1' } },

@@ -119,12 +119,18 @@ function Shape({ mark }: { mark: Mark }) {
 
 /** Where a unit stood, and an arrow above the marks to where it stands now. */
 function Path({ mark, from, to }: { mark: Mark; from: Point; to: Point }) {
+  const back = to.x < from.x
+
   return (
     <>
       <g data-from="" style={moveTo(from)} className="opacity-40">
         <Shape mark={mark} />
       </g>
-      <path d={`M${from.x} ${from.y - 11}H${to.x}m-4-3 4 3-4 3`} className="fill-none stroke-soft" />
+      <path
+        data-arrow={back ? 'left' : 'right'}
+        d={`M${from.x} ${from.y - 11}H${to.x}${back ? 'm4-3-4 3 4 3' : 'm-4-3 4 3-4 3'}`}
+        className="fill-none stroke-soft"
+      />
     </>
   )
 }

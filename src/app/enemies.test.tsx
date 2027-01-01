@@ -67,7 +67,9 @@ it('shows what the weapons of an enemy do to you', async () => {
   const [gun, hook] = within(crane.getByRole('list', { name: 'Its weapons' })).getAllByRole('listitem')
   expect(gun).toHaveTextContent('Winch Gun')
   expect(gun).toHaveTextContent('Up to 36" away')
-  expect(gun).toHaveTextContent('D6 attacks, strength 9, makes your save 2 worse, damage D3+1')
+  expect(gun).toHaveTextContent(
+    'D6 (roll 1 dice from 1 to 6) attacks, strength 9, makes your save 2 worse, damage D3+1 (roll 1 dice from 1 to 3, then add 1)',
+  )
   expect(hook).toHaveTextContent('In combat')
 
   const crew = within(await card('Tide Crew'))
@@ -116,6 +118,19 @@ it('opens the lesson with both units, only when it can show the weapon', async (
   expect(await screen.findByRole('region', { name: 'Enemy Harbor Crane' })).toBeInTheDocument()
   expect(await screen.findByRole('region', { name: 'Your Iron Walker' })).toBeInTheDocument()
   expect((await screen.findAllByText('Twin Cannon')).length).toBeGreaterThan(0)
+})
+
+it('says it does not know an army that is not there, without blaming the server', async () => {
+  open('/enemies/nobody')
+
+  expect(
+    await screen.findByText(
+      'We do not know this army. Go back and pick one from the list.',
+      {},
+      { timeout: 10_000 },
+    ),
+  ).toBeInTheDocument()
+  expect(screen.queryByText(/server isn’t answering/)).not.toBeInTheDocument()
 })
 
 it('says so when no damage could be worked out', async () => {

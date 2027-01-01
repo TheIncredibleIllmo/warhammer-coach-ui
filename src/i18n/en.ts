@@ -303,6 +303,7 @@ export const en = {
       'These are typical armies you may meet. Open one to see what to watch out for, and which of your squads and vehicles hurts each enemy most.',
     loading: 'Looking across the table…',
     failed: 'The enemy armies did not load. The app’s server isn’t answering. Tap Try again.',
+    missing: 'We do not know this army. Go back and pick one from the list.',
     all: 'All enemy armies',
     size: (units: number) => `${units} ${units === 1 ? 'unit' : 'units'}`,
     invented: 'This army is invented. Real ones show up here once their datasheets are in your library.',
@@ -329,7 +330,7 @@ export const en = {
     carries: (name: string, count: number) => (count === 1 ? name : `${count} × ${name}`),
     reach: (range: number) => (range === 0 ? 'In combat' : `Up to ${range}" away`),
     hits: (weapon: { attacks: string; strength: number; ap: number; damage: string }) =>
-      `${weapon.attacks} ${weapon.attacks === '1' ? 'attack' : 'attacks'}, strength ${weapon.strength}, ${weapon.ap === 0 ? 'does not weaken armor' : `makes your save ${weapon.ap} worse`}, damage ${weapon.damage}${rollOf(weapon.damage)}`,
+      `${weapon.attacks}${rollOf(weapon.attacks)} ${weapon.attacks === '1' ? 'attack' : 'attacks'}, strength ${weapon.strength}, ${weapon.ap === 0 ? 'does not weaken armor' : `makes your save ${weapon.ap} worse`}, damage ${weapon.damage}${rollOf(weapon.damage)}`,
     abilities: 'Special abilities, not counted here:',
   },
   battlefield: {

@@ -307,6 +307,7 @@ export const es: Texts = {
       'Estos son ejércitos típicos que te puedes encontrar. Abre uno para ver con qué tener cuidado. También verás qué escuadra o vehículo tuyo le hace más daño a cada enemigo.',
     loading: 'Mirando al otro lado de la mesa…',
     failed: 'Los ejércitos enemigos no cargaron. El servidor de la app no responde. Toca Intentar de nuevo.',
+    missing: 'No conocemos este ejército. Vuelve y elige uno de la lista.',
     all: 'Todos los ejércitos enemigos',
     size: (units: number) => `${units} ${units === 1 ? 'unidad' : 'unidades'}`,
     invented:
@@ -334,7 +335,7 @@ export const es: Texts = {
     carries: (name: string, count: number) => (count === 1 ? name : `${count} × ${name}`),
     reach: (range: number) => (range === 0 ? 'En combate' : `Hasta ${range}" de distancia`),
     hits: (weapon: { attacks: string; strength: number; ap: number; damage: string }) =>
-      `${weapon.attacks} ${weapon.attacks === '1' ? 'ataque' : 'ataques'}, fuerza ${weapon.strength}, ${weapon.ap === 0 ? 'no debilita la armadura' : `empeora tu salvación en ${weapon.ap}`}, daño ${weapon.damage}${rollOf(weapon.damage)}`,
+      `${weapon.attacks}${rollOf(weapon.attacks)} ${weapon.attacks === '1' ? 'ataque' : 'ataques'}, fuerza ${weapon.strength}, ${weapon.ap === 0 ? 'no debilita la armadura' : `empeora tu salvación en ${weapon.ap}`}, daño ${weapon.damage}${rollOf(weapon.damage)}`,
     abilities: 'Habilidades especiales que no contamos aquí:',
   },
   battlefield: {
