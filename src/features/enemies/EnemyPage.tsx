@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import axios from 'axios'
+import { isMissing } from '@/api/client'
 import { opponentQuery } from '@/api/queries'
 import { Notice } from '@/components/Notice'
 import { useTexts } from '@/i18n'
@@ -13,8 +13,8 @@ export function EnemyPage({ id }: { id: string }) {
   if (opponent.isPending) return <p role="status">{texts.loading}</p>
   if (opponent.isError) {
     // An unknown army is not an outage, so it does not offer to try again.
-    const missing = axios.isAxiosError(opponent.error) && opponent.error.response?.status === 404
-    if (!missing) return <Notice message={texts.failed} onRetry={() => opponent.refetch()} />
+    if (!isMissing(opponent.error))
+      return <Notice message={texts.failed} onRetry={() => opponent.refetch()} />
     return (
       <div className="flex flex-col gap-3">
         <Notice message={texts.missing} />

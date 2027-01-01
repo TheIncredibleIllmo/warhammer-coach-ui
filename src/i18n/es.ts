@@ -53,6 +53,7 @@ export const es: Texts = {
   lesson: {
     loading: 'Preparando la mesa…',
     failed: 'Esta lección no cargó. El servidor de la app no responde. Toca Intentar de nuevo.',
+    missing: 'Tu ejército no puede jugar esta lección. Vuelve y elige una de la lista.',
     notSaved: 'Tu lección no se guardó. Presiona Terminar lección otra vez.',
     all: 'Todas las lecciones',
     step: (step, all) => `Paso ${step} de ${all}`,
@@ -220,6 +221,7 @@ export const es: Texts = {
     all: 'Todas las unidades',
     unitLoading: 'Leyendo la hoja de datos…',
     unitFailed: 'Esta unidad no cargó. El servidor de la app no responde. Toca Intentar de nuevo.',
+    unitMissing: 'Esta unidad no está en tu ejército. Vuelve y elige una de la lista.',
     stats: 'Sus números',
     shooting: 'Armas para disparar',
     fighting: 'Armas para combatir',

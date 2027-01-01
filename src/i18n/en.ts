@@ -49,6 +49,7 @@ export const en = {
   lesson: {
     loading: 'Setting up the table…',
     failed: 'This lesson did not load. The app’s server isn’t answering. Tap Try again.',
+    missing: 'Your army can’t play this lesson. Go back and pick one from the list.',
     notSaved: 'Your lesson was not saved. Press Finish lesson again.',
     all: 'All lessons',
     step: (step: number, all: number) => `Step ${step} of ${all}`,
@@ -214,6 +215,7 @@ export const en = {
     all: 'All units',
     unitLoading: 'Reading the datasheet…',
     unitFailed: 'This unit did not load. The app’s server isn’t answering. Tap Try again.',
+    unitMissing: 'This unit is not in your army. Go back and pick one from the list.',
     stats: 'Its numbers',
     shooting: 'Weapons to shoot',
     fighting: 'Weapons to fight',

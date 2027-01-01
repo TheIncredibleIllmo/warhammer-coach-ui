@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { isMissing } from '@/api/client'
 import { unitQuery } from '@/api/queries'
 import { Figure } from '@/components/Figure'
 import { Notice } from '@/components/Notice'
@@ -12,7 +13,20 @@ export function UnitPage({ id }: { id: string }) {
   const { units: texts } = useTexts()
 
   if (unit.isPending) return <p role="status">{texts.unitLoading}</p>
-  if (unit.isError) return <Notice message={texts.unitFailed} onRetry={() => unit.refetch()} />
+  if (unit.isError) {
+    if (!isMissing(unit.error)) return <Notice message={texts.unitFailed} onRetry={() => unit.refetch()} />
+    return (
+      <div className="flex flex-col gap-3">
+        <Notice message={texts.unitMissing} />
+        <Link
+          to="/units"
+          className="self-start py-2 text-soft underline underline-offset-4 hover:text-bright"
+        >
+          {texts.all}
+        </Link>
+      </div>
+    )
+  }
 
   const data = unit.data
   const shooting = data.weapons.filter((weapon) => !weapon.melee && weapon.count > 0)
