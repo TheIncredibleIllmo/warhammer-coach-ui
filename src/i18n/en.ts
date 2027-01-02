@@ -244,6 +244,8 @@ export const en = {
     againstOne: 'Average damage against common targets when you use this weapon once.',
     best: 'Best against this',
     bestMark: '✓ Best',
+    words: 'Words to know',
+    close: 'Close',
     distanceName: (line: { mark: number; end: number; near: string; far: string }) =>
       `0" to ${line.mark}": ${line.near}. ${line.mark}" to ${line.end}": ${line.far}.`,
     notCounted: (names: string) =>
