@@ -45,4 +45,9 @@
   summary {
     cursor: pointer;
   }
+
+  summary {
+    min-height: 2.75rem;
+    padding-block: 0.625rem;
+  }
 }

@@ -2,16 +2,19 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { isMissing, type WeaponProfile } from '@/api/client'
 import { unitQuery } from '@/api/queries'
+import { usePreferences } from '@/app/preferences'
 import { Figure } from '@/components/Figure'
 import { Missing } from '@/components/Missing'
 import { Notice } from '@/components/Notice'
 import { useTexts } from '@/i18n'
 import { AbilityCard } from './AbilityCard'
+import { TargetGuide } from './TargetGuide'
 import { WeaponCard } from './WeaponCard'
 
 export function UnitPage({ id }: { id: string }) {
   const unit = useQuery(unitQuery(id))
   const { units: texts } = useTexts()
+  const language = usePreferences((state) => state.language)
 
   if (unit.isPending) return <p role="status">{texts.unitLoading}</p>
   if (unit.isError) {
@@ -20,6 +23,7 @@ export function UnitPage({ id }: { id: string }) {
   }
 
   const data = unit.data
+  const targets = data.weapons.find((profile) => profile.against.length > 0)?.against
   const groups = new Map<string, [WeaponProfile, ...WeaponProfile[]]>()
   for (const profile of data.weapons) {
     const key = JSON.stringify([profile.weapon, profile.melee])
@@ -62,6 +66,8 @@ export function UnitPage({ id }: { id: string }) {
           ))}
         </dl>
       </section>
+
+      {targets ? <TargetGuide targets={targets} /> : null}
 
       {shooting.length > 0 ? (
         <section className="flex flex-col gap-3">
@@ -112,7 +118,10 @@ export function UnitPage({ id }: { id: string }) {
 
       {data.swaps.length > 0 ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">{texts.swaps}</h2>
+          <div>
+            <h2 className="text-xl font-semibold">{texts.swaps}</h2>
+            {language === 'es-419' ? <p className="text-sm text-soft">{texts.swapsEnglish}</p> : null}
+          </div>
           <ul className="flex flex-col gap-2">
             {data.swaps.map((swap) => (
               <li

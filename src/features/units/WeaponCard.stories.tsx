@@ -27,6 +27,11 @@ const crushingClaw = [weapon('Crushing Claw')]
 const practiceRay = [weapon('Practice Ray')]
 const arcLamp = walkerGuide.weapons.filter((item) => item.weapon === 'Arc Lamp')
 const fiveArcLamps = arcLamp.map((mode) => ({ ...mode, count: 5 }))
+const steadyTargets = weapon('Arc Lamp - Steady').against
+const tiedArcLamp = arcLamp.map((mode) => ({
+  ...mode,
+  against: steadyTargets,
+}))
 const spanish = {
   beforeEach() {
     usePreferences.setState({ language: 'es-419' })
@@ -36,6 +41,7 @@ const spanish = {
 export const TwinCannon = meta.story({ args: { modes: twinCannon } })
 export const SeveralWeapons = meta.story({ args: { modes: fiveArcLamps } })
 export const Modes = meta.story({ args: { modes: arcLamp } })
+export const TiedModes = meta.story({ args: { modes: tiedArcLamp } })
 export const CrushingClaw = meta.story({ args: { modes: crushingClaw } })
 export const PracticeRay = meta.story({ args: { modes: practiceRay } })
 export const TwinCannonSpanish = meta.story({ ...spanish, args: { modes: twinCannon } })
@@ -62,8 +68,17 @@ export const KeywordWithoutRule = meta.story({
 
 TwinCannon.test('names the best target in words', async ({ canvas }) => {
   const target = canvas.getByText('A crowd of light soldiers').closest('li')
-  await expect(target).toHaveTextContent('Best target')
+  await expect(target).toHaveTextContent('Best of these four')
   await expect(target).toHaveTextContent('Usually removes 4 of 10 models')
+})
+
+Modes.test('recommends the mode with the largest share', async ({ canvas }) => {
+  await expect(canvas.getByText('A crowd of light soldiers: use Flare')).toBeVisible()
+  await expect(canvas.queryByText('Best of these four')).not.toBeInTheDocument()
+})
+
+TiedModes.test('leaves out tied recommendations', async ({ canvas }) => {
+  await expect(canvas.queryByText(/A crowd of light soldiers: use/)).not.toBeInTheDocument()
 })
 
 KeywordRule.test('opens the rule for a keyword', async ({ canvas, userEvent }) => {

@@ -245,7 +245,9 @@ export const en = {
     usually:
       '“Usually” means at least half of the time. “With luck” means about one time in six, like rolling a 6. Everything is in range and nobody is in cover.',
     strength: { Strong: 'Strong', Fair: 'Fair', Weak: 'Weak', None: 'No use' },
-    best: 'Best target',
+    best: 'Best of these four',
+    useMode: (target: string, mode: string) => `${target}: use ${mode}`,
+    targets: 'Who are the four targets?',
     pickMode: 'This is one weapon. Pick one mode each time you attack.',
     weaponAbilities: 'Special abilities. Tap one to see how it works.',
     words: 'Words to know',
@@ -254,6 +256,7 @@ export const en = {
       `0" to ${line.mark}": ${line.near}. ${line.mark}" to ${line.end}": ${line.far}.`,
     notCounted: (names: string) => `Not counted here: ${names}. It can do more in a match.`,
     swaps: 'What you can swap',
+    swapsEnglish: 'In English, as printed on the datasheet.',
     abilities: 'What its abilities do',
     example: 'Example',
     printed: 'As printed on the datasheet',

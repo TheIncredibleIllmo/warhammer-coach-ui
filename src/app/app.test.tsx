@@ -10,6 +10,7 @@ import { failing, handlers } from '@/mocks/handlers'
 import { army, lessons, shootLesson, walker, walkerGuide } from '@/mocks/lessons'
 import { server } from '@/mocks/setupTests'
 import { createApp } from './createApp'
+import { usePreferences } from './preferences'
 
 const open = (path: string) => render(createApp(createMemoryHistory({ initialEntries: [path] })))
 
@@ -277,6 +278,29 @@ it('shows a weapon with two modes as one weapon', async () => {
   expect(lamp.getByRole('heading', { name: 'Steady' })).toBeInTheDocument()
   expect(lamp.getByRole('heading', { name: 'Flare' })).toBeInTheDocument()
   expect(lamp.getAllByText('You have 1')).toHaveLength(1)
+  // One answer for the weapon, not one best target for each mode.
+  expect(lamp.getByText('A crowd of light soldiers: use Flare')).toBeInTheDocument()
+  expect(lamp.queryByText('Best of these four')).not.toBeInTheDocument()
+})
+
+it('explains the targets and the word usually once, above the weapons', async () => {
+  const user = userEvent.setup()
+  open('/units/iron-walker')
+
+  await user.click(await screen.findByText('Who are the four targets?'))
+  // getByText fails on two matches: no weapon repeats them.
+  expect(screen.getByText('1 model with 12 wounds.')).toBeVisible()
+  expect(screen.getByText(/“Usually” means at least half of the time/)).toBeVisible()
+  expect(screen.getByRole('article', { name: 'Twin Cannon' })).not.toHaveTextContent(
+    '1 model with 12 wounds.',
+  )
+})
+
+it('says that the swaps are in English when the player reads Spanish', async () => {
+  usePreferences.setState({ language: 'es-419' })
+  open('/units/iron-walker')
+
+  expect(await screen.findByText('En inglés, como está impreso en la hoja de datos.')).toBeInTheDocument()
 })
 
 it('says what to shoot and what to fight, in words', async () => {
@@ -287,7 +311,7 @@ it('says what to shoot and what to fight, in words', async () => {
   const crowd = cannon.getByText('A crowd of light soldiers').closest('li')
   expect(crowd).toHaveTextContent('Usually removes 4 of 10 models')
   expect(crowd).toHaveTextContent('Fair')
-  expect(crowd).toHaveTextContent('Best target')
+  expect(crowd).toHaveTextContent('Best of these four')
   expect(cannon.getByText('A big vehicle').closest('li')).toHaveTextContent('No use')
   const claw = within(screen.getByRole('article', { name: 'Crushing Claw' }))
   expect(claw.getByRole('heading', { name: 'What should I fight with this?' })).toBeInTheDocument()

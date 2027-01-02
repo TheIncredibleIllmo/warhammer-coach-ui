@@ -11,7 +11,7 @@ export function AbilityExample({ example }: Props) {
   if (!example) return null
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-line bg-raised p-3">
+    <div className="flex flex-col gap-3 rounded-lg bg-raised p-3">
       <p className="text-xs font-semibold text-soft">{texts.example}</p>
       <p className="text-sm">{example.text}</p>
       {example.dice ? <ExampleDice dice={example.dice} /> : null}

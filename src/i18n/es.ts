@@ -251,7 +251,9 @@ export const es: Texts = {
     usually:
       '“Normalmente” quiere decir al menos la mitad de las veces. “Con suerte” quiere decir más o menos una de cada seis veces, como sacar un 6. Todo está al alcance y nadie está en cobertura.',
     strength: { Strong: 'Fuerte', Fair: 'Regular', Weak: 'Débil', None: 'No sirve' },
-    best: 'Mejor blanco',
+    best: 'El mejor de estos cuatro',
+    useMode: (target, mode) => `${target}: usa ${mode}`,
+    targets: '¿Quiénes son los cuatro blancos?',
     pickMode: 'Es una sola arma. Elige un modo cada vez que ataques.',
     weaponAbilities: 'Habilidades especiales. Toca una para ver cómo funciona.',
     words: 'Palabras que conviene saber',
@@ -259,6 +261,7 @@ export const es: Texts = {
     distanceName: (line) => `0" a ${line.mark}": ${line.near}. ${line.mark}" a ${line.end}": ${line.far}.`,
     notCounted: (names) => `Este cálculo no incluye ${names}. En una partida, el arma puede hacer más daño.`,
     swaps: 'Qué puedes cambiar',
+    swapsEnglish: 'En inglés, como está impreso en la hoja de datos.',
     abilities: 'Qué hacen sus habilidades',
     example: 'Ejemplo',
     printed: 'Como está impreso en la hoja de datos',

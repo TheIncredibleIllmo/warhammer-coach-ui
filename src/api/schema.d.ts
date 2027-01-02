@@ -362,6 +362,8 @@ export interface components {
             facts: string;
             result: string;
             strength: components["schemas"]["Strength"];
+            /** Format: double */
+            share: number;
             best: boolean;
         };
         Answer: {
