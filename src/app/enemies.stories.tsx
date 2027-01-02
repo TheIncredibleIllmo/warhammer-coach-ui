@@ -84,7 +84,9 @@ EnemiesOffline.test('The enemy list explains the failure and offers a retry.', a
 Enemy.test('The army page names the army and shows one card for each unit.', async ({ canvas }) => {
   await expect(await canvas.findByRole('heading', { level: 1, name: opponent.name })).toBeVisible()
   for (const unit of opponent.units) {
-    await expect(await canvas.findByRole('article', { name: unit.name })).toBeVisible()
+    const card = await canvas.findByRole('article', { name: unit.name })
+    await expect(card).toBeVisible()
+    await expect(card.querySelector('details')).not.toHaveAttribute('open')
   }
   await expect(canvas.getAllByRole('article')).toHaveLength(opponent.units.length)
 })
@@ -93,6 +95,13 @@ EnemySpanish.test('The link back to the enemy list is in Spanish.', async ({ can
   const link = await canvas.findByRole('link', { name: es.enemies.all })
   await expect(link).toBeVisible()
   await expect(link).toHaveAttribute('href', '/enemies')
+})
+
+EnemySpanish.test('The best answer and practice link are in Spanish.', async ({ canvas, userEvent }) => {
+  const answer = await canvas.findByText('Tu mejor respuesta: Line Squad')
+  await expect(answer).toBeVisible()
+  await userEvent.click(answer)
+  await expect(canvas.getByText('Practica con un arma: Long Rifle')).toBeVisible()
 })
 
 EnemyUnknown.test(

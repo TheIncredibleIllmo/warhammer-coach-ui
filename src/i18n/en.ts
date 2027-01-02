@@ -359,6 +359,8 @@ export const en = {
     facts: (models: number, wounds: number) =>
       `${models} ${models === 1 ? 'model' : 'models'}, ${wounds} ${wounds === 1 ? 'wound' : 'wounds'} in total`,
     watchOut: 'Watch out',
+    bestAnswer: (name: string) => `Your best answer: ${name}`,
+    nobodyShort: 'We have no best answer for it yet',
     answer: 'Most damage on average',
     second: 'Also strong',
     usually: (answer: { name: string; melee: boolean; wounds: number; of: number }) =>
@@ -366,9 +368,9 @@ export const en = {
     job: (job: string) => `Its job in your plan: ${job}`,
     notCounted: 'It can do even more: this number leaves out a special ability of its weapons.',
     nobody: 'We could not work out how much your squads and vehicles hurt it.',
-    tryIt: (weapon: string) => `Try it with ${weapon}`,
+    tryIt: (weapon: string) => `Practice with one weapon: ${weapon}`,
     tryWith: (weapon: string, yours: string, enemy: string) =>
-      `Try it with ${weapon}: ${yours} against ${enemy}`,
+      `Practice with one weapon: ${weapon}. ${yours} against ${enemy}`,
     lit: { M: 'move', T: 'toughness', W: 'wounds each' } as Record<string, string>,
     numbers: 'All its numbers and weapons',
     weapons: 'Its weapons',

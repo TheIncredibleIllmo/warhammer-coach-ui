@@ -29,11 +29,19 @@ it('leads from the units to one enemy army', async () => {
   expect(screen.getByRole('link', { name: 'All enemy armies' })).toHaveAttribute('href', '/enemies')
 })
 
-it('shows what to watch out for and who does the most damage', async () => {
+it('starts closed with the best answer visible and opens to show the damage', async () => {
+  const user = userEvent.setup()
   open('/enemies/dockers')
   const crew = within(await card('Tide Crew'))
 
   expect(crew.getByText('20 models, 20 wounds in total')).toBeInTheDocument()
+  const bestAnswer = crew.getByText('Your best answer: Line Squad')
+  expect(bestAnswer).toBeVisible()
+  expect(bestAnswer.closest('details')).not.toHaveAttribute('open')
+
+  await user.click(bestAnswer)
+
+  expect(bestAnswer.closest('details')).toHaveAttribute('open')
   expect(crew.getByText('There are many of them. Use weapons with many attacks.')).toBeInTheDocument()
   expect(crew.getByText('Most damage on average')).toBeInTheDocument()
   expect(
@@ -50,6 +58,7 @@ it('keeps the numbers and the abilities folded', async () => {
   const user = userEvent.setup()
   open('/enemies/dockers')
   const crew = within(await card('Tide Crew'))
+  await user.click(crew.getByText('Tide Crew'))
   expect(crew.getByText('How far the unit moves.')).not.toBeVisible()
 
   await user.click(crew.getByText('All its numbers and weapons'))
@@ -62,6 +71,7 @@ it('shows what the weapons of an enemy do to you', async () => {
   const user = userEvent.setup()
   open('/enemies/dockers')
   const crane = within(await card('Harbor Crane'))
+  await user.click(crane.getByText('Harbor Crane'))
   await user.click(crane.getByText('All its numbers and weapons'))
 
   const [gun, hook] = within(crane.getByRole('list', { name: 'Its weapons' })).getAllByRole('listitem')
@@ -73,17 +83,22 @@ it('shows what the weapons of an enemy do to you', async () => {
   expect(hook).toHaveTextContent('In combat')
 
   const crew = within(await card('Tide Crew'))
+  await user.click(crew.getByText('Tide Crew'))
   await user.click(crew.getByText('All its numbers and weapons'))
   expect(crew.getByText('20 × Boat Hook')).toBeVisible()
   expect(crew.getByText('2 attacks, strength 3, does not weaken armor, damage 1')).toBeVisible()
 
   const ship = within(await card('Ghost Ship'))
+  await user.click(ship.getByText('Ghost Ship'))
+  await user.click(ship.getByText('All its numbers and weapons'))
   expect(ship.queryByRole('list', { name: 'Its weapons' })).not.toBeInTheDocument()
 })
 
-it('shows the number behind a danger without opening anything', async () => {
+it('shows the number behind a danger without opening the numbers', async () => {
+  const user = userEvent.setup()
   open('/enemies/dockers')
   const crane = within(await card('Harbor Crane'))
+  await user.click(crane.getByText('Harbor Crane'))
 
   const [lit] = crane.getAllByText('10')
   expect(lit).toBeVisible()
@@ -91,8 +106,10 @@ it('shows the number behind a danger without opening anything', async () => {
 })
 
 it('names a second unit and what the average leaves out', async () => {
+  const user = userEvent.setup()
   open('/enemies/dockers')
   const crane = within(await card('Harbor Crane'))
+  await user.click(crane.getByText('Harbor Crane'))
 
   expect(crane.getByText('Also strong')).toBeInTheDocument()
   expect(crane.getByText(/^It can do even more/)).toBeInTheDocument()
@@ -103,9 +120,12 @@ it('opens the lesson with both units, only when it can show the weapon', async (
   const user = userEvent.setup()
   open('/enemies/dockers')
   const crane = within(await card('Harbor Crane'))
+  await user.click(crane.getByText('Harbor Crane'))
   expect(crane.queryByRole('link', { name: /Shield Squad against Harbor Crane/ })).not.toBeInTheDocument()
 
-  const link = crane.getByRole('link', { name: 'Try it with Twin Cannon: Iron Walker against Harbor Crane' })
+  const link = crane.getByRole('link', {
+    name: 'Practice with one weapon: Twin Cannon. Iron Walker against Harbor Crane',
+  })
   const url = new URL(link.getAttribute('href') ?? '', 'http://app')
   expect(url.pathname).toBe('/lesson/shoot')
   expect(Object.fromEntries(url.searchParams)).toEqual({
@@ -133,11 +153,18 @@ it('says it does not know an army that is not there, without blaming the server'
   expect(screen.queryByText(/server isn’t answering/)).not.toBeInTheDocument()
 })
 
-it('says so when no damage could be worked out', async () => {
+it('summarizes the lack of answers and explains it when opened', async () => {
+  const user = userEvent.setup()
   open('/enemies/dockers')
   const ship = within(await card('Ghost Ship'))
 
   expect(ship.getByText('1 model, 1 wound in total')).toBeInTheDocument()
+  const noAnswer = ship.getByText('We have no best answer for it yet')
+  expect(noAnswer).toBeVisible()
+  expect(noAnswer.closest('details')).not.toHaveAttribute('open')
+
+  await user.click(noAnswer)
+
   expect(ship.getByText(/We could not work out/)).toBeInTheDocument()
 })
 
