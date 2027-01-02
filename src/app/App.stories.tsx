@@ -64,8 +64,8 @@ LessonOffline.test('explains the failure', async ({ canvas }) => {
 })
 
 Practice.test('shows the army and every subject', async ({ canvas }) => {
-  await expect(await canvas.findByText('of 1000 points', { exact: false })).toHaveTextContent(
-    '340 of 1000 points',
+  await expect(await canvas.findByText('of 1000 practice points', { exact: false })).toHaveTextContent(
+    '340 of 1000 practice points',
   )
   await expect(canvas.getByRole('link', { name: /Wound rolls/ })).toBeVisible()
 })

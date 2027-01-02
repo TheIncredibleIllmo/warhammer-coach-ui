@@ -341,13 +341,13 @@ it('changes the language at once, asks the API for it, and keeps what the player
     }),
   )
   open('/player')
-  await user.type(await screen.findByLabelText('Callsign'), ' Ana')
+  await user.type(await screen.findByLabelText('Your name'), ' Ana')
   expect(document.documentElement.lang).toBe('en-US')
 
   await user.click(screen.getByLabelText('Español (Latinoamérica)'))
 
   expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Ajustes')
-  expect(screen.getByLabelText('Apodo')).toHaveValue('Recruit Ana')
+  expect(screen.getByLabelText('Tu nombre')).toHaveValue('Recruit Ana')
   expect(document.documentElement.lang).toBe('es-419')
   expect(document.title).toBe('Camino a 1000')
   await waitFor(() => expect(asked).toContain('/api/formats es-419'))
@@ -357,12 +357,12 @@ it('changes the language at once, asks the API for it, and keeps what the player
   expect(asked).toContain('/api/lessons es-419')
 
   await user.click(screen.getByRole('link', { name: 'Ajustes' }))
-  await user.clear(await screen.findByLabelText('Apodo'))
+  await user.clear(await screen.findByLabelText('Tu nombre'))
   await user.click(screen.getByRole('button', { name: 'Guardar ajustes' }))
-  expect(await screen.findByText('Escribe un apodo.')).toBeInTheDocument()
+  expect(await screen.findByText('Escribe tu nombre.')).toBeInTheDocument()
 
   await user.click(screen.getByLabelText('English (USA)'))
-  expect(screen.getByText('Enter a callsign.')).toBeInTheDocument()
+  expect(screen.getByText('Enter your name.')).toBeInTheDocument()
 })
 
 it('pastes an army list and shows its units', async () => {
@@ -833,6 +833,9 @@ it('keeps the secondary missions when there are none for the plan, without blami
   const first = open('/battlefield')
   expect(await screen.findByText(/no mission or table for your battle plan/)).toBeVisible()
   expect(screen.queryByText(/Your library has no missions yet/)).not.toBeInTheDocument()
+  expect(screen.getByText('Secondary missions').closest('details')).not.toHaveAttribute('open')
+  await user.click(screen.getByText('Secondary missions'))
+  expect(screen.getByText('You can skip these in your first games.')).toBeVisible()
   await user.click(screen.getByText('Count the Gulls'))
   expect(screen.getByText('Victory Points (VP): 2 for each, 5 at most')).toBeVisible()
   first.unmount()
