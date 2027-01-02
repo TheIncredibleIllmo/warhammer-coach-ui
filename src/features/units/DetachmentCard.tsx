@@ -18,9 +18,11 @@ export function DetachmentCard({ detachment }: Props) {
       </div>
 
       {detachment.enhancements.length > 0 ? (
-        <div className="flex flex-col gap-3">
-          <h3 className="text-sm font-semibold text-soft">{texts.enhancements}</h3>
-          <ul className="flex flex-col gap-3">
+        <details>
+          <summary className="cursor-pointer">
+            <h3 className="inline text-sm font-semibold text-soft">{texts.enhancements}</h3>
+          </summary>
+          <ul className="mt-3 flex flex-col gap-3">
             {detachment.enhancements.map((enhancement) => (
               <li key={enhancement.explained.name} className="flex flex-col gap-1.5">
                 <p className="text-sm font-semibold text-soft">
@@ -30,7 +32,7 @@ export function DetachmentCard({ detachment }: Props) {
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       ) : null}
 
       {detachment.stratagems.length > 0 ? (

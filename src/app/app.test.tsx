@@ -762,6 +762,8 @@ it('goes from the units page to the detachments, with your own open and the othe
   const yours = await screen.findByRole('region', { name: 'Harbor Watch' })
   expect(within(yours).getByText('In your list')).toBeVisible()
   expect(within(yours).getByText('Your walkers can see a little farther at night.')).toBeVisible()
+  expect(within(yours).getByText('15 points')).not.toBeVisible()
+  await user.click(within(yours).getByText('Enhancements: upgrades for one character'))
   expect(within(yours).getByText('15 points')).toBeVisible()
   expect(within(yours).getByText('Points: look in the official app')).toBeVisible()
 

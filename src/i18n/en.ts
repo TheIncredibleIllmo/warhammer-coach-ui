@@ -242,7 +242,8 @@ export const en = {
     whatToShoot: 'What should I shoot with this?',
     whatToFight: 'What should I fight with this?',
     oneTurn: (count: number) => (count > 1 ? `One turn with all ${count} of them:` : 'One turn with it:'),
-    usually: '“Usually” means at least half of the time. Everything is in range and nobody is in cover.',
+    usually:
+      '“Usually” means at least half of the time. “With luck” means about one time in six, like rolling a 6. Everything is in range and nobody is in cover.',
     strength: { Strong: 'Strong', Fair: 'Fair', Weak: 'Weak', None: 'No use' },
     best: 'Best target',
     pickMode: 'This is one weapon. Pick one mode each time you attack.',

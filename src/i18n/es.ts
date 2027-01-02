@@ -249,7 +249,7 @@ export const es: Texts = {
     whatToFight: '¿Contra qué combato con esta arma?',
     oneTurn: (count) => (count > 1 ? `Un turno con las ${count}:` : 'Un turno con ella:'),
     usually:
-      '“Normalmente” quiere decir al menos la mitad de las veces. Todo está al alcance y nadie está en cobertura.',
+      '“Normalmente” quiere decir al menos la mitad de las veces. “Con suerte” quiere decir más o menos una de cada seis veces, como sacar un 6. Todo está al alcance y nadie está en cobertura.',
     strength: { Strong: 'Fuerte', Fair: 'Regular', Weak: 'Débil', None: 'No sirve' },
     best: 'Mejor blanco',
     pickMode: 'Es una sola arma. Elige un modo cada vez que ataques.',
