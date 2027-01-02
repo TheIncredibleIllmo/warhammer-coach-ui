@@ -250,6 +250,8 @@ export const es: Texts = {
     againstOne: 'Daño promedio contra blancos comunes si usas esta arma una vez.',
     best: 'Mejor contra este',
     bestMark: '✓ Mejor',
+    words: 'Palabras que conviene saber',
+    close: 'Cerrar',
     distanceName: (line) => `0" a ${line.mark}": ${line.near}. ${line.mark}" a ${line.end}": ${line.far}.`,
     notCounted: (names) => `Este cálculo no incluye ${names}. En una partida, el arma puede hacer más daño.`,
     swaps: 'Qué puedes cambiar',
