@@ -364,6 +364,8 @@ export const es: Texts = {
     facts: (models: number, wounds: number) =>
       `${models} ${models === 1 ? 'miniatura' : 'miniaturas'}, ${wounds} ${wounds === 1 ? 'herida' : 'heridas'} en total`,
     watchOut: 'Ojo',
+    bestAnswer: (name: string) => `Tu mejor respuesta: ${name}`,
+    nobodyShort: 'Todavía no tenemos la mejor respuesta',
     answer: 'Más daño en promedio',
     second: 'También es fuerte',
     usually: (answer: { name: string; melee: boolean; wounds: number; of: number }) =>
@@ -371,9 +373,9 @@ export const es: Texts = {
     job: (job: string) => `Su tarea en tu plan: ${job}`,
     notCounted: 'Puede hacer todavía más: este número no cuenta una habilidad especial de sus armas.',
     nobody: 'No pudimos calcular cuánto daño le hacen tus escuadras y vehículos.',
-    tryIt: (weapon: string) => `Pruébalo con ${weapon}`,
+    tryIt: (weapon: string) => `Practica con un arma: ${weapon}`,
     tryWith: (weapon: string, yours: string, enemy: string) =>
-      `Pruébalo con ${weapon}: ${yours} contra ${enemy}`,
+      `Practica con un arma: ${weapon}. ${yours} contra ${enemy}`,
     lit: { M: 'movimiento', T: 'resistencia', W: 'heridas cada una' } as Record<string, string>,
     numbers: 'Todos sus números y armas',
     weapons: 'Sus armas',
