@@ -18,7 +18,7 @@ export const battlefield: Battlefield = {
       example: {
         text: 'You hold the lighthouse and keep two boats: 7 points.',
         dice: null,
-        bars: null,
+        sums: null,
         distance: null,
       },
       tables: [

@@ -22,8 +22,12 @@ const explained = (name: string) => {
 }
 
 export const Dice = meta.story({ args: { ability: explained('Deadly Demise 1') } })
-export const Bars = meta.story({ args: { ability: explained('Old Engine') } })
-export const Distance = meta.story({ args: { ability: explained('RAPID FIRE 2') } })
+export const Sums = meta.story({ args: { ability: explained('Old Engine') } })
+const rapidFire = walkerGuide.weapons
+  .flatMap((weapon) => weapon.keywords)
+  .find((keyword) => keyword.name === 'RAPID FIRE 2')
+if (!rapidFire) throw new Error('Missing mock keyword: RAPID FIRE 2')
+export const Distance = meta.story({ args: { ability: rapidFire } })
 export const NoExample = meta.story({
   args: { ability: { ...explained('Old Engine'), example: null } },
 })
@@ -45,31 +49,23 @@ Dice.test('shows the ability, its dice example, and marks plus words', async ({ 
   await expect(canvasElement.querySelectorAll('.border-dashed')).toHaveLength(1)
 })
 
-Bars.test('shows numbers and bar lengths, not only color', async ({ canvas, canvasElement }) => {
+Sums.test('shows the worked sum and a word to look up', async ({ canvas }) => {
   await expect(canvas.getByRole('heading', { level: 3, name: 'Old Engine' })).toBeInTheDocument()
   await expect(canvas.getByText('In round one it moves 4" instead of 8".')).toBeInTheDocument()
-  await expect(canvas.getByText('Round one')).toBeInTheDocument()
-  await expect(canvas.getByText('4')).toBeInTheDocument()
-  await expect(canvas.getByText('Later')).toBeInTheDocument()
-  await expect(canvas.getByText('8')).toBeInTheDocument()
-  const lengths = [...canvasElement.querySelectorAll<HTMLElement>('[data-length]')]
-  await expect(lengths.map((bar) => bar.style.width)).toEqual(['50%', '100%'])
+  await expect(canvas.getByText('Round one').closest('li')).toHaveTextContent('8" - 4" = 4"')
+  await expect(canvas.getByRole('button', { name: 'Engine songs' })).toBeInTheDocument()
   await expect(canvas.getByText('As printed on the datasheet')).toBeInTheDocument()
 })
 
-Distance.test(
-  'names the weapon and shows the distance in words and dashed line',
-  async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole('heading', { level: 3, name: 'RAPID FIRE 2' })).toBeInTheDocument()
-    await expect(canvas.getByText('On: Twin Cannon')).toBeInTheDocument()
-    const line = canvas.getByRole('group', { name: '0" to 12": 10 dice. 12" to 24": 8 dice.' })
-    await expect(line).toHaveTextContent('12"')
-    await expect(line).toHaveTextContent('24"')
-    await expect(line).toHaveTextContent('10 dice')
-    await expect(line).toHaveTextContent('8 dice')
-    await expect(canvasElement.querySelectorAll('.border-dashed')).toHaveLength(1)
-  },
-)
+Distance.test('shows the distance in words and a dashed line', async ({ canvas, canvasElement }) => {
+  await expect(canvas.getByRole('heading', { level: 3, name: 'RAPID FIRE 2' })).toBeInTheDocument()
+  const line = canvas.getByRole('group', { name: '0" to 12": 10 dice. 12" to 24": 8 dice.' })
+  await expect(line).toHaveTextContent('12"')
+  await expect(line).toHaveTextContent('24"')
+  await expect(line).toHaveTextContent('10 dice')
+  await expect(line).toHaveTextContent('8 dice')
+  await expect(canvasElement.querySelectorAll('.border-dashed')).toHaveLength(1)
+})
 
 NoExample.test('leaves out the example box when there is no example', async ({ canvas }) => {
   await expect(canvas.getByRole('heading', { level: 3, name: 'Old Engine' })).toBeInTheDocument()

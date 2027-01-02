@@ -1,7 +1,5 @@
 import type { Matchup } from '@/api/client'
-import { DistanceLine } from '@/components/DistanceLine'
-import { ExampleBars } from '@/components/ExampleBars'
-import { ExampleDice } from '@/components/ExampleDice'
+import { AbilityExample } from '@/features/units/AbilityExample'
 import { useTexts } from '@/i18n'
 import { ScoreList } from './ScoreList'
 import { TableCard } from './TableCard'
@@ -21,15 +19,7 @@ export function MatchupCard({ matchup }: Props) {
       <h3 className="text-xl font-semibold">{texts.scoring}</h3>
       <ScoreList scoring={scoring} />
 
-      {example ? (
-        <div className="flex flex-col gap-3 rounded-lg border border-line bg-raised p-3">
-          <p className="text-xs font-semibold text-soft">{texts.example}</p>
-          <p className="text-sm">{example.text}</p>
-          {example.dice ? <ExampleDice dice={example.dice} /> : null}
-          {example.bars ? <ExampleBars bars={example.bars} /> : null}
-          {example.distance ? <DistanceLine {...example.distance} /> : null}
-        </div>
-      ) : null}
+      <AbilityExample example={example} />
 
       {tables.length > 0 ? <h3 className="text-xl font-semibold">{texts.tables}</h3> : null}
       {tables.map((table, index) => (

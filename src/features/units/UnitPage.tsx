@@ -1,17 +1,20 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { isMissing } from '@/api/client'
+import { isMissing, type WeaponProfile } from '@/api/client'
 import { unitQuery } from '@/api/queries'
+import { usePreferences } from '@/app/preferences'
 import { Figure } from '@/components/Figure'
 import { Missing } from '@/components/Missing'
 import { Notice } from '@/components/Notice'
 import { useTexts } from '@/i18n'
 import { AbilityCard } from './AbilityCard'
+import { TargetGuide } from './TargetGuide'
 import { WeaponCard } from './WeaponCard'
 
 export function UnitPage({ id }: { id: string }) {
   const unit = useQuery(unitQuery(id))
   const { units: texts } = useTexts()
+  const language = usePreferences((state) => state.language)
 
   if (unit.isPending) return <p role="status">{texts.unitLoading}</p>
   if (unit.isError) {
@@ -20,11 +23,18 @@ export function UnitPage({ id }: { id: string }) {
   }
 
   const data = unit.data
-  const shooting = data.weapons.filter((weapon) => !weapon.melee && weapon.count > 0)
-  const fighting = data.weapons.filter((weapon) => weapon.melee && weapon.count > 0)
-  const other = data.weapons.filter((weapon) => weapon.count <= 0)
-  const unitAbilities = data.explained.filter((ability) => ability.weapons.length === 0)
-  const weaponAbilities = data.explained.filter((ability) => ability.weapons.length > 0)
+  const targets = data.weapons.find((profile) => profile.against.length > 0)?.against
+  const groups = new Map<string, [WeaponProfile, ...WeaponProfile[]]>()
+  for (const profile of data.weapons) {
+    const key = JSON.stringify([profile.weapon, profile.melee])
+    const modes = groups.get(key)
+    if (modes) modes.push(profile)
+    else groups.set(key, [profile])
+  }
+  const weapons = [...groups]
+  const shooting = weapons.filter(([, [first]]) => !first.melee && first.count > 0)
+  const fighting = weapons.filter(([, [first]]) => first.melee && first.count > 0)
+  const other = weapons.filter(([, [first]]) => first.count <= 0)
 
   return (
     <div className="flex flex-col gap-8">
@@ -57,39 +67,14 @@ export function UnitPage({ id }: { id: string }) {
         </dl>
       </section>
 
-      {data.explained.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">{texts.abilities}</h2>
-          {unitAbilities.length > 0 ? (
-            <ul className="flex flex-col gap-3">
-              {unitAbilities.map((ability) => (
-                <li key={ability.name}>
-                  <AbilityCard ability={ability} />
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {weaponAbilities.length > 0 ? (
-            <div className="flex flex-col gap-3">
-              <h3 className="text-sm font-semibold text-soft">{texts.onItsWeapons}</h3>
-              <ul className="flex flex-col gap-3">
-                {weaponAbilities.map((ability) => (
-                  <li key={ability.name}>
-                    <AbilityCard ability={ability} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </section>
-      ) : null}
+      {targets ? <TargetGuide targets={targets} /> : null}
 
       {shooting.length > 0 ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-semibold">{texts.shooting}</h2>
           <div className="flex flex-col gap-3">
-            {shooting.map((weapon) => (
-              <WeaponCard key={weapon.name} weapon={weapon} />
+            {shooting.map(([key, modes]) => (
+              <WeaponCard key={key} modes={modes} />
             ))}
           </div>
         </section>
@@ -99,8 +84,8 @@ export function UnitPage({ id }: { id: string }) {
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-semibold">{texts.fighting}</h2>
           <div className="flex flex-col gap-3">
-            {fighting.map((weapon) => (
-              <WeaponCard key={weapon.name} weapon={weapon} />
+            {fighting.map(([key, modes]) => (
+              <WeaponCard key={key} modes={modes} />
             ))}
           </div>
         </section>
@@ -111,16 +96,32 @@ export function UnitPage({ id }: { id: string }) {
           <summary className="cursor-pointer text-xl font-semibold">{texts.other}</summary>
           <p className="mt-2 text-sm text-soft">{texts.otherNote}</p>
           <div className="mt-3 flex flex-col gap-3">
-            {other.map((weapon) => (
-              <WeaponCard key={`${weapon.name}-${weapon.melee}`} weapon={weapon} />
+            {other.map(([key, modes]) => (
+              <WeaponCard key={key} modes={modes} />
             ))}
           </div>
         </details>
       ) : null}
 
+      {data.explained.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xl font-semibold">{texts.abilities}</h2>
+          <ul className="flex flex-col gap-3">
+            {data.explained.map((ability) => (
+              <li key={ability.name}>
+                <AbilityCard ability={ability} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {data.swaps.length > 0 ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">{texts.swaps}</h2>
+          <div>
+            <h2 className="text-xl font-semibold">{texts.swaps}</h2>
+            {language === 'es-419' ? <p className="text-sm text-soft">{texts.swapsEnglish}</p> : null}
+          </div>
           <ul className="flex flex-col gap-2">
             {data.swaps.map((swap) => (
               <li

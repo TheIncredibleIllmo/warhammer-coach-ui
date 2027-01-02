@@ -10,6 +10,7 @@ import { failing, handlers } from '@/mocks/handlers'
 import { army, lessons, shootLesson, walker, walkerGuide } from '@/mocks/lessons'
 import { server } from '@/mocks/setupTests'
 import { createApp } from './createApp'
+import { usePreferences } from './preferences'
 
 const open = (path: string) => render(createApp(createMemoryHistory({ initialEntries: [path] })))
 
@@ -243,7 +244,6 @@ it('shows a core ability rule only when one is provided', async () => {
             means: 'An invented ability.',
             rule: null,
             text: null,
-            weapons: [],
             example: null,
           },
         ],
@@ -259,17 +259,62 @@ it('shows a core ability rule only when one is provided', async () => {
   )
 })
 
-it('lists weapon abilities apart from the abilities of the unit', async () => {
+it('shows a weapon ability once, on the weapon, and the abilities of the unit apart', async () => {
   open('/units/iron-walker')
 
-  const heading = await screen.findByRole('heading', { name: 'On its weapons' })
-  const onWeapons = heading.parentElement
-  expect(onWeapons).toHaveTextContent('RAPID FIRE 2')
-  // getByRole fails on two matches: the ability is listed in one group only.
-  expect(screen.getByRole('heading', { name: 'RAPID FIRE 2' })).toBeInTheDocument()
-  expect(onWeapons).not.toHaveTextContent('Old Engine')
-  expect(screen.getByRole('heading', { name: 'Old Engine' })).toBeInTheDocument()
+  const cannon = await screen.findByRole('article', { name: 'Twin Cannon' })
+  // getByRole fails on two matches: nothing on the page repeats the ability.
+  expect(cannon).toContainElement(screen.getByRole('button', { name: 'RAPID FIRE 2' }))
+  expect(screen.queryByText(/2 more dice per weapon/)).not.toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'What its abilities do' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Old Engine' })).toBeInTheDocument()
+})
+
+it('shows a weapon with two modes as one weapon', async () => {
+  open('/units/iron-walker')
+
+  const lamp = within(await screen.findByRole('article', { name: 'Arc Lamp' }))
+  expect(lamp.getByText('This is one weapon. Pick one mode each time you attack.')).toBeInTheDocument()
+  expect(lamp.getByRole('heading', { name: 'Steady' })).toBeInTheDocument()
+  expect(lamp.getByRole('heading', { name: 'Flare' })).toBeInTheDocument()
+  expect(lamp.getAllByText('You have 1')).toHaveLength(1)
+  // One answer for the weapon, not one best target for each mode.
+  expect(lamp.getByText('A crowd of light soldiers: use Flare')).toBeInTheDocument()
+  expect(lamp.queryByText('Best of these four')).not.toBeInTheDocument()
+})
+
+it('explains the targets and the word usually once, above the weapons', async () => {
+  const user = userEvent.setup()
+  open('/units/iron-walker')
+
+  await user.click(await screen.findByText('Who are the four targets?'))
+  // getByText fails on two matches: no weapon repeats them.
+  expect(screen.getByText('1 model with 12 wounds.')).toBeVisible()
+  expect(screen.getByText(/“Usually” means at least half of the time/)).toBeVisible()
+  expect(screen.getByRole('article', { name: 'Twin Cannon' })).not.toHaveTextContent(
+    '1 model with 12 wounds.',
+  )
+})
+
+it('says that the swaps are in English when the player reads Spanish', async () => {
+  usePreferences.setState({ language: 'es-419' })
+  open('/units/iron-walker')
+
+  expect(await screen.findByText('En inglés, como está impreso en la hoja de datos.')).toBeInTheDocument()
+})
+
+it('says what to shoot and what to fight, in words', async () => {
+  open('/units/iron-walker')
+
+  const cannon = within(await screen.findByRole('article', { name: 'Twin Cannon' }))
+  expect(cannon.getByRole('heading', { name: 'What should I shoot with this?' })).toBeInTheDocument()
+  const crowd = cannon.getByText('A crowd of light soldiers').closest('li')
+  expect(crowd).toHaveTextContent('Usually removes 4 of 10 models')
+  expect(crowd).toHaveTextContent('Fair')
+  expect(crowd).toHaveTextContent('Best of these four')
+  expect(cannon.getByText('A big vehicle').closest('li')).toHaveTextContent('No use')
+  const claw = within(screen.getByRole('article', { name: 'Crushing Claw' }))
+  expect(claw.getByRole('heading', { name: 'What should I fight with this?' })).toBeInTheDocument()
 })
 
 it('leaves the abilities out when the unit has none', async () => {
@@ -278,7 +323,6 @@ it('leaves the abilities out when the unit has none', async () => {
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Iron Walker' })).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'What its abilities do' })).not.toBeInTheDocument()
-  expect(screen.queryByRole('heading', { name: 'On its weapons' })).not.toBeInTheDocument()
 })
 
 it('finds a unit and explains its weapons', async () => {
@@ -742,6 +786,8 @@ it('goes from the units page to the detachments, with your own open and the othe
   const yours = await screen.findByRole('region', { name: 'Harbor Watch' })
   expect(within(yours).getByText('In your list')).toBeVisible()
   expect(within(yours).getByText('Your walkers can see a little farther at night.')).toBeVisible()
+  expect(within(yours).getByText('15 points')).not.toBeVisible()
+  await user.click(within(yours).getByText('Enhancements: upgrades for one character'))
   expect(within(yours).getByText('15 points')).toBeVisible()
   expect(within(yours).getByText('Points: look in the official app')).toBeVisible()
 

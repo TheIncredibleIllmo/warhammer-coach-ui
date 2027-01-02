@@ -1,7 +1,7 @@
 import type { Codex, Detachment } from '@/api/client'
 import { stratagems } from './lessons'
 
-const plain = { rule: null, weapons: [], example: null }
+const plain = { rule: null, example: null }
 
 /** An invented detachment of the player's list: our words, an example, points and a stratagem with advice. */
 export const yours: Detachment = {
@@ -15,7 +15,7 @@ export const yours: Detachment = {
     example: {
       text: 'Your Iron Walker lights up everything within 8" instead of 6".',
       dice: null,
-      bars: null,
+      sums: null,
       distance: { mark: 8, end: 12, near: 'Lit', far: 'Dark' },
     },
   },
