@@ -359,8 +359,9 @@ export interface components {
         };
         Against: {
             target: string;
-            /** Format: double */
-            damage: number;
+            facts: string;
+            result: string;
+            strength: components["schemas"]["Strength"];
             best: boolean;
         };
         Answer: {
@@ -471,14 +472,8 @@ export interface components {
         Example: {
             text: string;
             dice?: null | components["schemas"]["ExampleDie"][];
-            bars?: null | components["schemas"]["ExampleBar"][];
+            sums?: null | components["schemas"]["ExampleSum"][];
             distance?: null | components["schemas"]["ExampleDistance"];
-        };
-        ExampleBar: {
-            label: string;
-            /** Format: double */
-            value: number;
-            best: boolean;
         };
         ExampleDie: {
             /** Format: int32 */
@@ -494,13 +489,18 @@ export interface components {
             near: string;
             far: string;
         };
+        ExampleSum: {
+            when: string;
+            parts: string;
+            result: string;
+        };
         Explained: {
             name: string;
             means: null | string;
             rule?: null | string;
             text?: null | string;
-            weapons: string[];
             example?: null | components["schemas"]["Example"];
+            words?: components["schemas"]["Word"][];
         };
         Fact: {
             label: string;
@@ -643,6 +643,8 @@ export interface components {
             name: string;
             means: string;
             rule: null | string;
+            example?: null | components["schemas"]["Example"];
+            words?: components["schemas"]["Word"][];
         };
         LessonSummary: {
             id: string;
@@ -732,6 +734,8 @@ export interface components {
             count: number;
             inWords: string;
             melee: boolean;
+            weapon: string;
+            mode?: null | string;
             stats: components["schemas"]["StatLine"][];
             keywords: components["schemas"]["Keyword"][];
             against: components["schemas"]["Against"][];
@@ -864,6 +868,8 @@ export interface components {
         };
         /** Format: binary */
         Stream: string;
+        /** @enum {unknown} */
+        Strength: "Strong" | "Fair" | "Weak" | "None";
         Strip: {
             /** Format: int32 */
             length: number;
@@ -903,6 +909,15 @@ export interface components {
             name: string;
             melee: boolean;
             later: null | string;
+        };
+        Word: {
+            name: string;
+            means: string;
+            choices?: components["schemas"]["WordChoice"][];
+        };
+        WordChoice: {
+            name: string;
+            means: string;
         };
     };
     responses: never;

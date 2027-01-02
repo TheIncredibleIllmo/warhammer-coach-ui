@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { expect } from 'storybook/test'
+import { expect, within } from 'storybook/test'
+import { usePreferences } from '@/app/preferences'
 import { rule, walkerGuide } from '@/mocks/lessons'
 import preview from '../../../.storybook/preview'
 import { WeaponCard } from './WeaponCard'
@@ -21,37 +22,59 @@ const weapon = (name: string) => {
   return found
 }
 
-export const TwinCannon = meta.story({ args: { weapon: weapon('Twin Cannon') } })
-export const CrushingClaw = meta.story({ args: { weapon: weapon('Crushing Claw') } })
-export const PracticeRay = meta.story({ args: { weapon: weapon('Practice Ray') } })
+const twinCannon = [weapon('Twin Cannon')]
+const crushingClaw = [weapon('Crushing Claw')]
+const practiceRay = [weapon('Practice Ray')]
+const arcLamp = walkerGuide.weapons.filter((item) => item.weapon === 'Arc Lamp')
+const fiveArcLamps = arcLamp.map((mode) => ({ ...mode, count: 5 }))
+const spanish = {
+  beforeEach() {
+    usePreferences.setState({ language: 'es-419' })
+  },
+}
+
+export const TwinCannon = meta.story({ args: { modes: twinCannon } })
+export const SeveralWeapons = meta.story({ args: { modes: fiveArcLamps } })
+export const Modes = meta.story({ args: { modes: arcLamp } })
+export const CrushingClaw = meta.story({ args: { modes: crushingClaw } })
+export const PracticeRay = meta.story({ args: { modes: practiceRay } })
+export const TwinCannonSpanish = meta.story({ ...spanish, args: { modes: twinCannon } })
+export const SeveralWeaponsSpanish = meta.story({ ...spanish, args: { modes: fiveArcLamps } })
+export const ModesSpanish = meta.story({ ...spanish, args: { modes: arcLamp } })
+export const CrushingClawSpanish = meta.story({ ...spanish, args: { modes: crushingClaw } })
+export const PracticeRaySpanish = meta.story({ ...spanish, args: { modes: practiceRay } })
 export const KeywordRule = meta.story({
   args: {
-    weapon: {
-      ...weapon('Twin Cannon'),
-      keywords: weapon('Twin Cannon').keywords.map((keyword) => ({ ...keyword, rule: rule.section })),
-    },
+    modes: twinCannon.map((mode) => ({
+      ...mode,
+      keywords: mode.keywords.map((keyword) => ({ ...keyword, rule: rule.section })),
+    })),
   },
 })
 export const KeywordWithoutRule = meta.story({
   args: {
-    weapon: {
-      ...weapon('Twin Cannon'),
-      keywords: weapon('Twin Cannon').keywords.map((keyword) => ({ ...keyword, rule: null })),
-    },
+    modes: twinCannon.map((mode) => ({
+      ...mode,
+      keywords: mode.keywords.map((keyword) => ({ ...keyword, rule: null })),
+    })),
   },
 })
 
 TwinCannon.test('names the best target in words', async ({ canvas }) => {
-  await expect(canvas.getByText('Best against this')).toBeInTheDocument()
-  await expect(canvas.getByText('4.2')).toBeInTheDocument()
+  const target = canvas.getByText('A crowd of light soldiers').closest('li')
+  await expect(target).toHaveTextContent('Best target')
+  await expect(target).toHaveTextContent('Usually removes 4 of 10 models')
 })
 
 KeywordRule.test('opens the rule for a keyword', async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByText(/Core rules, section 05.01/))
-  await expect(await canvas.findByText('Roll your dice on the table.')).toBeVisible()
+  await userEvent.click(canvas.getByRole('button', { name: 'TWIN-LINKED' }))
+  const dialog = within(canvas.getByRole('dialog', { name: 'TWIN-LINKED' }))
+  await userEvent.click(dialog.getByText(/Core rules, section 05.01/))
+  await expect(await dialog.findByText('Roll your dice on the table.')).toBeVisible()
 })
 
-KeywordWithoutRule.test('shows no rule for a keyword without one', async ({ canvas }) => {
-  await expect(canvas.getByText('TWIN-LINKED')).toBeInTheDocument()
-  await expect(canvas.queryByText(/Core rules, section|Source:/)).not.toBeInTheDocument()
+KeywordWithoutRule.test('shows no rule for a keyword without one', async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'TWIN-LINKED' }))
+  const dialog = within(canvas.getByRole('dialog', { name: 'TWIN-LINKED' }))
+  await expect(dialog.queryByText(/Core rules, section|Source:/)).not.toBeInTheDocument()
 })
