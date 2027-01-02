@@ -72,21 +72,26 @@ export function BattlefieldPage() {
       {matchup ? <MatchupCard key={matchup.opponent} matchup={matchup} /> : null}
 
       {secondaries.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">{texts.secondaries}</h2>
-          <p className="max-w-prose text-sm text-soft">{texts.secondariesNote}</p>
-          {secondaries.map((secondary) => (
-            <details key={secondary.name} className="rounded-lg border border-line bg-panel p-4">
-              <summary className="cursor-pointer text-lg font-semibold leading-tight">
-                {secondary.name}
-              </summary>
-              <div className="mt-3 flex flex-col gap-3">
-                <p>{secondary.means}</p>
-                <ScoreList scoring={secondary.scoring} />
-              </div>
-            </details>
-          ))}
-        </section>
+        <details className="rounded-lg border border-line bg-panel p-4">
+          <summary className="cursor-pointer">
+            <h2 className="inline text-xl font-semibold">{texts.secondaries}</h2>
+          </summary>
+          <div className="mt-3 flex flex-col gap-3">
+            <p className="max-w-prose">{texts.secondariesSkip}</p>
+            <p className="max-w-prose text-sm text-soft">{texts.secondariesNote}</p>
+            {secondaries.map((secondary) => (
+              <details key={secondary.name} className="rounded-lg border border-line bg-panel p-4">
+                <summary className="cursor-pointer text-lg font-semibold leading-tight">
+                  {secondary.name}
+                </summary>
+                <div className="mt-3 flex flex-col gap-3">
+                  <p>{secondary.means}</p>
+                  <ScoreList scoring={secondary.scoring} />
+                </div>
+              </details>
+            ))}
+          </div>
+        </details>
       ) : null}
     </div>
   )

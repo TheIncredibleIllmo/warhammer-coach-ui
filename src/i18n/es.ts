@@ -111,7 +111,7 @@ export const es: Texts = {
     failed: 'Tu progreso no cargó. El servidor de la app no responde. Toca Intentar de nuevo.',
     intro:
       'Repasa las reglas con cartas cortas. Las cartas que contestas mal vuelven a salir antes. Cada regla que dominas suma puntos a tu ejército. XP significa puntos de experiencia.',
-    goal: (points) => `de ${points} puntos`,
+    goal: (points) => `de ${points} puntos de práctica`,
     points: 'Puntos de ejército',
     streak: (streak, best, xp) => `Racha ${streak}, la mejor ${best}, ${xp} XP`,
     mixed: 'Cartas mezcladas',
@@ -408,6 +408,7 @@ export const es: Texts = {
     straight:
       'Este cálculo deja fuera el terreno y la distancia extra al avanzar. Tardas más si rodeas las ruinas.',
     secondaries: 'Misiones secundarias',
+    secondariesSkip: 'Puedes saltártelas en tus primeras partidas.',
     secondariesNote:
       'Las misiones secundarias te pueden dar puntos extra. Abre una misión para ver cómo ganar esos puntos. Fija y Táctica son dos formas de jugar estas misiones, con puntos distintos. Tu mazo de misiones explica las dos. Tu objetivo propio es el que está de tu lado de la mesa.',
     source:
@@ -455,23 +456,23 @@ export const es: Texts = {
     loading: 'Buscando tus ajustes…',
     failed: 'Tus ajustes no cargaron. El servidor de la app no responde. Toca Intentar de nuevo.',
     language: 'Idioma',
-    callsign: 'Apodo',
+    callsign: 'Tu nombre',
     faction: 'Facción',
-    cards: 'Cartas por sesión',
+    cards: 'Cartas por ronda de práctica',
     save: 'Guardar ajustes',
     saved: 'Ajustes guardados.',
     notSaved: 'Tus ajustes no se guardaron. Intenta de nuevo.',
-    callsignMissing: 'Escribe un apodo.',
+    callsignMissing: 'Escribe tu nombre.',
     callsignLong: 'Usa 30 caracteres o menos.',
     factionMissing: 'Elige una facción.',
     cardsNumber: 'Escribe un número de 5 a 30.',
-    cardsFew: 'Elige al menos 5 cartas por sesión.',
-    cardsMany: 'Elige 30 cartas o menos por sesión.',
+    cardsFew: 'Elige al menos 5 cartas por ronda de práctica.',
+    cardsMany: 'Elige 30 cartas o menos por ronda de práctica.',
     size: 'Tamaño de partida',
     sizesFailed:
       'Los tamaños de partida no cargaron. El servidor de la app no responde. Toca Intentar de nuevo.',
     points: (points) => (points > 0 ? `${points} puntos` : 'Ejércitos en caja'),
     now: 'Entrenas este',
-    later: 'Más adelante',
+    moreSizes: 'Más adelante habrá otros tamaños.',
   },
 }

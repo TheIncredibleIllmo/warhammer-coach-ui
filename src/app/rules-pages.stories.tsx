@@ -25,6 +25,10 @@ Battlefield.test(
       await userEvent.click(canvas.getByRole('button', { name: matchup.opponent }))
       await expect(await canvas.findByRole('heading', { name: matchup.mission })).toBeVisible()
     }
+
+    await expect(canvas.getByText(en.battlefield.secondaries).closest('details')).not.toHaveAttribute('open')
+    await userEvent.click(canvas.getByText(en.battlefield.secondaries))
+    await expect(canvas.getByText(en.battlefield.secondariesSkip)).toBeVisible()
   },
 )
 
