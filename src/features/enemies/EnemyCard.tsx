@@ -48,7 +48,7 @@ export function EnemyCard({ enemy }: { enemy: Enemy }) {
   return (
     <article aria-labelledby={headingId}>
       <details className="group rounded-lg border border-line bg-panel">
-        <summary className="flex min-h-11 items-center gap-4 rounded-lg p-4 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 items-center gap-4 rounded-lg p-4 marker:content-none">
           <Figure kind={enemy.kind} className="h-10 w-14 shrink-0 fill-soft" />
           <div className="min-w-0 flex-1">
             <h2 id={headingId} className="text-xl font-semibold leading-tight">
