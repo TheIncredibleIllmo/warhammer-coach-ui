@@ -6,8 +6,8 @@ import { SmallWindow } from './SmallWindow'
 const meta = preview.meta({
   component: SmallWindow,
   args: {
-    title: 'RAPID FIRE 2',
-    children: <p>Add 2 to Attacks when the target is within half range.</p>,
+    title: 'Brass Whistle',
+    children: <p>Blow it once, and the harbor cats come home.</p>,
   },
 })
 
@@ -26,8 +26,8 @@ export const LongText = meta.story({
 })
 export const Spanish = meta.story({
   args: {
-    title: 'FUEGO RÁPIDO 2',
-    children: <p>Suma 2 a los ataques cuando el blanco está a mitad de alcance.</p>,
+    title: 'Silbato de latón',
+    children: <p>Sóplalo una vez y los gatos del puerto vuelven a casa.</p>,
   },
   beforeEach: () => {
     usePreferences.setState({ language: 'es-419' })
@@ -35,11 +35,11 @@ export const Spanish = meta.story({
 })
 
 Default.test('opens and closes with the Close button, returning focus', async ({ canvas, userEvent }) => {
-  const opener = canvas.getByRole('button', { name: 'RAPID FIRE 2' })
+  const opener = canvas.getByRole('button', { name: 'Brass Whistle' })
   await userEvent.click(opener)
 
-  const dialog = within(await canvas.findByRole('dialog', { name: 'RAPID FIRE 2' }))
-  await expect(dialog.getByText(/Add 2 to Attacks/)).toBeVisible()
+  const dialog = within(await canvas.findByRole('dialog', { name: 'Brass Whistle' }))
+  await expect(dialog.getByText(/the harbor cats come home/)).toBeVisible()
 
   await userEvent.click(dialog.getByRole('button', { name: 'Close' }))
   await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument()
@@ -47,10 +47,10 @@ Default.test('opens and closes with the Close button, returning focus', async ({
 })
 
 Default.test('closes with Escape and returns focus', async ({ canvas, userEvent }) => {
-  const opener = canvas.getByRole('button', { name: 'RAPID FIRE 2' })
+  const opener = canvas.getByRole('button', { name: 'Brass Whistle' })
   opener.focus()
   await userEvent.keyboard('{Enter}')
-  await expect(await canvas.findByRole('dialog', { name: 'RAPID FIRE 2' })).toBeVisible()
+  await expect(await canvas.findByRole('dialog', { name: 'Brass Whistle' })).toBeVisible()
 
   await userEvent.keyboard('{Escape}')
   await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument()
@@ -58,7 +58,7 @@ Default.test('closes with Escape and returns focus', async ({ canvas, userEvent 
 })
 
 Default.test('closes on backdrop tap and returns focus', async ({ canvas, userEvent }) => {
-  const opener = canvas.getByRole('button', { name: 'RAPID FIRE 2' })
+  const opener = canvas.getByRole('button', { name: 'Brass Whistle' })
   await userEvent.click(opener)
   await userEvent.click(await canvas.findByRole('dialog'))
 
@@ -67,6 +67,6 @@ Default.test('closes on backdrop tap and returns focus', async ({ canvas, userEv
 })
 
 Spanish.test('shows the close button in Spanish', async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole('button', { name: 'FUEGO RÁPIDO 2' }))
+  await userEvent.click(canvas.getByRole('button', { name: 'Silbato de latón' }))
   await expect(await canvas.findByRole('button', { name: 'Cerrar' })).toBeVisible()
 })
