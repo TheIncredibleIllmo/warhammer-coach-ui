@@ -106,7 +106,7 @@ export const en = {
     failed: 'Your progress did not load. The app’s server isn’t answering. Tap Try again.',
     intro:
       'Review the rules with short cards. Cards you get wrong come back sooner. Each rule you master adds points to your army. XP stands for experience points.',
-    goal: (points: number) => `of ${points} points`,
+    goal: (points: number) => `of ${points} practice points`,
     points: 'Army points',
     streak: (streak: number, best: number, xp: number) => `Streak ${streak}, best ${best}, ${xp} XP`,
     mixed: 'Mixed cards',
@@ -405,6 +405,7 @@ export const en = {
     straight:
       'This estimate leaves out terrain and extra distance from advancing. Going around ruins takes longer.',
     secondaries: 'Secondary missions',
+    secondariesSkip: 'You can skip these in your first games.',
     secondariesNote:
       'Secondary missions can earn you extra points. Open a mission to see how to score. Fixed and Tactical are two ways to play these missions, with different points. Your mission deck explains both. Your home objective is the one on your side of the table.',
     source:
@@ -452,23 +453,23 @@ export const en = {
     loading: 'Finding your settings…',
     failed: 'Your settings did not load. The app’s server isn’t answering. Tap Try again.',
     language: 'Language',
-    callsign: 'Callsign',
+    callsign: 'Your name',
     faction: 'Faction',
-    cards: 'Cards per drill',
+    cards: 'Cards per practice round',
     save: 'Save settings',
     saved: 'Settings saved.',
     notSaved: 'Your settings were not saved. Try again.',
-    callsignMissing: 'Enter a callsign.',
+    callsignMissing: 'Enter your name.',
     callsignLong: 'Use 30 characters or fewer.',
     factionMissing: 'Choose a faction.',
     cardsNumber: 'Enter a number from 5 to 30.',
-    cardsFew: 'Choose at least 5 cards per drill.',
-    cardsMany: 'Choose 30 cards or fewer per drill.',
+    cardsFew: 'Choose at least 5 cards per practice round.',
+    cardsMany: 'Choose 30 cards or fewer per practice round.',
     size: 'Match size',
     sizesFailed: 'The match sizes did not load. The app’s server isn’t answering. Tap Try again.',
     points: (points: number) => (points > 0 ? `${points} points` : 'Boxed armies'),
     now: 'Training now',
-    later: 'Coming later',
+    moreSizes: 'More sizes come later.',
   },
 }
 
